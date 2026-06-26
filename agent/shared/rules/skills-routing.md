@@ -1,0 +1,64 @@
+---
+description: Index of all available project skills and when to load them
+---
+
+# Định Tuyến Skills
+
+Tất cả project skills nằm tại `agent/skills/<skill-name>/SKILL.md`. `agent/skills/` là source of truth duy nhất cho project-level skills; không tạo mirror skill trong `agent/shared` hoặc `.codex`.
+
+Trước khi implement task không-trivial, kiểm tra skill liên quan trong file này và đọc đúng `SKILL.md` trước khi sửa code. Không đọc toàn bộ `agent/skills/` hoặc toàn bộ `docs/` nếu không cần; route theo request type, module, phase hoặc artifact đang xử lý.
+
+## Rule Bắt Buộc
+
+- BA docs: khi user cung cấp BA source lớn, tách thành nhiều file nhỏ bằng `docs/ba/template-ba-module.md` và tạo split index bằng `docs/ba/template-ba-split-index.md`; khi task cần nghiệp vụ, đọc `docs/ba/README.md` và đúng file BA liên quan trong `docs/ba/` trước brainstorm/requirements/plan.
+
+- Discovery/design/review: dùng `project-discovery`, `solution-design`, `code-review-checklist` khi task đủ phức tạp hoặc user yêu cầu rõ.
+- Migration: khi chạm entity/schema/ORM configuration, đọc skill ORM phù hợp; với EF Core đọc `ef-core`. Agent không tự tạo migration file và không tự chạy migration command nếu user chưa yêu cầu rõ.
+- Behavior change: nếu flow thay đổi, đọc `new-flow-output`, `test-guide-output`, `delivery-report` để cập nhật artifact.
+- Humanize: nếu user muốn câu trả lời tự nhiên/bớt AI/bớt robotic, đọc `humanizer`, trừ khi output là code hoặc artifact format cứng.
+
+## Danh Sách Skills
+
+### Operating Procedure
+
+- `.codex/skills/task-brainstorm/SKILL.md` — Brainstorm trước plan/implement task không-trivial; bắt buộc dùng `docs/brainstorms/template-brainstorm.md` khi ghi artifact.
+
+- `agent/skills/project-discovery/SKILL.md` — Đọc/tóm tắt rule, convention, architecture, existing pattern trước khi code; xử lý rule conflict.
+- `agent/skills/solution-design/SKILL.md` — Phân tích impact, chọn design/pattern, trade-off, reuse strategy và task breakdown trước implement.
+- `agent/skills/code-review-checklist/SKILL.md` — Review code theo requirement, convention, architecture, DB, performance, security, tests, docs, migration.
+
+### Coding Techniques
+
+- `agent/skills/api-design/SKILL.md` — Controller/API design, route, request binding, response wrapper, permission.
+- `agent/skills/module-structure/SKILL.md` — Cấu trúc module/thư mục/file theo bounded context và layer hiện có.
+- `agent/skills/dependency-injection/SKILL.md` — Service & DI pattern, constructor injection, lifetimes, scanning, decorator, scope management.
+- `agent/skills/repository/SKILL.md` — Repository pattern & Unit of Work khi service truy cập database.
+- `agent/skills/ef-core/SKILL.md` — EF Core entity/config/relationship/query/migration rules.
+- `agent/skills/validations/SKILL.md` — Input/business validation, uniqueness, race condition, DB constraint boundary.
+- `agent/skills/automapper/SKILL.md` — AutoMapper profile + Response/DTO mapping; dùng `ProjectTo<TResponse>` cho list/search/query nếu đó là convention repo.
+- `agent/skills/unit-test/SKILL.md` — Unit test cho service/policy/business rule, idempotency, validation, state transition, query/filter.
+
+### Infrastructure
+
+- `agent/skills/background-jobs/SKILL.md` — Background jobs/workers, retry, idempotency, scope management, recurring jobs.
+- `agent/skills/cache/SKILL.md` — Cache strategy, cache-aside, TTL, invalidation, cache key design.
+- `agent/skills/redis/SKILL.md` — Redis key design, TTL, lock, counter, pub/sub, cache-vs-state trade-off.
+- `agent/skills/elasticsearch/SKILL.md` — Search/index design, alias, bulk indexing, DB sync boundary.
+- `agent/skills/file-storage/SKILL.md` — Object/file storage, upload/download/delete, pre-signed URL, multipart, metadata consistency.
+- `agent/skills/logging/SKILL.md` — Structured logging, levels, correlation, sensitive data hygiene.
+- `agent/skills/mqtt/SKILL.md` — MQTT wrapper/subscriber, topic routing, QoS, reconnect.
+- `agent/skills/dotnet-build-recovery/SKILL.md` — Xử lý `dotnet build/test` lỗi lock `bin/obj`, MSBuild server, compiler server, generated files.
+
+### Requirements, Plans, Artifacts
+
+- `agent/skills/requirements-elicitation/SKILL.md` — Làm rõ requirement kiểu BA trước khi planning feature.
+- `agent/skills/requirements-output/SKILL.md` — Ghi requirement vào `docs/requirements/[slug]-requirement.md`.
+- `agent/skills/task-breakdown/SKILL.md` — Chia requirement thành phase/task buildable.
+- `agent/skills/plan-output/SKILL.md` — Ghi plan vào `docs/plans/[slug]-plan.md`.
+- `agent/skills/old-flow-analysis/SKILL.md` — Trace legacy/existing flow, call chain, DB/Redis read-write points, response/finalize.
+- `agent/skills/new-flow-output/SKILL.md` — Chuẩn hóa `docs/new_flows` sau implement hoặc behavior change; bắt buộc dùng `docs/new_flows/template-new-flow.md`.
+- `agent/skills/test-guide-output/SKILL.md` — Chuẩn hóa `docs/Test`, manual verification, seed/mock/stub, expected result, evidence; bắt buộc dùng `docs/Test/template-test-guide.md`.
+- `agent/skills/delivery-report/SKILL.md` — Chuẩn hóa `docs/report`, đã làm/chưa làm/build-test/git status/blocker; bắt buộc dùng `docs/report/template-delivery-report.md`.
+- `agent/skills/risk/SKILL.md` — Ghi risk/open decision vào `docs/risks` khi user yêu cầu theo dõi.
+- `agent/skills/humanizer/SKILL.md` — Rewrite prose tự nhiên hơn, không dùng cho code hoặc artifact format cứng.
+- `agent/skills/skill-creator/SKILL.md` — Tạo/cập nhật skill mới khi user muốn mở rộng capability của AIAgent.

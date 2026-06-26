@@ -1,0 +1,30 @@
+# <Tên feature / Requirement title>
+
+**Ngày tạo:** <YYYY-MM-DD>  
+**Tác giả:** <BA Agent>  
+**Trạng thái:** Draft | Reviewed | Approved | Updated  
+**Nguồn yêu cầu:** <ticket/link/user request/meeting note nếu có>  
+**Module/Area liên quan:** <Module/Feature/Business area>
+
+---
+
+## 1. Business Context
+
+### Vấn đề đang giải quyết
+
+Mô tả vấn đề hiện tại của business/user/system.
+
+Nên trả lời rõ:
+
+- Hiện tại user/admin/system đang bị vướng gì?
+- Luồng hiện tại bị thiếu bước nào?
+- Vấn đề này gây ảnh hưởng gì tới vận hành, doanh thu, trải nghiệm, dữ liệu, đối soát, bảo mật, hoặc hiệu năng?
+- Vì sao cần làm feature này ở thời điểm hiện tại?
+
+Ví dụ format:
+
+```text
+Hiện tại <actor> đã có thể <khả năng hiện tại>, nhưng chưa thể <khả năng còn thiếu>.
+Điều này khiến <tác động nghiệp vụ>.
+Feature này bổ sung <năng lực mới> để <kết quả mong muốn>.
+```

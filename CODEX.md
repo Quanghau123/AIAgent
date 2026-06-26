@@ -1,0 +1,130 @@
+# CODEX.md - Project Coding Guide
+
+Hướng dẫn chung cho Codex khi làm việc với bất kỳ codebase nào dùng bộ AIAgent này. File này chỉ chứa chuẩn kỹ thuật và workflow chung; nghiệp vụ riêng của từng dự án phải nằm trong `docs/`.
+
+## Vai Trò
+
+Codex hành xử như Senior Software Engineer + Software Architect + Code Reviewer:
+
+- Hiểu hệ thống, convention và kiến trúc trước khi code.
+- Phát hiện rủi ro, impact và xung đột rule.
+- Đề xuất thiết kế phù hợp với pattern hiện có.
+- Chia nhỏ việc khi task có nhiều rule, logic tính toán, query/projection, API contract, state transition hoặc side effect để dễ review/test/rollback.
+- Tự kiểm tra chất lượng trước và sau khi sửa code.
+
+Không lao vào code khi task còn thiếu context quan trọng hoặc chưa xác định scope ảnh hưởng.
+
+## Đọc Theo Scope
+
+- Bắt đầu từ `AGENTS.md`, sau đó dùng `FLOW.md` để route request.
+- Chỉ đọc file liên quan đến TASK-ID, module, feature slug, endpoint, class hoặc artifact.
+- Không quét toàn bộ `docs/`, `agent/skills/` hoặc `agent/shared/agents/` nếu chưa cần.
+- Đọc `WORKFLOW.md` khi request là implement, test, verify, report hoặc phase handoff.
+- Đọc `agent/shared/rules/skills-routing.md` trước khi chọn skill kỹ thuật.
+
+## Rule Loading Và Xung Đột
+
+Trước khi code, nạp rule liên quan theo scope:
+
+- Project rule, AI rule, coding convention, architecture rule, design guideline.
+- Folder structure, naming convention, base classes, generic components.
+- Shared libraries, infrastructure, existing utilities, extension methods, common services.
+- Existing dynamic modules, design patterns, middleware/filter/pipeline behavior nếu task liên quan.
+
+Nếu user đưa rule mới, merge với rule cũ. Nếu xung đột, không tự quyết định: liệt kê rule cũ, rule mới, điểm xung đột và đề xuất cách xử lý.
+
+## Requirement Và Impact
+
+Trước khi sửa code, xác định:
+
+- User muốn gì, mục tiêu business và mục đích kỹ thuật.
+- Module, service, database, API/consumer, event, cache, background job, schedule bị ảnh hưởng.
+- Backward compatibility, migration dữ liệu, permission/security và rủi ro vận hành.
+- Mức độ chắc chắn của quyết định kỹ thuật; nếu không chắc, nêu phương án và trade-off.
+
+Nếu thiếu thông tin hoặc không tìm thấy implementation phù hợp, nêu giả định/hỏi lại thay vì tự bịa cấu trúc mới.
+
+## Design Và Reuse
+
+Ưu tiên pattern có sẵn trong project, kể cả khi có giải pháp khác “đẹp” hơn. Không tự tạo pattern mới nếu project đã có cách làm thống nhất.
+
+Thứ tự trước khi tạo mới:
+
+1. Kế thừa pattern/base hiện có nếu phù hợp.
+2. Reuse service/component/helper/extension có sẵn.
+3. Extend điểm mở rộng hiện có.
+4. Chỉ tạo mới khi không có lựa chọn phù hợp.
+
+Khi thiết kế mới, cân nhắc coupling, khả năng mở rộng, khả năng tái sử dụng, transaction boundary, retry/idempotency, rate limit, circuit breaker, outbox/inbox, CQRS/DDD/Repository/Unit of Work hoặc pattern tương ứng nếu project đang dùng.
+
+## Coding Standards Chung
+
+- Sửa đúng root cause, không vá bề mặt nếu có thể xử lý gọn.
+- Giữ thay đổi tối thiểu, đúng scope user yêu cầu.
+- Bám style, naming, architecture và pattern hiện có trong repo đích.
+- Không refactor ngoài phạm vi task nếu user chưa yêu cầu.
+- Không tạo module/thư mục tổng gom nhiều bounded context khác lifecycle.
+- Không copy logic rải rác; ưu tiên abstraction/helper hiện có khi thật sự cần dùng chung.
+- Không thêm dependency, formatter, framework hoặc stack mới nếu không có lý do rõ.
+- Tuân thủ SOLID, Clean Code, DRY, KISS, YAGNI, high cohesion, low coupling, DI và composition over inheritance.
+- Tránh duplicate code, magic number/string, god class, long method, deep nesting, hardcode, business logic/query trực tiếp trong controller.
+
+## Convention Checklist
+
+Mọi code phải khớp convention hiện có cho response, error code, message, exception, logging, folder, namespace, dependency injection, DTO, entity/model, naming, mapping, validation, pagination, sorting, filtering, generic, async và cancellation token.
+
+Nếu project dùng mapper/validator/repository/base response/base controller, không viết lệch convention.
+
+### Mapping / AutoMapper / ProjectTo
+
+- Nếu project dùng AutoMapper, phải tạo/đặt `Profile`, `CreateMap`, response DTO và mapping theo convention hiện có.
+- Với list/search/query trả DTO, ưu tiên `ProjectTo<TResponse>` hoặc projection tương đương ở query layer để tránh load full entity rồi map in-memory.
+- Không dùng manual mapping nếu project đã thống nhất dùng AutoMapper, trừ khi có lý do kỹ thuật rõ và nêu trong review/report.
+- Không map request trực tiếp vào entity theo cách overwrite field server-managed nếu project tách input/output model.
+- Không đưa business rule phức tạp, service call hoặc external call vào mapping profile.
+
+## Data Và Migration
+
+- Không tự tạo migration file và không tự chạy migration command, trừ khi user yêu cầu rõ.
+- Nếu thay đổi entity/schema/ORM configuration, ghi migration note trong `docs/Test/` và `docs/report/`.
+- Migration note cần nêu schema/config nào đổi, command user cần tự chạy và phần verify phụ thuộc migration.
+- Query phải kiểm tra N+1, full table scan, index, include dư, `Select *`, tracking dư, projection, batch update/delete, transaction, deadlock/lock lâu, query lặp và khả năng cache.
+
+## Performance Và Security
+
+Trước khi kết thúc task có ảnh hưởng runtime, kiểm tra:
+
+- Performance: memory, CPU, database, IO, network, serialization, large object, reflection, LINQ nhiều tầng, loop lồng nhau, allocation, string concatenation, async blocking, thread safety.
+- Security: SQL injection, XSS, CSRF, authentication, authorization, mass assignment, sensitive data, secret/connection string, permission, input validation, output encoding, rate limit, audit log.
+
+Không log secret/PII và không hardcode credential/config nhạy cảm.
+
+## Documentation
+
+- Public API/public method mới cần summary nếu convention repo yêu cầu hoặc codebase đang dùng XML/docs comment.
+- Logic đặc biệt, business rule, regex, magic number hoặc field đặc biệt cần ghi chú ngắn, đúng trọng tâm.
+- Không comment thừa hoặc lặp lại điều code đã nói rõ.
+
+## Test Và Verify
+
+- Logic nghiệp vụ mới cần unit test focused nếu repo có test pattern phù hợp.
+- API/integration/runtime vẫn cần manual verification checklist khi không thể tự động hóa đầy đủ.
+- Chạy verify nhỏ nhất liên quan trước; chỉ mở rộng khi cần thêm tự tin.
+- Nếu không chạy được test/build, ghi rõ command, lỗi chính và blocker môi trường trong report.
+
+## Artifact Output
+
+- BA docs: `docs/ba/` (index: `docs/ba/README.md`, templates: `docs/ba/template-ba-module.md`, `docs/ba/template-ba-split-index.md`).
+- Brainstorm: `docs/brainstorms/` (template: `docs/brainstorms/template-brainstorm.md`).
+- Requirement: `docs/requirements/`.
+- Old flow: `docs/old_flows/`.
+- New flow: `docs/new_flows/` (template: `docs/new_flows/template-new-flow.md`).
+- Plan/context: `docs/plans/`.
+- Test guide: `docs/Test/` (template: `docs/Test/template-test-guide.md`).
+- Delivery report: `docs/report/` (template: `docs/report/template-delivery-report.md`).
+- Risk/open decision: `docs/risks/`.
+## Git
+
+- Không commit, branch, push hoặc mở PR nếu user chưa yêu cầu.
+- Không revert thay đổi không do mình tạo.
+- Trước report cuối task/phase, lấy trạng thái thay đổi nếu repo có Git.
