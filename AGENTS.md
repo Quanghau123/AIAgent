@@ -14,6 +14,7 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 - `WORKFLOW.md` nếu request là implement/test/verify/report/phase handoff.
 - `agent/shared/agents/*.md` nếu request cần agent chuyên trách.
 - `agent/skills/<skill-name>/SKILL.md` nếu task chạm kỹ thuật/artifact tương ứng.
+- `docs/PROMPT_GUIDE.md` chỉ khi user hỏi cách viết prompt hoặc request quá mơ hồ cần hướng dẫn user viết lại.
 
 ## Source Of Truth
 

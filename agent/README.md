@@ -27,3 +27,8 @@ Artifact bền vững nằm ở root `docs/`. Agent định nghĩa ở `agent/sh
 - Đọc `AGENTS.md`, `FLOW.md`, và `agent/shared/rules/skills-routing.md` trước.
 - Chỉ load skill/docs liên quan đến request hiện tại.
 - Không quét toàn bộ `docs` hoặc `agent/skills` nếu không cần.
+
+
+## User Prompt Guide
+
+- docs/PROMPT_GUIDE.md là hướng dẫn cho người dùng viết prompt đúng flow AIAgent. Không load mặc định; chỉ dùng khi user hỏi cách viết prompt hoặc request quá mơ hồ.

@@ -44,6 +44,7 @@ Khi user gửi yêu cầu, phân loại bằng dấu hiệu:
 | Delivery report | Kết thúc task/phase hoặc cần status | skill `delivery-report` | `docs/report/*` |
 | Risk | User yêu cầu ghi nhận risk/open decision | skill `risk` | `docs/risks/*` |
 | Humanize | Rewrite text bớt AI/robotic/tự nhiên hơn | skill `humanizer` | Text đã rewrite |
+| Prompt Guide | User hỏi cách viết prompt hoặc request quá mơ hồ | `docs/PROMPT_GUIDE.md` | Prompt mẫu đúng mục đích |
 | Simple fix / Bug nhỏ | Fix nhỏ, scope rõ, không thay đổi behavior, luồng hoặc schema | Không cần BA/brainstorm/plan. Load CODEX.md + skill kỹ thuật + code → fix → verify → update report | Code, unit test nếu có, delivery report |
 | Non-trivial feature | Thay đổi behavior, schema, rule phức tạp, nhiều module, cần permission/cache/job/background/migration | BA (nếu có business) → brainstorm → requirement → plan → user confirm plan → implement → new_flow → Test → report | Code, unit test, delivery report |
 | Update existing feature / Continuation | Sửa tính năng đã có, thay đổi behavior/phạm vi, hoặc tiếp tục phase cũ | `agent/shared/agents/orchestrator-agent.md` → continuation workflow | Requirement (nếu chưa có) → plan (nếu cần) → implement → new_flow → Test → report |
