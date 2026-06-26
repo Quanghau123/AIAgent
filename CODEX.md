@@ -48,12 +48,22 @@ Nếu thiếu thông tin hoặc không tìm thấy implementation phù hợp, n�
 
 Ưu tiên pattern có sẵn trong project, kể cả khi có giải pháp khác “đẹp” hơn. Không tự tạo pattern mới nếu project đã có cách làm thống nhất.
 
+Trước khi viết code mới, phải tìm và đọc 1-2 implementation tương tự trong repo theo module/feature/layer gần nhất. Nếu project đã có class/hạ tầng dùng chung như RedisStream, ES/indexing service, cache helper, base repository, base service, permission service, response wrapper, validator, AutoMapper Profile hoặc generic filter/paging/search, phải kế thừa/gọi lại/extend đúng điểm mở rộng thay vì tự code riêng.
+
+Nếu không tìm thấy pattern hoặc chưa chắc class nào là source of truth, ghi rõ giả định và hỏi user hoặc dừng ở plan; không tự tạo implementation song song làm lệch convention.
+
 Thứ tự trước khi tạo mới:
 
 1. Kế thừa pattern/base hiện có nếu phù hợp.
 2. Reuse service/component/helper/extension có sẵn.
 3. Extend điểm mở rộng hiện có.
 4. Chỉ tạo mới khi không có lựa chọn phù hợp.
+
+Khi tạo/cập nhật plan hoặc report cho task code, phải nêu rõ:
+
+- Pattern/file/class đã đọc để học convention.
+- File/class sẽ reuse hoặc extend.
+- Phần nào bắt buộc tạo mới và lý do không reuse được.
 
 Khi thiết kế mới, cân nhắc coupling, khả năng mở rộng, khả năng tái sử dụng, transaction boundary, retry/idempotency, rate limit, circuit breaker, outbox/inbox, CQRS/DDD/Repository/Unit of Work hoặc pattern tương ứng nếu project đang dùng.
 
@@ -80,6 +90,7 @@ Nếu project dùng mapper/validator/repository/base response/base controller, k
 - Nếu project dùng AutoMapper, phải tạo/đặt `Profile`, `CreateMap`, response DTO và mapping theo convention hiện có.
 - Với list/search/query trả DTO, ưu tiên `ProjectTo<TResponse>` hoặc projection tương đương ở query layer để tránh load full entity rồi map in-memory.
 - Không dùng manual mapping nếu project đã thống nhất dùng AutoMapper, trừ khi có lý do kỹ thuật rõ và nêu trong review/report.
+- Nếu query/filter/search/paging phụ thuộc expression/projection, manual mapping sau khi materialize có thể làm filter/search lệch hoặc không chạy đúng; phải kiểm tra convention `ProjectTo`, generic filter và paging trước khi sửa hàm get/list.
 - Không map request trực tiếp vào entity theo cách overwrite field server-managed nếu project tách input/output model.
 - Không đưa business rule phức tạp, service call hoặc external call vào mapping profile.
 

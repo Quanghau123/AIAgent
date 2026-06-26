@@ -93,10 +93,18 @@ Yêu cầu:
 - Đọc đúng BA doc liên quan, không đọc toàn bộ docs.
 - Nếu có nhiều file gần giống, hỏi mình chọn đúng slug.
 - Nếu có chỗ BA chưa rõ, hỏi mình trước.
+- Trước khi brainstorm/design, PHẢI discovery codebase để tìm:
+    + Service/base class/repository/helper/extension hiện có cho module này.
+    + Pattern/setup có sẵn như AutoMapper Profile, ProjectTo, DTO, validator, filter, paging.
+    + File/class tương tự đã có trong module khác để kế thừa hoặc gọi lại.
+    + Generic component/infrastructure layer như RedisStream, ES, UnitOfWork, base response, base controller.
+  Không tạo mới khi đã có sẵn pattern.
+- Nếu dùng mapping, ưu tiên ProjectTo/AutoMapper; không viết manual mapping trừ khi có lý do kỹ thuật rõ và ghi trong report.
 - Tạo/cập nhật brainstorm trước.
 - Tạo/cập nhật requirement.
 - Ghi risk/open question nếu có.
 - Tạo/cập nhật plan theo phase nhỏ.
+- Khi làm plan, liệt kê file/class hiện có sẽ reuse hoặc extend cho từng phase.
 - Chờ mình review/confirm plan rồi mới code.
 - Khi code xong phải cập nhật docs/Test, docs/new_flows, docs/report.
 ```
@@ -112,8 +120,10 @@ Rule liên quan: docs/ba/creative/creative-permission-rule-uc1-ba.md.
 Yêu cầu:
 - Đọc BA list và permission rule.
 - Nếu permission chưa rõ thì hỏi mình.
+- Trước khi brainstorm, discovery codebase: tìm Entity/Repository/DbSet/AutoMapper Profile/BaseController/Response DTO/paging pattern có sẵn.
 - Tạo brainstorm, requirement, plan trước.
-- Plan phải chia phase: query/filter, permission, response mapping/ProjectTo, API, test.
+- Plan phải chia phase: discovery/pick-pattern, query/filter, permission, response mapping/ProjectTo, API, test.
+- Ghi rõ trong plan file/class nào sẽ reuse, extend hay kế thừa.
 - Chờ mình confirm plan rồi mới code.
 ```
 
@@ -125,6 +135,15 @@ User yêu cầu code một chức năng
   → đọc BA doc nhỏ đúng chức năng
   → đọc split index nếu cần biết dependency/cross-cutting rule
   → đọc rule liên quan như permission-rule nếu có
+  → [DISCOVERY] trace project structure:
+       • Service/base class/repository/helper/extension sẵn có cho module
+       • Pattern có sẵn: AutoMapper Profile, ProjectTo, BaseController, Response DTO, paging/filter
+       • File/class tương tự trong module khác để reuse
+       • Generic component: RedisStream, ES, UnitOfWork, base response
+  → [DESIGN & REUSE] ghi trong plan/code:
+       • File/class nào sẽ kế thừa hoặc gọi lại
+       • Pattern mapping ProjectTo/AutoMapper, không manual mapping nếu project đã dùng mapper
+       • Filter/search/paging dùng generic sẵn, không tự code lại
   → nếu thiếu/không chắc: hỏi user
   → tạo/cập nhật docs/brainstorms/<slug>-brainstorm.md
   → tạo/cập nhật docs/requirements/<slug>-requirement.md
@@ -169,6 +188,8 @@ Xác nhận: Mình đã review và approve plan.
 Phase muốn làm: <phase cụ thể hoặc all>.
 Yêu cầu:
 - Kiểm tra Pre-Implementation Gate trong plan.
+- Trước khi code, kiểm tra plan đã có discovery/reuse convention chưa; nếu chưa có thì bổ sung nhanh bằng cách đọc 1-2 file mẫu liên quan.
+- Nếu task chạm query/mapping/filter/response/permission/integration, phải dùng pattern/base/generic có sẵn thay vì tự code riêng.
 - Implement từng phase, không làm ngoài scope.
 - Sau mỗi phase chạy verify focused và update checklist trong plan.
 - Nếu phase tiếp theo cần xác nhận, hỏi mình trước khi làm tiếp.
@@ -182,9 +203,12 @@ Mục đích: Approve plan và cho phép implement.
 Plan: docs/plans/creative-list-uc1-plan.md.
 Artifact group slug: creative-list-uc1.
 Xác nhận: Mình đã review và approve plan.
-Phase muốn làm: Phase 1 Query/filter/pagination.
+Phase muốn làm: Phase 1 Discovery + Query/filter/pagination.
 Yêu cầu:
-- Dùng ProjectTo nếu repo convention dùng AutoMapper cho list/search.
+- Đầu phase: discovery lại 1 lần nữa các class/infra sẵn có trước khi code, phòng trường hợp plan bỏ sót.
+- Query/filter/pagination: kế thừa generic paging/filter sẵn có, không tự code mới.
+- Mapping: dùng ProjectTo/AutoMapper như convention, không manual mapping entity → DTO.
+- Permission: dùng base permission/service sẵn, không tự code lại logic.
 - Chỉ sửa file trong scope phase.
 - Verify xong cập nhật plan checklist và report.
 ```
@@ -221,8 +245,10 @@ Ràng buộc:
 - Không đổi behavior ngoài bug này.
 - Không refactor ngoài scope.
 - Nếu phát hiện bug cần đổi rule/flow/schema, dừng lại và hỏi mình để chuyển sang non-trivial flow.
+- Nếu code có manual mapping entity → DTO, kiểm tra project có AutoMapper/ProjectTo convention không; nếu có thì dùng lại convention đó.
+- Nếu bug liên quan query/filter/search/paging, kiểm tra generic repository/base service/filter có sẵn không; nếu có thì dùng lại, không tự viết lại.
 Output mong muốn:
-- Sửa code.
+- Sửa code đúng convention.
 - Verify focused.
 - Ghi delivery report ngắn.
 ```
@@ -248,9 +274,14 @@ Output mong muốn: Sửa code, chạy test/build focused, ghi report.
 Phân loại Simple fix
   → load CODEX.md + skill kỹ thuật liên quan
   → đọc file/module liên quan
+  → [CONVENTION CHECK] kiểm tra trước khi sửa:
+       • Code gốc dùng AutoMapper/ProjectTo? Nếu có, không viết manual mapping.
+       • Có generic filter/paging sẵn? Nếu có, không tự code lại.
+       • Có base response/error convention? Phải tuân theo.
+       • Có base service/repository? Kế thừa, không gọi DbContext trực tiếp.
   → sửa đúng scope
   → verify focused
-  → nếu phát hiện scope lớn hơn: dừng và hỏi user
+  → nếu phát hiện scope lớn hơn hoặc code hiện tại sai convention hơn bug: dừng và hỏi user
   → ghi docs/report/<slug>-delivery-report-YYYY-MM-DD.md nếu có artifact slug hoặc report ngắn trong final response
 ```
 
@@ -283,6 +314,10 @@ Yêu cầu:
 - Đọc docs/new_flows liên quan để hiểu behavior mới/mong muốn nếu có.
 - Nếu chưa có old_flow/new_flow mà bug có thể ảnh hưởng flow/rule khác, hỏi mình cung cấp hoặc cho phép trace flow cũ.
 - Xác định phạm vi ảnh hưởng: rule nào, flow nào, module nào, API nào, dữ liệu nào, campaign/job/cache/integration nào.
+- Nếu bug liên quan query/filter/mapping/response/permission/integration, discovery pattern sẵn có trước khi đề xuất fix:
+    + AutoMapper/ProjectTo/generic filter/paging/search.
+    + Base response/controller/repository/service.
+    + RedisStream/ES/cache/job/integration component nếu task chạm các phần này.
 - Nếu sửa bug sẽ thay đổi behavior hoặc ảnh hưởng rule/flow khác, phải nói rõ ảnh hưởng và hỏi mình xác nhận trước khi sửa.
 - Nếu cần đổi requirement/plan, tạo/cập nhật brainstorm/requirement/plan trước.
 - Chờ mình confirm rồi mới code.
@@ -320,6 +355,10 @@ Phân loại Non-trivial bug
   → đọc docs/new_flows/<slug>-new-flow.md nếu có
   → nếu thiếu old_flow/new_flow nhưng bug có thể ảnh hưởng behavior/rule khác:
        hỏi user cung cấp flow hoặc xin phép trace old flow
+  → [DISCOVERY] trace project structure để tìm pattern sẵn:
+       • Nếu bug liên quan mapping: kiểm tra AutoMapper/ProjectTo convention
+       • Nếu bug liên quan query/filter: kiểm tra generic repository/filter/paging sẵn
+       • Nếu bug liên quan response/permission/integration: kiểm tra base component sẵn
   → trace old flow nếu user cho phép và ghi docs/old_flows/<slug>-old-flow.md
   → so sánh old behavior, expected behavior và rule BA
   → xác định impact: module, API, DB, state transition, campaign/job/cache/integration, permission, test
@@ -459,6 +498,72 @@ Bạn hãy:
 
 ---
 
+## Flow 10 — Code Không Theo Convention Hoặc Phát Hiện Sai Pattern
+
+Dùng khi bạn đã code xong nhưng thấy code ra không theo convention dự án, hoặc code tự tạo mới trong khi đã có sẵn pattern dùng chung.
+
+### Người Dùng Nên Gửi Prompt Như Này
+
+```text
+Mục đích: Sửa code sai convention về đúng pattern dự án.
+Chức năng: <tên chức năng>.
+Artifact group slug: <slug nếu có>.
+Vấn đề:
+- Code hiện tại dùng manual mapping, trong khi project đã có AutoMapper/ProjectTo.
+- Code tự viết filter/search/paging, trong khi đã có generic sẵn.
+- Code tạo base class/repository mới, trong khi đã có class tương tự có thể kế thừa.
+- Code query EF gọi DbContext trực tiếp, trong khi đã có base service/repository layer.
+- <ghi vấn đề cụ thể khác>
+Pattern có sẵn: <path file/class mẫu nếu biết, ví dụ class creative-service, media-owner-service, AutoMapper Profile>.
+
+Yêu cầu:
+- Discovery codebase để tìm pattern đúng:
+    + Đọc 1-2 file/class tương tự trong module khác.
+    + Xác định AutoMapper Profile/ProjectTo convention.
+    + Xác định base response/controller/repository.
+    + Xác định generic filter/paging/search.
+- Refactor code hiện tại theo pattern đúng.
+- Không đổi behavior.
+- Không refactor ra ngoài scope.
+- Ghi lại trong report: file cũ vs file mới, lý do refactor.
+```
+
+### Ví Dụ
+
+```text
+Mục đích: Sửa code sai convention về đúng pattern dự án.
+Chức năng: Danh sách creative.
+Artifact group slug: creative-list-uc1.
+Vấn đề:
+- Code query trả về List<Creative> rồi map bằng tay sang List<CreativeResponse>.
+- Trong khi project có AutoMapper Profile và dùng ProjectTo<IQueryable<TResponse>> ở các module khác.
+- Code tự viết Where(filter) và Skip/Take thay vì dùng generic PagingRequest/FilterRequest sẵn.
+Pattern có sẵn:
+- Ví dụ: media-owner/src/.../MediaOwnerMappingProfile.cs, service-booking/src/.../CreativeMappingProfile.cs (nếu có).
+- Generic repository: src/Shared/Repositories/BaseRepository.cs.
+
+Yêu cầu:
+- Discovery 2-3 file mẫu trong module media-owner hoặc service-booking để hiểu cách dùng ProjectTo.
+- Chuyển query sang dùng ProjectTo.
+- Dùng generic paging/filter sẵn có.
+- Không đổi behavior.
+```
+
+### AIAgent Sẽ Làm
+
+```text
+Đọc vấn đề user report
+  → [DISCOVERY] Tìm 1-2 file mẫu cùng pattern trong project:
+       • Module khác có chức năng tương tự (create/list/detail/delete).
+       • AutoMapper Profile đang dùng thế nào.
+       • Base response, base controller, generic filter/paging.
+  → So sánh code hiện tại với pattern đúng.
+  → Liệt kê khác biệt: pattern dự án dùng gì, code cũ sai chỗ nào.
+  → Refactor code theo pattern đúng, không đổi behavior.
+  → Ghi lại trong docs/report/: file cũ vs file mới, lý do refactor, convention đã tuân theo.
+  → Nếu phát hiện nhiều file khác cũng sai pattern ngoài scope, báo user nhưng không tự sửa.
+```
+
 ## Checklist Người Dùng Trước Khi Gửi Prompt
 
 - [ ] Mình đang ở flow nào: BA import, code feature, approve plan, fix bug, bug phức tạp, review, test guide, report?
@@ -468,3 +573,5 @@ Bạn hãy:
 - [ ] Nếu cho code, đã confirm plan chưa?
 - [ ] Có ràng buộc không migration/không commit/không refactor ngoài scope chưa?
 - [ ] Có nói output mong muốn nằm ở thư mục nào chưa?
+- [ ] Nếu code/fix liên quan query/mapping/response: đã yêu cầu agent discovery convention/reuse trước khi code chưa?
+- [ ] Nếu code feature mới: đã cung cấp path file/module tương tự để agent học pattern chưa, hoặc yêu cầu agent tự discovery chưa?

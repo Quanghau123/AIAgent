@@ -11,6 +11,8 @@ File này là router chính cho Codex. Mục tiêu là chọn đúng context c�
 - Không đọc cả thư mục; tìm file bằng TASK-ID, module name, feature slug, endpoint, class hoặc artifact name.
 - Mọi artifact cùng một chức năng phải dùng chung `artifact-group-slug`; xem `docs/ARTIFACT_NAMING.md`.
 - Với task code không-trivial: discovery -> requirement/impact -> design/reuse -> implement -> verify -> self review.
+- Discovery code bắt buộc phải tìm pattern/reuse trước khi tạo mới: base class/service/repository/helper/extension, AutoMapper/Profile/ProjectTo, generic filter/paging/search, response wrapper/error convention, permission service, RedisStream/ES/cache/job/integration component nếu task chạm các phần này.
+- Nếu tìm thấy pattern có sẵn nhưng chưa chắc cách dùng, dừng và đọc 1-2 file mẫu cùng convention hoặc hỏi user; không tự code song song pattern mới.
 
 ## Phân Loại Request
 
@@ -78,7 +80,9 @@ Nhận request
   -> đọc source of truth liên quan, ưu tiên BA doc nhỏ đúng chức năng trong docs/ba nếu có nghiệp vụ
   -> nạp rule/convention/architecture theo scope
   -> tạo/cập nhật brainstorm, requirement, risk và plan trước khi code nếu task không-trivial
-  -> tìm code/pattern có sẵn để reuse/extend
+  -> tìm code/pattern có sẵn để reuse/extend trước khi tạo mới
+  -> ghi rõ trong plan/implementation note: file/class nào reuse, kế thừa, extend hoặc lý do phải tạo mới
+  -> kiểm tra mapping/query/filter: nếu project dùng AutoMapper/ProjectTo/generic filter thì phải theo convention đó, không manual mapping/filter riêng
   -> chọn design và chia task/phase nhỏ nếu task có nhiều rule/logic/query/API/side effect
   -> đọc skill đúng kỹ thuật hoặc output artifact
   -> user xác nhận plan nếu cần
