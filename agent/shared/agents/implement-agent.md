@@ -93,6 +93,9 @@ Trước khi đọc plan hoặc viết code:
 ### Step 1 — Read and prepare
 
 Đọc plan file do user chỉ định:
+
+**Pre-gate check:** Kiểm tra plan có section `## Pre-Implementation Gate` không. Nếu có, mọi điều kiện trong gate phải đáp ứng. Nếu thiếu, báo user và không implement.
+
 - Kiểm tra các annotation của user trong plan.md
 - Xác định phase nào đã được tick `[x]` — bắt đầu từ phase đầu tiên chưa tick
 - Đọc kỹ các file liên quan trong codebase trước khi viết bất kỳ thứ gì

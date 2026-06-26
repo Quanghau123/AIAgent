@@ -21,6 +21,23 @@ docs/plans/<artifact-group-slug>-plan.md
 
 ---
 
+## Pre-Implementation Gate (Bắt Buộc)
+
+Trước khi bất kỳ code nào được viết từ plan này, các điều kiện sau phải đáp ứng:
+
+1. **Requirement đã rõ:** có file `docs/requirements/<artifact-group-slug>-requirement.md` ở trạng thái `Approved` hoặc user confirm không cần requirement file.
+2. **Brainstorm đã đóng:** (nếu có) không còn open question cản trở implement.
+3. **BA context đã nạp:** (nếu có business) agent đã đọc BA doc nhỏ đúng module/action và không còn ambiguity về slug.
+4. **User confirm:** user review plan và annotate (nếu cần); không implement nếu user chưa approve plan.
+**Rule:** Không implement nếu thiếu bất kỳ điều kiện nào ở trên. Nếu thiếu, ghi blocker trong delivery report và hỏi user. Nếu user yêu cầu emergency skip gate, ghi rõ lý do trong report và proceed.
+
+## Checklist Gate
+
+- [ ] Requirement file có status Approved/Không cần
+- [ ] BA context đã nạp và slug rõ ràng
+- [ ] Plan đã được user review/annotate
+- [ ] Nếu skip gate, lý do đã ghi trong report
+
 ## 1. Scope
 
 Mô tả ngắn gọn feature này sẽ làm gì.

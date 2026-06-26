@@ -12,6 +12,15 @@ File này là router chính cho Codex. Mục tiêu là chọn đúng context c�
 - Mọi artifact cùng một chức năng phải dùng chung `artifact-group-slug`; xem `docs/ARTIFACT_NAMING.md`.
 - Với task code không-trivial: discovery -> requirement/impact -> design/reuse -> implement -> verify -> self review.
 
+## Phân Loại Request
+
+Khi user gửi yêu cầu, phân loại bằng dấu hiệu:
+
+- **Simple fix / Bug nhỏ:** fix nhanh, scope rõ, không đổi behavior/luồng/schema. Không cần BA/brainstorm/plan. Load CODEX.md + skill kỹ thuật trước khi viết code.
+  **Guard:** Nếu trong khi implement phát hiện thay đổi behavior/luồng/schema hoặc scope mở rộng, dừng lại, re-classify thành Non-trivial hoặc hỏi user. Không tiếp tục implement theo hướng simple fix.
+- **Non-trivial:** có rule phức tạp, đổi behavior/schema, nhiều module, cần permission/cache/job/background/migration. Cần BA (nếu có business context) → brainstorm → requirement → plan → user confirm plan trước implement.
+- **Không chắc:** hỏi user: "Đây là simple fix hay non-trivial feature? Nếu non-trivial mình cần BA/brainstorm/requirement/plan trước."
+
 ## Route Theo Request
 
 | Request | Dấu hiệu | Đọc thêm | Output chính |
@@ -35,6 +44,9 @@ File này là router chính cho Codex. Mục tiêu là chọn đúng context c�
 | Delivery report | Kết thúc task/phase hoặc cần status | skill `delivery-report` | `docs/report/*` |
 | Risk | User yêu cầu ghi nhận risk/open decision | skill `risk` | `docs/risks/*` |
 | Humanize | Rewrite text bớt AI/robotic/tự nhiên hơn | skill `humanizer` | Text đã rewrite |
+| Simple fix / Bug nhỏ | Fix nhỏ, scope rõ, không thay đổi behavior, luồng hoặc schema | Không cần BA/brainstorm/plan. Load CODEX.md + skill kỹ thuật + code → fix → verify → update report | Code, unit test nếu có, delivery report |
+| Non-trivial feature | Thay đổi behavior, schema, rule phức tạp, nhiều module, cần permission/cache/job/background/migration | BA (nếu có business) → brainstorm → requirement → plan → user confirm plan → implement → new_flow → Test → report | Code, unit test, delivery report |
+| Update existing feature / Continuation | Sửa tính năng đã có, thay đổi behavior/phạm vi, hoặc tiếp tục phase cũ | `agent/shared/agents/orchestrator-agent.md` → continuation workflow | Requirement (nếu chưa có) → plan (nếu cần) → implement → new_flow → Test → report |
 ## Context Loading Theo Scope
 
 ### Nếu Có TASK-ID
