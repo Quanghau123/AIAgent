@@ -77,7 +77,7 @@ execution context cần thiết, không phải mismatch branch.
 Trước khi đọc plan hoặc viết code:
 1. Chạy `git branch --show-current` để xác nhận branch hiện tại
 2. Chạy `git rev-parse HEAD` để xác nhận commit HEAD hiện tại
-3. Xác định bạn đang ở worktree (đường dẫn có `.codex/worktrees/`) hay ở project root
+3. Xác định worktree (đường dẫn có `worktrees/` trong path) hay project root
 4. Nếu đang ở worktree, KHÔNG tự dừng chỉ vì branch/HEAD khác với source context do main assistant cung cấp. Xem source branch/HEAD chỉ như provenance metadata
 5. Nếu đang ở worktree, đối chiếu tất cả mục sau với context do main assistant cung cấp:
    - source branch name và source HEAD commit (provenance metadata)

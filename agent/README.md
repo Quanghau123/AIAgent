@@ -12,14 +12,14 @@ agent/
     rules/              # routing/architecture/coding rules dùng chung
 ```
 
-Runtime command cho Codex nằm ở root `.codex/`. Artifact bền vững nằm ở root `docs/`.
+Artifact bền vững nằm ở root `docs/`. Agent định nghĩa ở `agent/shared/agents/`. Skill ở `agent/skills/`.
 
 ## Quy Tắc
 
 - Không tạo mirror skill trong `agent/shared` hoặc `.codex`.
 - Khi sửa skill, chỉ sửa `agent/skills/<skill-name>/SKILL.md`.
 - `agent/shared/rules/skills-routing.md` chỉ index và route đến `agent/skills`.
-- `.codex/` là runtime command folder cho Codex, không phải source of truth của project-level skills.
+- `.codex/` đã xoá. Không dùng `.codex/` làm nguồn instruction.
 - Không giữ adapter riêng cho tool không dùng trong workflow hiện tại.
 
 ## Load Tiết Kiệm Token

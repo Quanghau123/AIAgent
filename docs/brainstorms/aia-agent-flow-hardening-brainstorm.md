@@ -27,8 +27,8 @@
 | FLOW.md | Router theo request type và artifact | Cần thêm gates rõ hơn |
 | WORKFLOW.md | Pipeline delivery và task breakdown | Cần thêm stage contract |
 | docs/ARTIFACT_NAMING.md | rtifact-group-slug cùng prefix | Đã xử lý chống trùng UC/source |
-| .codex/skills/task-brainstorm/SKILL.md | Discovery trước non-trivial task | Cần thêm classification và transition |
-| .codex/skills/task-writing-plan/SKILL.md | Plan sau requirement/brainstorm | Cần bắt buộc dùng plan template và pre-implementation gate |
+| agent/shared/rules/skills-routing.md (task-brainstorm) | Discovery trước non-trivial task | Cần thêm classification và transition |
+| agent/shared/rules/skills-routing.md (task-writing-plan) | Plan sau requirement/brainstorm | Cần bắt buộc dùng plan template và pre-implementation gate |
 
 ## 3. Rule Conflict / Assumption
 
@@ -43,7 +43,7 @@
 | Khu vực | Có ảnh hưởng | Chi tiết | Mức độ |
 |---|---|---|---|
 | Routing docs | Có | FLOW.md, WORKFLOW.md | High |
-| Runtime prompts | Có | .codex/skills/*, .codex/prompts/* | High |
+| Runtime prompts | Có | agent/skills/* | High |
 | Templates | Có | docs/plans/template-feature-plan.md | Medium |
 | Code app | Không | Không chạm app code | Low |
 | Test/manual verification | Có | Rà scan placeholder/corruption | Medium |
@@ -88,7 +88,7 @@
 | Phase/Task | Mục tiêu | File/area dự kiến | Verify riêng | Ghi chú |
 |---|---|---|---|---|
 | Task 1 | Thêm simulated scenarios/gates | FLOW.md, WORKFLOW.md | Scan heading/keyword | Bắt rõ simple vs non-trivial |
-| Task 2 | Đồng bộ runtime skills/prompts | .codex/skills/*, .codex/prompts/* | Scan consistency | Tránh Codex runtime bỏ qua template |
+| Task 2 | Đồng bộ runtime skills/prompts | agent/skills/* | Scan consistency | Tránh Codex runtime bỏ qua template |
 | Task 3 | Cập nhật plan template | docs/plans/template-feature-plan.md | Scan artifact naming | Bắt input/output của stage |
 
 ## 10. Test And Verification Strategy

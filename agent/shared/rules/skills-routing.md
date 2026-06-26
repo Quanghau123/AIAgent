@@ -21,7 +21,7 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 
 ### Operating Procedure
 
-- `.codex/skills/task-brainstorm/SKILL.md` — Brainstorm trước plan/implement task không-trivial; bắt buộc dùng `docs/brainstorms/template-brainstorm.md` khi ghi artifact.
+
 
 - `agent/skills/project-discovery/SKILL.md` — Đọc/tóm tắt rule, convention, architecture, existing pattern trước khi code; xử lý rule conflict.
 - `agent/skills/solution-design/SKILL.md` — Phân tích impact, chọn design/pattern, trade-off, reuse strategy và task breakdown trước implement.

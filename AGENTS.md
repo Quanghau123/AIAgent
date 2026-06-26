@@ -23,7 +23,7 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 - Project/business docs: `docs/`.
 - Project-level skills: `agent/skills/<skill-name>/SKILL.md`.
 - Shared agents/rules: `agent/shared/agents/`, `agent/shared/rules/`.
-- Codex runtime commands: `.codex/skills/`, `.codex/prompts/`.
+- (Đã xoá `.codex/`, dùng `agent/skills/` và `agent/shared/rules/skills-routing.md` thay thế.)
 
 ## Luật Không Được Bỏ Qua
 
