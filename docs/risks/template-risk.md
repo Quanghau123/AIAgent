@@ -1,6 +1,18 @@
+# Risk Template
+
+## File Naming
+
+Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
+
+```text
+docs/risks/<artifact-group-slug>-risk.md
+```
+
+---
 # <Risk / Issue title>
 
 **Date:** <YYYY-MM-DD>  
+**Artifact group slug:** <artifact-group-slug>  
 **Status:** Open | In Review | Mitigated | Accepted | Closed  
 **Owner:** <Tên người/agent/team chịu trách nhiệm | Unassigned>  
 **Severity:** Low | Medium | High | Critical  

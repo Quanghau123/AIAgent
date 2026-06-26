@@ -12,7 +12,7 @@ File này mô tả quy trình delivery chung cho task implement/test/verify/repo
 
 ## Input Theo Scope
 
-Chỉ đọc file liên quan, tìm bằng TASK-ID, module name, feature slug, endpoint hoặc artifact name.
+Chỉ đọc file liên quan, tìm bằng TASK-ID, module name, feature slug, endpoint hoặc `artifact-group-slug`. Mọi artifact cùng chức năng phải dùng chung prefix này; xem `docs/ARTIFACT_NAMING.md`.
 
 - Task source: `docs/04-backend-task-breakdown.md` nếu có TASK-ID và file này tồn tại.
 - BA/business source: `docs/ba/README.md`, `docs/ba/template-ba-module.md`, `docs/ba/template-ba-split-index.md`, and related `docs/ba/*` files.
@@ -31,7 +31,8 @@ Không dùng `docs/new_flows/*` làm source duy nhất để suy ngược requir
 Nhận BA source lớn
   -> đọc toàn bộ để hiểu scope
   -> tách theo module/domain/feature/action nhỏ
-  -> tạo BA docs nhỏ trong docs/ba/<module>/<feature-action>-ba.md
+  -> chọn artifact-group-slug cho từng phần, thêm UC/TASK/phase/source ở cuối nếu trùng
+  -> tạo BA docs nhỏ trong docs/ba/<module>/<artifact-group-slug>-ba.md
   -> tạo docs/ba/<source-slug>-split-index.md
   -> hỏi user/BA nếu có open question hoặc split chưa chắc
 ```
@@ -40,7 +41,7 @@ Nhận BA source lớn
 
 ```text
 Chọn 1 chức năng/TASK-ID/phase rõ ràng
-  -> đọc BA doc nhỏ đúng chức năng trong docs/ba
+  -> xác định artifact-group-slug và đọc BA doc nhỏ đúng chức năng trong docs/ba
   -> đọc split index/overview BA liên quan nếu có
   -> kiểm tra old_flows nếu sửa/migrate/debug behavior cũ
   -> tạo/cập nhật brainstorm trong docs/brainstorms

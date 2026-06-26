@@ -28,7 +28,7 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 ## Luật Không Được Bỏ Qua
 
 - Không code task không-trivial khi chưa nạp rule/convention, hiểu requirement, phân tích impact và tìm pattern/code có sẵn.
-- Không quét toàn bộ `docs` hoặc `agent/skills` mặc định; tìm theo TASK-ID, module, feature slug, endpoint hoặc artifact.
+- Không quét toàn bộ `docs` hoặc `agent/skills` mặc định; tìm theo TASK-ID, module, feature slug, endpoint, artifact hoặc artifact-group-slug.
 - Không tự tạo migration file và không tự chạy migration command nếu user chưa yêu cầu rõ.
 - Logic nghiệp vụ mới cần unit test focused khi repo có test pattern phù hợp.
 - Không gom nhiều bounded context vào module tổng kiểu `Common`, `SharedFeature`, `Integration`, `Sync` nếu lifecycle khác nhau.

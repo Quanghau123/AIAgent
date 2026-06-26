@@ -20,7 +20,7 @@ Do not invent a new format. Keep the template headings so later plan/implement/r
 ## Output Path
 
 ```text
-docs/brainstorms/<project-or-feature>-<task-or-feature>-brainstorm.md
+docs/brainstorms/<artifact-group-slug>-brainstorm.md
 ```
 
 Rules:
@@ -57,7 +57,7 @@ If writing to `docs/brainstorms`, keep every section from `template-brainstorm.m
 ## Checklist Before Save
 
 - [ ] Read `docs/brainstorms/template-brainstorm.md`.
-- [ ] Filename matches `docs/brainstorms/<project-or-feature>-<task-or-feature>-brainstorm.md`.
+- [ ] Filename matches `docs/brainstorms/<artifact-group-slug>-brainstorm.md`.
 - [ ] Requirement summary is rewritten in agent wording, not just copied.
 - [ ] Rule/convention, impact, reuse, design options, task breakdown recommendation, verification strategy, risks, and next step are present.
 - [ ] Open questions and assumptions are explicit.

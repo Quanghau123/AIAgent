@@ -112,6 +112,10 @@ Không log secret/PII và không hardcode credential/config nhạy cảm.
 - Chạy verify nhỏ nhất liên quan trước; chỉ mở rộng khi cần thêm tự tin.
 - Nếu không chạy được test/build, ghi rõ command, lỗi chính và blocker môi trường trong report.
 
+## Artifact Naming
+
+Mọi artifact cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Ví dụ `media-owner-create` phải xuất hiện ở đầu BA, brainstorm, requirement, plan, test, new flow và report. Xem `docs/ARTIFACT_NAMING.md`.
+
 ## Artifact Output
 
 - BA docs: `docs/ba/` (index: `docs/ba/README.md`, templates: `docs/ba/template-ba-module.md`, `docs/ba/template-ba-split-index.md`).

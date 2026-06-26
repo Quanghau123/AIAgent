@@ -4,40 +4,31 @@
 
 ## File Naming
 
-```text
-docs/ba/<module-or-domain>/<module-or-domain>-ba.md
-docs/ba/<module-or-domain>/<feature-or-flow>-ba.md
-```
-
-Hoặc nếu chưa chia thư mục con:
+Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/ba/<module-or-domain>-ba.md
+docs/ba/<module-or-domain>/<artifact-group-slug>-ba.md
 ```
 
-Quy tắc:
-
-- Dùng `kebab-case`, không dấu, không khoảng trắng.
-- Module/domain/feature/action phải đủ cụ thể để agent tìm đúng.
-- Không đặt tên chung như `ba.md`, `business.md`, `note.md`.
-- Nếu có nhiều version từ BA, ghi version trong metadata và update changelog, không tạo file trùng nội dung.
-
----
+Ví dụ: `docs/ba/media-owner/media-owner-create-ba.md`.
 
 ## Splitting Rule
 
-Một file BA nhỏ nên đại diện cho một module/feature/action có thể lên requirement/plan/test độc lập. Không nhét nhiều CRUD/module độc lập vào cùng một file. Nếu source BA lớn có nhiều phần, tạo thêm docs/ba/<source-slug>-split-index.md theo docs/ba/template-ba-split-index.md.
+Một file BA nhỏ nên đại diện cho một module/feature/action có thể lên requirement/plan/test độc lập. Không nhét nhiều CRUD/module độc lập vào cùng một file. Nếu source BA lớn có nhiều phần, tạo thêm `docs/ba/<source-slug>-split-index.md` theo `docs/ba/template-ba-split-index.md`.
 
-# BA: <Module/Feature Name>
+---
+
+# BA: <Module/Feature/Action Name>
 
 ## Metadata
 
-- **File:** `docs/ba/<module-or-domain>/<feature-or-module>-ba.md`
+- **File:** `docs/ba/<module-or-domain>/<artifact-group-slug>-ba.md`
+- **Artifact group slug:** `<artifact-group-slug>`
 - **Ngày tạo:** `YYYY-MM-DD`
 - **Ngày cập nhật:** `YYYY-MM-DD`
 - **Status:** `<Draft / Active / Updated / Deprecated>`
 - **Module/domain:** `<module/domain>`
-- **Feature/flow:** `<feature/flow hoặc N/A>`
+- **Feature/action:** `<feature/action>`
 - **BA/source owner:** `<tên người/nhóm hoặc N/A>`
 - **Version/source link:** `<version/link hoặc N/A>`
 - **Liên quan TASK-ID:** `<TASK-ID hoặc N/A>`
@@ -164,7 +155,9 @@ Một file BA nhỏ nên đại diện cho một module/feature/action có thể
 
 ## 17. Checklist Trước Khi Lưu
 
-- [ ] Tên file đúng pattern trong `docs/ba/`.
+- [ ] Tên file đúng `docs/ba/<module-or-domain>/<artifact-group-slug>-ba.md`.
+- [ ] Dùng cùng `artifact-group-slug` với brainstorm/requirement/plan/test/new_flow/report liên quan.
+- [ ] Một file chỉ chứa một module/feature/action đủ nhỏ để plan/test độc lập.
 - [ ] Có metadata và status.
 - [ ] Có business context, scope, actors.
 - [ ] Có happy path và exception flow.

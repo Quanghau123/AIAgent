@@ -184,7 +184,7 @@ Dùng khi:
 ## Routing Decision
 
 - Workflow type: continuation
-- Requirement file: docs/requirements/<feature-slug>-requirement.md
+- Requirement file: docs/requirements/<artifact-group-slug>-requirement.md
 - Plan file: none
 - Old flow file: none
 - Next step: plan
@@ -197,13 +197,13 @@ Dùng khi:
 ## Routing Decision
 
 - Workflow type: continuation
-- Requirement file: docs/requirements/<feature-slug>-requirement.md
-- Plan file: docs/plans/<feature-slug>-plan.md
+- Requirement file: docs/requirements/<artifact-group-slug>-requirement.md
+- Plan file: docs/plans/<artifact-group-slug>-plan.md
 - Old flow file: none
 - Next step: implement
 - User confirmation required: no
 - Reason: Đã có plan file phù hợp và user đã yêu cầu implement.
-- Main assistant action: Spawn `implement-agent` với `docs/plans/<feature-slug>-plan.md`.
+- Main assistant action: Spawn `implement-agent` với `docs/plans/<artifact-group-slug>-plan.md`.
 
 ### Example 4 — Old flow analysis
 
@@ -212,7 +212,7 @@ Dùng khi:
 - Workflow type: old-flow
 - Requirement file: none
 - Plan file: none
-- Old flow file: docs/old_flows/<flow-slug>-old-flow.md
+- Old flow file: docs/old_flows/<artifact-group-slug>-old-flow.md
 - Next step: old-flow
 - User confirmation required: no
 - Reason: User đang yêu cầu trace flow cũ trong codebase, không phải feature workflow.

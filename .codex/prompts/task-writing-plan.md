@@ -60,4 +60,4 @@ Use this skill after requirement and brainstorm are clear. The output must be ex
 - [ ] `docs/report/*` for delivery status
 ```
 
-Save to `docs/plans/<slug>-plan.md` unless user asks for inline output only.
+Save to `docs/plans/<artifact-group-slug>-plan.md` unless user asks for inline output only.

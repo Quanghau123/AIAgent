@@ -4,18 +4,13 @@
 
 ## File Naming
 
+Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
+
 ```text
-docs/brainstorms/<project-or-feature>-<task-or-feature>-brainstorm.md
+docs/brainstorms/<artifact-group-slug>-brainstorm.md
 ```
 
-Quy tắc tên file:
-
-- Dùng `kebab-case`, không dấu, không khoảng trắng.
-- `<project-or-feature>` là slug scope/module chính.
-- `<task-or-feature>` là feature/task cụ thể.
-- Nếu có TASK-ID, ưu tiên đưa TASK-ID vào slug.
-- Không đặt tên chung như `brainstorm.md`, `analysis.md`, `note.md`.
-- Nếu đã có brainstorm cùng scope, cập nhật file đó thay vì tạo bản gần giống.
+Ví dụ: `docs/brainstorms/media-owner-create-brainstorm.md`.
 
 ---
 
@@ -23,7 +18,8 @@ Quy tắc tên file:
 
 ## Metadata
 
-- **File:** `docs/brainstorms/<project-or-feature>-<task-or-feature>-brainstorm.md`
+- **File:** `docs/brainstorms/<artifact-group-slug>-brainstorm.md`
+- **Artifact group slug:** `<artifact-group-slug>`
 - **Ngày tạo:** `YYYY-MM-DD`
 - **Ngày cập nhật:** `YYYY-MM-DD`
 - **Status:** `<Draft / Ready for Plan / Need Clarification / Blocked>`
@@ -70,8 +66,6 @@ Quy tắc tên file:
 |---|---|---|---|
 | `<module/service/base/helper/mapper/validator>` | `<path>` | `<reuse/extend/reference>` | `<ghi chú>` |
 
-Thứ tự ưu tiên: kế thừa pattern phù hợp -> reuse -> extend -> tạo mới.
-
 ## 6. Convention Notes
 
 - **Folder/module:** `<convention>`
@@ -99,8 +93,6 @@ Thứ tự ưu tiên: kế thừa pattern phù hợp -> reuse -> extend -> tạo
 - **Không chắc chắn / cần xác nhận:** `<N/A hoặc chi tiết>`
 
 ## 9. Task Breakdown Recommendation
-
-Không chia máy móc. Chỉ chia khi có nhiều rule, logic tính toán, query/projection, API contract, state transition, side effect, nhiều module, hoặc cần verify riêng.
 
 | Phase/Task | Mục tiêu | File/area dự kiến | Verify riêng | Ghi chú |
 |---|---|---|---|---|
@@ -130,16 +122,7 @@ Không chia máy móc. Chỉ chia khi có nhiều rule, logic tính toán, query
 
 ## 13. Checklist Trước Khi Lưu
 
-- [ ] Tên file đúng `docs/brainstorms/<project-or-feature>-<task-or-feature>-brainstorm.md`.
+- [ ] Tên file đúng `docs/brainstorms/<artifact-group-slug>-brainstorm.md`.
 - [ ] Không ghi đè `docs/brainstorms/template-brainstorm.md`.
-- [ ] Có requirement summary rõ, không chỉ copy nguyên văn user request.
-- [ ] Có rule/convention đã nạp và conflict/assumption nếu có.
-- [ ] Có impact theo module/database/API/cache/job/security/performance/test.
-- [ ] Có existing patterns/code reuse.
-- [ ] Có convention mapping/projection, gồm `ProjectTo` nếu project dùng AutoMapper.
-- [ ] Có design options hoặc lý do chỉ có một option hợp lý.
-- [ ] Có recommended design và trade-off.
-- [ ] Có task breakdown recommendation khi task đủ phức tạp.
-- [ ] Có test/verification strategy.
-- [ ] Có risks/open questions hoặc `N/A`.
-- [ ] Có recommended next step rõ.
+- [ ] Dùng cùng `artifact-group-slug` với BA/requirement/plan/test/report liên quan.
+- [ ] Có requirement summary, rule/convention, impact, reuse, design, task breakdown, test strategy, risk và next step.

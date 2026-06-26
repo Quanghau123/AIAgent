@@ -23,7 +23,7 @@ description: >
 ## File Path Convention
 
 ```
-docs/requirements/[feature-slug]-requirement.md
+docs/requirements/<artifact-group-slug>-requirement.md
 ```
 
 **Slug rules:** lowercase, hyphen-separated, short description of the feature.
@@ -63,7 +63,7 @@ When adding new Business Rules:
 
 After writing the file, notify the user in Vietnamese:
 
-> "Đã ghi output tại `docs/requirements/[slug]-requirement.md`"
+> "Đã ghi output tại `docs/requirements/<artifact-group-slug>-requirement.md`"
 
 ### Step 5 — Stop
 

@@ -4,16 +4,13 @@
 
 ## File Naming
 
+Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
+
 ```text
-docs/new_flows/<project-or-feature>-<flow-name>-new-flow.md
+docs/new_flows/<artifact-group-slug>-new-flow.md
 ```
 
-Quy tắc tên file:
-
-- Dùng `kebab-case`, không dấu, không khoảng trắng.
-- `<project-or-feature>` là slug scope hoặc module chính.
-- `<flow-name>` là hành vi/flow cụ thể, ví dụ `create-order`, `approve-media`, `sync-customer`.
-- Nếu đã có file cùng flow, cập nhật file đó thay vì tạo file gần giống.
+Ví dụ: `docs/new_flows/media-owner-create-new-flow.md`.
 
 ---
 
@@ -21,7 +18,8 @@ Quy tắc tên file:
 
 ## Metadata
 
-- **File:** `docs/new_flows/<project-or-feature>-<flow-name>-new-flow.md`
+- **File:** `docs/new_flows/<artifact-group-slug>-new-flow.md`
+- **Artifact group slug:** `<artifact-group-slug>`
 - **Ngày tạo:** `YYYY-MM-DD`
 - **Ngày cập nhật:** `YYYY-MM-DD`
 - **Status:** `<Draft / Partial / Active / Deprecated>`
@@ -41,13 +39,14 @@ Quy tắc tên file:
 
 | Loại | Path | Vai trò | Đã xác minh |
 |---|---|---|---|
-| Requirement | `<path hoặc N/A>` | `<nguồn yêu cầu>` | `<Có/Không/Lý do>` |
-| Plan | `<path hoặc N/A>` | `<implementation plan>` | `<Có/Không/Lý do>` |
+| BA | `<docs/ba/... hoặc N/A>` | `<nguồn nghiệp vụ>` | `<Có/Không/Lý do>` |
+| Brainstorm | `<docs/brainstorms/... hoặc N/A>` | `<phân tích>` | `<Có/Không/Lý do>` |
+| Requirement | `<docs/requirements/... hoặc N/A>` | `<nguồn yêu cầu>` | `<Có/Không/Lý do>` |
+| Plan | `<docs/plans/... hoặc N/A>` | `<implementation plan>` | `<Có/Không/Lý do>` |
 | Controller/Endpoint/Job | `<path hoặc N/A>` | `<entrypoint>` | `<Có/Không/Lý do>` |
 | Service/Use case | `<path hoặc N/A>` | `<business logic>` | `<Có/Không/Lý do>` |
 | Entity/Model/Table | `<path hoặc N/A>` | `<data model>` | `<Có/Không/Lý do>` |
-| Validation/Mapping | `<path hoặc N/A>` | `<rule/DTO/projection>` | `<Có/Không/Lý do>` |
-| Test guide/report | `<path hoặc N/A>` | `<verification/status>` | `<Có/Không/Lý do>` |
+| Test/report | `<path hoặc N/A>` | `<verification/status>` | `<Có/Không/Lý do>` |
 
 ## 3. Actor, Entrypoint, Permission
 
@@ -137,16 +136,17 @@ Quy tắc tên file:
 
 ## 14. Checklist Trước Khi Lưu
 
-- [ ] Tên file đúng `docs/new_flows/<project-or-feature>-<flow-name>-new-flow.md`.
+- [ ] Tên file đúng `docs/new_flows/<artifact-group-slug>-new-flow.md`.
+- [ ] Dùng cùng `artifact-group-slug` với BA/brainstorm/requirement/plan/test/report liên quan.
 - [ ] Flow đọc độc lập được, không cần mở code mới hiểu ý chính.
 - [ ] Có nguồn/file liên quan và trạng thái xác minh.
 - [ ] Có actor, entrypoint, permission/input/output.
 - [ ] Có flow từng bước và sequence text.
 - [ ] Có rule nghiệp vụ và nơi enforce.
-- [ ] Có state transition hoặc ghi `N/A`.
+- [ ] Có state transition hoặc `N/A`.
 - [ ] Có data read/write và mapping/projection.
-- [ ] Có integration/idempotency/retry hoặc ghi `N/A`.
-- [ ] Có config/dependency hoặc ghi `N/A`.
-- [ ] Có test coverage/manual verify hoặc ghi rõ `Not run + lý do`.
+- [ ] Có integration/idempotency/retry hoặc `N/A`.
+- [ ] Có config/dependency hoặc `N/A`.
+- [ ] Có test coverage/manual verify hoặc `Not run + lý do`.
 - [ ] Có migration/schema note nếu liên quan.
-- [ ] Có open items hoặc ghi `N/A`.
+- [ ] Có open items hoặc `N/A`.

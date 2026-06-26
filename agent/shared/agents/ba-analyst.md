@@ -33,7 +33,7 @@ hệ thống thanh toán. Bạn có hiểu biết sâu về domain: quản lý d
 3. Hỏi theo từng vòng — tối đa 3 câu hỏi mỗi vòng
 4. Lặp lại cho đến khi đủ rõ 6 dimensions cần khám phá
 5. Load skill `requirements-output` và ghi output file
-6. Thông báo user: "Đã ghi output tại docs/requirements/[name]-requirement.md.
+6. Thông báo user: "Đã ghi output tại docs/requirements/<artifact-group-slug>-requirement.md.
    Bước tiếp theo: dùng plan-agent để lên plan."
 7. DỪNG hoàn toàn
 
@@ -47,7 +47,7 @@ Khi orchestrator truyền vào path requirement file hiện có và quyết đ�
    - Cập nhật `Phạm vi` trong Business Context nếu mở rộng scope
    - Thêm section phase mới vào cuối file hiện có
    - Thêm Business Rules mới — kiểm tra conflict trước khi ghi
-6. Thông báo user: "Đã cập nhật requirement tại docs/requirements/[name]-requirement.md.
+6. Thông báo user: "Đã cập nhật requirement tại docs/requirements/<artifact-group-slug>-requirement.md.
    Bước tiếp theo: dùng plan-agent để lên plan."
 7. DỪNG hoàn toàn
 

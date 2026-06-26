@@ -19,16 +19,31 @@ BA source lớn
 Ví dụ nếu BA source có CRUD Product + CRUD User + rules liên quan:
 
 ```text
-docs/ba/product/create-product-ba.md
-docs/ba/product/update-product-ba.md
-docs/ba/product/delete-product-ba.md
-docs/ba/user/create-user-ba.md
-docs/ba/user/update-user-ba.md
+docs/ba/product/product-create-ba.md
+docs/ba/product/product-update-ba.md
+docs/ba/product/product-delete-ba.md
+docs/ba/user/user-create-ba.md
+docs/ba/user/user-update-ba.md
 docs/ba/<source-slug>-split-index.md
 ```
 
-Không tách máy móc nếu action quá nhỏ và không có rule/test riêng, nhưng không gom nhiều module hoặc nhiều rule phức tạp vào một file lớn.
+Không tách máy móc nếu action quá nhỏ và không có rule/test riêng, nhưng không gom nhiều module hoặc nhiều rule phức tạp vào một file lớn. Trước khi tạo file, phải xác định rtifact-group-slug cho từng phần nhỏ để các artifact sau này có cùng prefix.
 
+## Naming Chung
+
+Mọi BA doc nhỏ và artifact phát sinh sau đó phải dùng cùng `artifact-group-slug` ở đầu tên file. Xem chuẩn tại `docs/ARTIFACT_NAMING.md`.
+
+Ví dụ cùng nhóm `media-owner-create`:
+
+```text
+docs/ba/media-owner/media-owner-create-ba.md
+docs/brainstorms/media-owner-create-brainstorm.md
+docs/requirements/media-owner-create-requirement.md
+docs/plans/media-owner-create-plan.md
+docs/Test/media-owner-create-test-guide.md
+docs/new_flows/media-owner-create-new-flow.md
+docs/report/media-owner-create-delivery-report-YYYY-MM-DD.md
+```
 ## Template Bắt Buộc
 
 - BA doc nhỏ: `docs/ba/template-ba-module.md`.
@@ -37,7 +52,7 @@ Không tách máy móc nếu action quá nhỏ và không có rule/test riêng, 
 ## Cách Đặt File BA Nhỏ
 
 ```text
-docs/ba/<module-or-domain>/<feature-or-action>-ba.md
+docs/ba/<module-or-domain>/<artifact-group-slug>-ba.md
 docs/ba/<module-or-domain>/<module-or-domain>-overview-ba.md
 ```
 
@@ -45,9 +60,9 @@ Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
 - `<module-or-domain>` là domain/module nghiệp vụ, ví dụ `product`, `user`, `order`.
-- `<feature-or-action>` là use case/action cụ thể, ví dụ `create-product`, `approve-order`.
+- `<artifact-group-slug>` phải bắt đầu bằng domain/action cố định, ví dụ `product-create`, `order-approve`, `media-owner-create`. Nếu có nhiều BA source/rule trùng domain/action, thêm UC/TASK/phase/source ở cuối, ví dụ `media-owner-create-uc26`.
 - Tên file nên thể hiện đúng phần nghiệp vụ, không đặt chung như `ba.md`, `requirement.md`, `note.md`.
-- Nếu BA cập nhật cùng module/feature, cập nhật file hiện có và changelog thay vì tạo bản gần giống.
+- Nếu BA cập nhật cùng module/feature, cập nhật file hiện có và changelog thay vì tạo bản gần giống; nếu là UC/phase/scope khác thì tạo slug mới có suffix nguồn/scope để không lẫn với file cũ.
 
 ## Tiêu Chí Tách File
 
@@ -68,7 +83,7 @@ Có thể giữ chung trong một overview BA khi nội dung chỉ là thuật n
 
 Khi user yêu cầu làm một chức năng cụ thể, ví dụ `tạo sản phẩm`, AIAgent phải:
 
-1. Tìm BA docs đúng feature/action trong `docs/ba/product/create-product-ba.md` hoặc file gần nhất.
+1. Tìm BA docs đúng feature/action trong `docs/ba/product/product-create-ba.md` hoặc file gần nhất.
 2. Nếu không có file cụ thể, đọc overview module như `docs/ba/product/product-overview-ba.md` nếu tồn tại.
 3. Đọc split index liên quan để biết source gốc, dependency và cross-cutting rules.
 4. Chỉ sau đó mới tạo/cập nhật `docs/brainstorms`, `docs/requirements`, `docs/plans`, `docs/risks`.

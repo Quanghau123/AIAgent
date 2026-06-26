@@ -28,13 +28,13 @@ Không tự nghĩ format mới. Copy khung trong template, điền đủ section
 ## Output Path Và Naming
 
 ```text
-docs/new_flows/<project-or-feature>-<flow-name>-new-flow.md
+docs/new_flows/<artifact-group-slug>-new-flow.md
 ```
 
 Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
-- `<project-or-feature>` là slug scope/module/task chính.
+- `<artifact-group-slug>` là slug chung của chức năng, ví dụ `media-owner-create`, phải trùng với BA/brainstorm/requirement/plan/test/report liên quan.
 - `<flow-name>` là hành vi/flow cụ thể.
 - Không đặt tên chung như `new-flow.md`, `flow.md`, `result.md`.
 - Nếu đã có file cùng flow, cập nhật file đó thay vì tạo bản gần giống.
@@ -72,7 +72,7 @@ Bắt buộc làm rõ:
 ## Checklist Trước Khi Lưu
 
 - [ ] Đã đọc `docs/new_flows/template-new-flow.md`.
-- [ ] Tên file đúng pattern `docs/new_flows/<project-or-feature>-<flow-name>-new-flow.md`.
+- [ ] Tên file đúng pattern `docs/new_flows/<artifact-group-slug>-new-flow.md`.
 - [ ] Không ghi đè template.
 - [ ] Giữ đủ heading chính của template.
 - [ ] Có nguồn/file liên quan và trạng thái xác minh.

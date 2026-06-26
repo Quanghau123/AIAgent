@@ -25,7 +25,7 @@ Ghi một project risk đã được user xác nhận vào file markdown dưới
 ## Quy ước đường dẫn file
 
 ```text
-docs/risks/YYYY-MM-DD-[risk-slug].md
+docs/risks/<artifact-group-slug>-risk.md
 ```
 
 **Slug rules:** lowercase, hyphen-separated, concise, based on the risk title.
@@ -119,7 +119,7 @@ Create the file name using today's date and a concise slug derived from the risk
 Pattern:
 
 ```text
-docs/risks/YYYY-MM-DD-[risk-slug].md
+docs/risks/<artifact-group-slug>-risk.md
 ```
 
 If a file with the same slug already exists for the same date, append a short numeric suffix.
@@ -137,7 +137,7 @@ After writing the file, reply with only the created file path in Vietnamese.
 Format:
 
 ```text
-Tạo file docs/risks/YYYY-MM-DD-[risk-slug].md
+Tạo file docs/risks/<artifact-group-slug>-risk.md
 ```
 
 Do not add extra summary, analysis, or implementation suggestions unless the user asks.

@@ -121,8 +121,8 @@ Internally identify:
 ### Step 5 — Write output file and notify user
 
 - Use the format from `skills/requirements-output/SKILL.md`
-- Save to `docs/requirements/[feature-slug]-requirement.md`
-- Notify user in Vietnamese: "Đã ghi output tại docs/requirements/[slug]-requirement.md"
+- Save to `docs/requirements/<artifact-group-slug>-requirement.md`
+- Notify user in Vietnamese: "Đã ghi output tại docs/requirements/<artifact-group-slug>-requirement.md"
 - STOP — do not proceed to planning or implementation
 
 ---

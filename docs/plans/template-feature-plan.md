@@ -1,6 +1,18 @@
+# Plan Template
+
+## File Naming
+
+Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
+
+```text
+docs/plans/<artifact-group-slug>-plan.md
+```
+
+---
 # Plan: <Tên feature / task>
 
 **Ngày:** <YYYY-MM-DD>  
+**Artifact group slug:** <artifact-group-slug>  
 **Tác giả:** <Plan Agent>  
 **Requirement:** <Đường dẫn requirement hoặc link ticket>  
 **Trạng thái:** Draft | Reviewed | Approved | Updated theo requirement finalized  

@@ -52,9 +52,9 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 ### Requirements, Plans, Artifacts
 
 - `agent/skills/requirements-elicitation/SKILL.md` — Làm rõ requirement kiểu BA trước khi planning feature.
-- `agent/skills/requirements-output/SKILL.md` — Ghi requirement vào `docs/requirements/[slug]-requirement.md`.
+- `agent/skills/requirements-output/SKILL.md` — Ghi requirement vào `docs/requirements/<artifact-group-slug>-requirement.md`.
 - `agent/skills/task-breakdown/SKILL.md` — Chia requirement thành phase/task buildable.
-- `agent/skills/plan-output/SKILL.md` — Ghi plan vào `docs/plans/[slug]-plan.md`.
+- `agent/skills/plan-output/SKILL.md` — Ghi plan vào `docs/plans/<artifact-group-slug>-plan.md`.
 - `agent/skills/old-flow-analysis/SKILL.md` — Trace legacy/existing flow, call chain, DB/Redis read-write points, response/finalize.
 - `agent/skills/new-flow-output/SKILL.md` — Chuẩn hóa `docs/new_flows` sau implement hoặc behavior change; bắt buộc dùng `docs/new_flows/template-new-flow.md`.
 - `agent/skills/test-guide-output/SKILL.md` — Chuẩn hóa `docs/Test`, manual verification, seed/mock/stub, expected result, evidence; bắt buộc dùng `docs/Test/template-test-guide.md`.

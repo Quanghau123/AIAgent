@@ -4,17 +4,13 @@
 
 ## File Naming
 
+Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
+
 ```text
-docs/Test/<project-or-feature>-<phase-or-flow>-test-guide.md
+docs/Test/<artifact-group-slug>-test-guide.md
 ```
 
-Quy tắc:
-
-- Dùng `kebab-case`, không dấu, không khoảng trắng.
-- `<project-or-feature>` là slug scope/module/task chính.
-- `<phase-or-flow>` là phase, feature action hoặc flow cần verify.
-- Nếu đã có test guide cùng scope, cập nhật file đó thay vì tạo bản gần giống.
-- Không đặt tên chung như `test.md`, `result.md`, `guide.md`.
+Ví dụ: `docs/Test/media-owner-create-test-guide.md`.
 
 ---
 
@@ -22,7 +18,8 @@ Quy tắc:
 
 ## Metadata
 
-- **File:** `docs/Test/<project-or-feature>-<phase-or-flow>-test-guide.md`
+- **File:** `docs/Test/<artifact-group-slug>-test-guide.md`
+- **Artifact group slug:** `<artifact-group-slug>`
 - **Ngày tạo:** `YYYY-MM-DD`
 - **Ngày cập nhật:** `YYYY-MM-DD`
 - **Status:** `<Draft / Ready / Partial / Blocked / Verified>`
@@ -64,7 +61,6 @@ Quy tắc:
 | TC ID | Scenario | Steps | Expected Result | Actual Result | Status | Evidence |
 |---|---|---|---|---|---|---|
 | `TC-001` | `<happy path>` | `<steps>` | `<expected>` | `<actual hoặc Not run>` | `<Pass/Fail/Not run>` | `<HTTP/DB/log/screenshot>` |
-| `TC-002` | `<negative/edge path>` | `<steps>` | `<expected>` | `<actual hoặc Not run>` | `<Pass/Fail/Not run>` | `<HTTP/DB/log/screenshot>` |
 
 ## 6. API / Contract Verification
 
@@ -102,7 +98,6 @@ Quy tắc:
 - **Migration file do agent tạo:** `Không`
 - **User cần tự chạy migration:** `<command hoặc N/A>`
 - **Verify phụ thuộc migration:** `<Có/Không + chi tiết>`
-- **Schema verify steps:** `<steps hoặc N/A>`
 
 ## 12. Commands Đã Chạy
 
@@ -126,18 +121,7 @@ Quy tắc:
 
 ## 15. Checklist Trước Khi Lưu
 
-- [ ] Tên file đúng `docs/Test/<project-or-feature>-<phase-or-flow>-test-guide.md`.
-- [ ] Có link BA/requirement/plan/new flow liên quan hoặc `N/A`.
-- [ ] Có mục tiêu verify và AC/BR liên quan.
-- [ ] Có preconditions/environment.
-- [ ] Có seed/mock/stub/test account hoặc `N/A`.
-- [ ] Có automated tests hoặc lý do `Not run`.
-- [ ] Có manual test cases với expected/actual/status/evidence.
-- [ ] Có API/contract verify nếu liên quan.
-- [ ] Có database/state verify nếu liên quan.
-- [ ] Có mapping/projection verify nếu liên quan.
-- [ ] Có permission/security verify nếu liên quan.
-- [ ] Có integration/background/retry verify nếu liên quan.
-- [ ] Có migration/schema note nếu liên quan.
-- [ ] Có commands đã chạy và result summary.
-- [ ] Có open issues/follow-up hoặc `N/A`.
+- [ ] Tên file đúng `docs/Test/<artifact-group-slug>-test-guide.md`.
+- [ ] Dùng cùng `artifact-group-slug` với BA/requirement/plan/new_flow/report liên quan.
+- [ ] Có expected/actual/status/evidence cho các case đã chạy.
+- [ ] Có `Not run + lý do` cho các phần chưa chạy.

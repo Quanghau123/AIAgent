@@ -4,16 +4,13 @@
 
 ## File Naming
 
+Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
+
 ```text
-docs/report/<project-or-feature>-delivery-report-YYYY-MM-DD.md
+docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
 ```
 
-Quy tắc tên file:
-
-- Dùng `kebab-case`, không dấu, không khoảng trắng.
-- `<project-or-feature>` là slug scope/module/task chính.
-- `YYYY-MM-DD` là ngày tạo/cập nhật report theo timezone hiện tại.
-- Nếu trong ngày đã có report cùng scope, cập nhật file đó thay vì tạo file gần giống.
+Ví dụ: `docs/report/media-owner-create-delivery-report-2026-06-26.md`.
 
 ---
 
@@ -21,7 +18,8 @@ Quy tắc tên file:
 
 ## Metadata
 
-- **File:** `docs/report/<project-or-feature>-delivery-report-YYYY-MM-DD.md`
+- **File:** `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`
+- **Artifact group slug:** `<artifact-group-slug>`
 - **Ngày tạo:** `YYYY-MM-DD`
 - **Ngày cập nhật:** `YYYY-MM-DD`
 - **Status:** `<Done / Partial / Blocked>`
@@ -82,59 +80,44 @@ Quy tắc tên file:
 - **Logic chưa cover:** `<logic + lý do>`
 - **Lý do không thêm test nếu không có:** `<N/A hoặc lý do>`
 
-## 9. Cấu Hình / Mock / Stub / Seed Đã Dùng
-
-- **Config file/env:** `<path:key hoặc N/A>`
-- **Stub/mock:** `<mô tả hoặc N/A>`
-- **Seed data:** `<mô tả hoặc N/A>`
-- **Giới hạn của cách test này:** `<limitation hoặc N/A>`
-
-## 10. Migration / Schema Note
+## 9. Migration / Schema Note
 
 - **Có đổi schema/entity/ORM config không:** `<Có/Không>`
 - **Migration file do agent tạo:** `Không`
 - **User cần tự chạy migration:** `<command hoặc N/A>`
 - **Verify phụ thuộc migration:** `<Có/Không + chi tiết>`
 
-## 11. Rủi Ro Và Ảnh Hưởng Hệ Thống
+## 10. Rủi Ro Và Ảnh Hưởng Hệ Thống
 
 | Rủi ro/ảnh hưởng | Khu vực bị ảnh hưởng | Mức độ | Bằng chứng | Cách giảm thiểu |
 |---|---|---|---|---|
 | `<risk hoặc N/A>` | `<module/API/job/downstream>` | `<Low/Medium/High>` | `<nguồn/code/test hoặc Chưa xác minh>` | `<mitigation>` |
 
-## 12. Artifact Liên Quan Đã Cập Nhật
+## 11. Artifact Liên Quan Đã Cập Nhật
 
 | Artifact | Path | Trạng thái | Ghi chú |
 |---|---|---|---|
+| BA | `<docs/ba/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
+| Brainstorm | `<docs/brainstorms/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
 | Requirement | `<docs/requirements/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
 | Plan | `<docs/plans/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
-| New flow | `<docs/new_flows/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
 | Test guide | `<docs/Test/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
-| Risk | `<docs/risks/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
+| New flow | `<docs/new_flows/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
 
-## 13. Git Status Tóm Tắt
+## 12. Git Status Tóm Tắt
 
 ```text
 <git status --short liên quan hoặc "Không chạy được: <lý do>">
 ```
 
-## 14. Kết Luận Và Bước Tiếp Theo
+## 13. Kết Luận Và Bước Tiếp Theo
 
 1. `<next step cụ thể>`
 2. `<next step cụ thể hoặc N/A>`
-3. `<next step cụ thể hoặc N/A>`
 
-## 15. Checklist Trước Khi Lưu
+## 14. Checklist Trước Khi Lưu
 
-- [ ] Tên file đúng `docs/report/<project-or-feature>-delivery-report-YYYY-MM-DD.md`.
+- [ ] Tên file đúng `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.
+- [ ] Dùng cùng `artifact-group-slug` với BA/brainstorm/requirement/plan/test/new_flow liên quan.
 - [ ] Status không ghi `Done` nếu còn hạng mục bắt buộc chưa làm hoặc verify chưa rõ.
-- [ ] Có nguồn đã đọc và nguồn chưa xác minh.
-- [ ] Có mapping việc đã làm theo task/AC.
-- [ ] Có việc chưa làm và điều kiện để hoàn tất.
-- [ ] Có build/unit test/manual verification hoặc `Not run + lý do`.
-- [ ] Có config/mock/stub/seed đã dùng hoặc `N/A`.
-- [ ] Có migration/schema note nếu liên quan.
-- [ ] Có rủi ro/ảnh hưởng hệ thống hoặc `N/A`/`Chưa xác minh`.
-- [ ] Có artifact liên quan đã cập nhật hoặc lý do không cần.
-- [ ] Có git status hoặc lý do không chạy được.
 - [ ] Có next steps cụ thể.

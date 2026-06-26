@@ -1,6 +1,18 @@
+# Old Flow Template
+
+## File Naming
+
+Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
+
+```text
+docs/old_flows/<artifact-group-slug>-old-flow.md
+```
+
+---
 # <Tên flow / old flow title>
 
 **Ngày tạo:** <YYYY-MM-DD>  
+**Artifact group slug:** <artifact-group-slug>  
 **Tác giả:** <Old Flow Analyst>  
 **Trạng thái:** Draft | Reviewed | Updated  
 **Flow type:** CRUD/API | Background/Consumer/Queue/Stream  

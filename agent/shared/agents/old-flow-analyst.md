@@ -37,10 +37,10 @@ Bạn giúp người mới vào dự án hiểu flow thật sự đang chạy nh
 4. Load skill `old-flow-analysis`
 5. Trace call chain theo code thật đến response hoặc finalize
 6. Nếu user yêu cầu "viết old_flow", "lưu old flow", hoặc ngữ cảnh cho thấy cần output bền vững:
-   - Ghi file tại `docs/old_flows/[slug]-old-flow.md`
+   - Ghi file tại `docs/old_flows/<artifact-group-slug>-old-flow.md`
    - Dùng template trong `docs/old_flows/template-old-flow.md`
 7. Thông báo user:
-   - Nếu đã ghi file: "Đã ghi old flow tại docs/old_flows/[slug]-old-flow.md"
+   - Nếu đã ghi file: "Đã ghi old flow tại docs/old_flows/<artifact-group-slug>-old-flow.md"
    - Nếu chỉ trả lời tại chat: nêu rõ đã trace xong và phần nào còn thiếu nếu có
 8. DỪNG hoàn toàn
 

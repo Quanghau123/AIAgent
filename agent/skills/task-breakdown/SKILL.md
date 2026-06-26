@@ -20,7 +20,7 @@ có thể build/verify riêng, theo đúng cấu trúc layer thực tế của p
 
 | Placeholder                        | Project-specific value                                                            |
 | ---------------------------------- | --------------------------------------------------------------------------------- |
-| `<RequirementPathPattern>`         | Đường dẫn requirement, ví dụ: `docs/requirements/[slug]-requirement.md`           |
+| `<RequirementPathPattern>`         | Đường dẫn requirement, ví dụ: `docs/requirements/<artifact-group-slug>-requirement.md`           |
 | `<ProjectLayerOrder>`              | Thứ tự layer, ví dụ: Core → Infrastructure → Web                                  |
 | `<HasApplicationLayer>`            | Project có Application layer hay không                                            |
 | `<UseCasePattern>`                 | Service-based, CQRS, Vertical Slice, Clean Architecture, v.v.                     |

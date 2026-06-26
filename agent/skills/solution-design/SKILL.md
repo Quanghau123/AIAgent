@@ -64,7 +64,7 @@ Thứ tự: kế thừa pattern phù hợp -> reuse -> extend -> tạo mới.
 
 ## Persistent Output
 
-Nếu design analysis cần lưu để plan/implement đọc lại, dùng `docs/brainstorms/template-brainstorm.md`, điền các section design/impact/reuse/task breakdown, và lưu theo `docs/brainstorms/<project-or-feature>-<task-or-feature>-brainstorm.md`.
+Nếu design analysis cần lưu để plan/implement đọc lại, dùng `docs/brainstorms/template-brainstorm.md`, điền các section design/impact/reuse/task breakdown, và lưu theo `docs/brainstorms/<artifact-group-slug>-brainstorm.md`.
 
 ## Output Format
 

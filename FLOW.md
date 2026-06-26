@@ -9,6 +9,7 @@ File này là router chính cho Codex. Mục tiêu là chọn đúng context c�
 - Đọc `agent/shared/rules/skills-routing.md` trước khi chọn project-level skill.
 - Đọc `WORKFLOW.md` chỉ khi request là implement, test, verify, delivery report hoặc phase handoff.
 - Không đọc cả thư mục; tìm file bằng TASK-ID, module name, feature slug, endpoint, class hoặc artifact name.
+- Mọi artifact cùng một chức năng phải dùng chung `artifact-group-slug`; xem `docs/ARTIFACT_NAMING.md`.
 - Với task code không-trivial: discovery -> requirement/impact -> design/reuse -> implement -> verify -> self review.
 
 ## Route Theo Request
@@ -39,9 +40,10 @@ File này là router chính cho Codex. Mục tiêu là chọn đúng context c�
 ### Nếu Có TASK-ID
 
 1. Nếu tồn tại, tìm TASK-ID trong `docs/04-backend-task-breakdown.md`.
-2. Tìm BA docs liên quan trong `docs/ba` theo module/domain/feature slug trước khi đọc requirement/plan nếu task cần nghiệp vụ.
-3. Tìm artifact cùng TASK-ID trong `docs/requirements`, `docs/plans`, `docs/risks`, `docs/Test`, `docs/report`.
-4. Chỉ đọc `docs/old_flows` nếu TASK-ID hoặc user yêu cầu old-flow/compatibility/debug.
+2. Xác định `artifact-group-slug`, ví dụ `media-owner-create` hoặc `media-owner-create-uc26`; nếu nhiều BA source trùng domain/action thì ưu tiên slug có UC/TASK/phase/source rõ ràng. Sau đó tìm file cùng prefix trong `docs/ba` trước khi đọc requirement/plan nếu task cần nghiệp vụ.
+3. Tìm artifact cùng `artifact-group-slug` hoặc TASK-ID trong `docs/brainstorms`, `docs/requirements`, `docs/risks`, `docs/old_flows`, `docs/plans`, `docs/Test`, `docs/new_flows`, `docs/report`.
+4. Nếu tìm nhiều artifact gần giống nhau, mở split index hoặc hỏi user chọn đúng `artifact-group-slug`; không đọc tràn lan.
+5. Chỉ đọc `docs/old_flows` nếu TASK-ID hoặc user yêu cầu old-flow/compatibility/debug.
 ### Nếu Có Module/Endpoint/Class
 
 1. Tìm code hiện có bằng module name, endpoint, controller, service, entity hoặc request/response class.
@@ -60,12 +62,14 @@ File này là router chính cho Codex. Mục tiêu là chọn đúng context c�
 Nhận request
   -> route bằng FLOW.md
   -> xác định TASK-ID / module / feature slug / endpoint / artifact
-  -> đọc source of truth liên quan, ưu tiên BA doc nhỏ đúng chức năng trong docs/ba nếu có nghiệp vụ`r`n  -> nạp rule/convention/architecture theo scope
+  -> đọc source of truth liên quan, ưu tiên BA doc nhỏ đúng chức năng trong docs/ba nếu có nghiệp vụ
+  -> nạp rule/convention/architecture theo scope
   -> tạo/cập nhật brainstorm, requirement, risk và plan trước khi code nếu task không-trivial
   -> tìm code/pattern có sẵn để reuse/extend
   -> chọn design và chia task/phase nhỏ nếu task có nhiều rule/logic/query/API/side effect
   -> đọc skill đúng kỹ thuật hoặc output artifact
-  -> user xác nhận plan nếu cần`r`n  -> thực hiện task trong scope nhỏ nhất
+  -> user xác nhận plan nếu cần
+  -> thực hiện task trong scope nhỏ nhất
   -> verify focused nếu có thể
   -> self review quality/performance/security
   -> cập nhật docs/Test, docs/new_flows và docs/report
