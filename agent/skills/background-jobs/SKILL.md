@@ -3,6 +3,8 @@ description: Pattern thiết kế background jobs/workers cho backend .NET: sche
 
 # Background Jobs / Workers Pattern
 
+> Nếu repo có `Infrastructure/Facades/BackgroundJobs`, Redis stream workers hoặc job facade tương tự, đọc thêm `agent/skills/facade-reuse/SKILL.md` trước khi implement; ưu tiên Startup/settings/worker base có sẵn thay vì tự cấu hình scheduler/worker mới.
+
 ## Project Binding Section
 
 | Placeholder | Project-specific value |

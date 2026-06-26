@@ -85,6 +85,8 @@ Mọi code phải khớp convention hiện có cho response, error code, message
 
 Nếu project dùng mapper/validator/repository/base response/base controller, không viết lệch convention.
 
+Nếu project có message provider/response wrapper/typed exception như `Messages<T>`, `SuccessResultWrapper<T>`, `ErrorResultWrapper`, `BadRequestException`, không hard-code message string, không tự tạo response/error shape mới và không return raw `BadRequest/NotFound` nếu project dùng middleware/exception pattern.
+
 ### Mapping / AutoMapper / ProjectTo
 
 - Nếu project dùng AutoMapper, phải tạo/đặt `Profile`, `CreateMap`, response DTO và mapping theo convention hiện có.

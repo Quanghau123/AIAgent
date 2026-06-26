@@ -3,6 +3,8 @@ description: Pattern file storage cho backend .NET: local disk vs object storage
 
 # File Storage Pattern
 
+> Nếu repo có `Infrastructure/Facades/FileStorage` hoặc storage facade tương tự, đọc thêm `agent/skills/facade-reuse/SKILL.md` trước khi implement; ưu tiên storage service/path helper/extension có sẵn và cleanup pattern khi DB/storage lệch trạng thái.
+
 ## Project Binding Section
 
 | Placeholder | Project-specific value |

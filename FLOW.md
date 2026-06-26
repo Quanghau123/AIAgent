@@ -34,11 +34,11 @@ Khi user gửi yêu cầu, phân loại bằng dấu hiệu:
 | Design | Cần chọn kiến trúc, pattern, transaction, integration, cache, background, storage | skill `solution-design` | Design decision + trade-off + impact |
 | Implement | User yêu cầu sửa code hoặc làm một TASK-ID | `CODEX.md`, `WORKFLOW.md`, `agent/shared/agents/implement-agent.md`, skill kỹ thuật liên quan | Code, unit test, docs delivery liên quan |
 | Code review | User yêu cầu review hoặc sau khi implement cần tự kiểm tra sâu | skill `code-review-checklist` | Findings/checklist + fix đề xuất |
-| API/controller | Chạm endpoint, route, request binding, response wrapper, permission | skill `api-design` | Controller/API đúng convention |
+| API/controller | Chạm endpoint, route, request binding, response wrapper, permission, success/error message | skills `api-design`, `message-convention` | Controller/API đúng convention |
 | Entity/schema/query | Chạm entity, ORM config, DbContext/session, relationship, query DB | skills `ef-core`, `repository` nếu phù hợp stack | Code schema/query + migration note nếu schema đổi |
 | Module/folder | Tạo/tách module, di chuyển file, chọn bounded context | skill `module-structure` | Cấu trúc module đúng layer |
-| Service/DB access | Viết service có repository/transaction/query/filter | skills `repository`, `dependency-injection`; thêm `validations` nếu có rule input/business | Service đúng pattern |
-| Unit test | Logic nghiệp vụ, validation, idempotency, state transition, query/filter | skill `unit-test` | Unit test focused |
+| Service/DB access | Viết service có repository/transaction/query/filter/exception/business error | skills `repository`, `dependency-injection`; thêm `validations`, `message-convention` nếu có rule input/business/error | Service đúng pattern |
+| Unit test | Logic nghiệp vụ, validation, idempotency, state transition, query/filter/message | skills `unit-test`; thêm `message-convention` nếu test message/error contract | Unit test focused |
 | Build recovery | Build/test lỗi lock output, build server, compiler server, generated files | skill `dotnet-build-recovery` nếu là .NET | Cleanup/verify theo quy trình |
 | Old flow | Trace flow cũ, debug call chain, compare/migrate/backward compatibility | `agent/shared/agents/old-flow-analyst.md`, skill `old-flow-analysis` | `docs/old_flows/*` hoặc phân tích trực tiếp |
 | New flow | Behavior hoặc end-to-end flow thay đổi sau implement | skill `new-flow-output` | `docs/new_flows/*` |

@@ -7,6 +7,8 @@ description: Review code đã tạo/sửa theo checklist senior: requirement, co
 
 Skill này dùng để tự review hoặc review code thay đổi. Không sửa code trong bước review thuần trừ khi user yêu cầu fix luôn.
 
+Nếu diff chạm API/service/validator/exception, phải kiểm tra thêm `agent/skills/message-convention/SKILL.md` để bắt lỗi message/wrapper sai cấu trúc.
+
 ## Khi Dùng
 
 - User yêu cầu review code, audit, kiểm tra convention hoặc quality.

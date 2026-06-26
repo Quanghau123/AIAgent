@@ -3,6 +3,8 @@ description: Pattern cache cho backend .NET: memory cache, distributed cache, ca
 
 # Cache Pattern
 
+> Nếu repo có `Infrastructure/Facades/Cache` hoặc cache facade tương tự, đọc thêm `agent/skills/facade-reuse/SKILL.md` trước khi implement; ưu tiên key helper/settings/cache abstraction có sẵn thay vì hard-code key hoặc tạo helper mới.
+
 ## Project Binding Section
 
 | Placeholder | Project-specific value |

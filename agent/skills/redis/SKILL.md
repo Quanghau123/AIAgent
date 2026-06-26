@@ -3,6 +3,8 @@ description: Pattern dùng Redis trong backend .NET: connection multiplexer, cac
 
 # Redis Pattern
 
+> Nếu repo có `Infrastructure/Facades/RedisStreams` hoặc Redis facade tương tự, đọc thêm `agent/skills/facade-reuse/SKILL.md` trước khi implement; ưu tiên `IRedisStreamService`, worker base, message models, DLQ/ack/retry convention có sẵn thay vì tự thao tác Redis raw.
+
 ## Project Binding Section
 
 | Placeholder | Project-specific value |

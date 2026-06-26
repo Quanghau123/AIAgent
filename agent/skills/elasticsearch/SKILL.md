@@ -3,6 +3,8 @@ description: Pattern dùng Elasticsearch trong backend .NET: index design, alias
 
 # Elasticsearch Pattern
 
+> Nếu repo có `Infrastructure/Facades/ElasticSearch` hoặc ES facade tương tự, đọc thêm `agent/skills/facade-reuse/SKILL.md` trước khi implement; ưu tiên mapper/base/index abstraction có sẵn thay vì tự cấu hình ES mapping trong service.
+
 ## Project Binding Section
 
 | Placeholder | Project-specific value |

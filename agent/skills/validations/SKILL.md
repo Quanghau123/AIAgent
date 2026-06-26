@@ -3,6 +3,8 @@ description: Pattern validation cho backend .NET: input validation, business val
 
 # Validation Pattern
 
+> Khi validator có `.WithMessage(...)` hoặc trả validation/business error, đọc thêm `agent/skills/message-convention/SKILL.md` trước khi code. Không hard-code message string nếu project có `Messages<T>`/message provider.
+
 ## Nguyên tắc cốt lõi
 
 - Validation không phải một lớp duy nhất.
@@ -77,6 +79,7 @@ Rules:
 - Message nên nhất quán theo project convention
 - Không hard-code text lung tung trong nhiều validator/service
 - Nếu project dùng message provider/localization, bám đúng pattern đó
+- Nếu project dùng `Messages<T>`, `.WithMessage(...)` phải dùng đúng entity/resource sở hữu message, ví dụ `Messages<Product>.Required(x => x.Name)`; không dùng raw text hoặc request type nếu convention dùng entity.
 
 ---
 
@@ -111,6 +114,7 @@ Rules:
 ### Nếu project có message provider/localization
 
 - Validator và service nên dùng cùng convention message đó.
+- Đọc `message-convention` để chọn đúng provider/action/property overload trước khi thêm message mới.
 
 ---
 
@@ -123,8 +127,15 @@ public sealed class CreateProductRequestValidator : AbstractValidator<CreateProd
 {
     public CreateProductRequestValidator()
     {
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
-        RuleFor(x => x.Price).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.Name)
+            .NotEmpty()
+            .WithMessage(Messages<Product>.Required(x => x.Name))
+            .MaximumLength(200)
+            .WithMessage(Messages<Product>.OverLength(x => x.Name));
+
+        RuleFor(x => x.Price)
+            .GreaterThanOrEqualTo(0)
+            .WithMessage(Messages<Product>.Invalid(x => x.Price));
     }
 }
 ```
@@ -165,4 +176,5 @@ if (exists)
 | Dùng validator pre-check thay DB unique constraint | Không chống được race |
 | Gọi external API đắt đỏ trong validator mặc định | Chậm request và khó kiểm soát |
 | Hard-code error text khắp nơi | Khó nhất quán/localize |
+| Dùng request DTO làm `Messages<T>` khi project convention dùng entity/resource | Message key sai resource |
 | Bỏ qua validation ở service vì “validator đã check rồi” | Thiếu lớp bảo vệ nghiệp vụ |

@@ -221,6 +221,15 @@ Dùng `<MessageProvider>` để tạo message key hoặc message text theo conve
 
 Không hard-code string lặp lại trong business logic hoặc validation.
 
+Nếu project dùng convention, message key phải theo provider `Messages<T>`:
+
+```text
+Mes.<Resource>.<Action>.<Successfully|Failed>
+Mes.<Resource>.<MessagesType>[.<Property>]
+```
+
+API success phải đi qua response wrapper/helper chuẩn, ví dụ `OkWrapper(data, Messages<Resource>.Search())`; error phải đi qua typed exception/middleware, không tự tạo anonymous response shape.
+
 Generic:
 
 <MessageProvider><<Resource>>.Create()
@@ -255,6 +264,8 @@ Rules:
 - Không hard-code message string.
 - Không thêm method mới vào message provider nếu project đã có overload đủ dùng.
 - Dùng custom action/message key chỉ khi message chuẩn không đáp ứng được.
+- Không return raw `BadRequest("...")`, `Ok(new { message, data })` nếu project đã có wrapper/exception convention.
+- Không dùng request DTO làm `<Resource>` nếu project convention dùng entity/resource sở hữu message.
 
 ---
 

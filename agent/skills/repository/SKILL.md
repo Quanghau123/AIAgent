@@ -3,6 +3,8 @@ description: Pattern Repository và Unit of Work. Bao gồm repository abstracti
 
 # Pattern Repository / Unit of Work
 
+> Nếu repo có `Infrastructure/Facades` hoặc shared infrastructure tương tự, đọc thêm `agent/skills/facade-reuse/SKILL.md` trước khi implement để ưu tiên `IRepositoryWrapper`, `IRepositoryBase<T>`, query extensions và transaction wrapper có sẵn.
+
 ## Project Binding Section
 
 > Section này bind convention riêng của từng project.

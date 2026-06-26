@@ -13,6 +13,8 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 - BA docs: khi user cung cấp BA source lớn, tách thành nhiều file nhỏ bằng `docs/ba/template-ba-module.md` và tạo split index bằng `docs/ba/template-ba-split-index.md`; khi task cần nghiệp vụ, đọc `docs/ba/README.md` và đúng file BA liên quan trong `docs/ba/` trước brainstorm/requirements/plan.
 
 - Discovery/design/review: dùng `project-discovery`, `solution-design`, `code-review-checklist` khi task đủ phức tạp hoặc user yêu cầu rõ.
+- Facade/dynamic reuse: khi task nhắc tới `Infrastructure/Facades`, facade, dynamic/base class, kế thừa/gọi lại class có sẵn, RedisStream, ES/ElasticSearch, repository wrapper, query extension, cache, file storage, background job hoặc integration hạ tầng, đọc `facade-reuse` trước skill kỹ thuật cụ thể để tránh tự code lại hạ tầng đã có.
+- Message/response/error: khi task chạm controller/API response, service exception, validator `.WithMessage`, business error, success/error message, `Messages<T>`, localization/message key hoặc response wrapper, đọc `message-convention` trước khi code để tránh trả message sai cấu trúc.
 - Migration: khi chạm entity/schema/ORM configuration, đọc skill ORM phù hợp; với EF Core đọc `ef-core`. Agent không tự tạo migration file và không tự chạy migration command nếu user chưa yêu cầu rõ.
 - Behavior change: nếu flow thay đổi, đọc `new-flow-output`, `test-guide-output`, `delivery-report` để cập nhật artifact.
 - Humanize: nếu user muốn câu trả lời tự nhiên/bớt AI/bớt robotic, đọc `humanizer`, trừ khi output là code hoặc artifact format cứng.
@@ -24,6 +26,8 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 
 
 - `agent/skills/project-discovery/SKILL.md` — Đọc/tóm tắt rule, convention, architecture, existing pattern trước khi code; xử lý rule conflict.
+- `agent/skills/facade-reuse/SKILL.md` — Discovery và reuse `Infrastructure/Facades`/shared infrastructure dynamic: base class, wrapper, extension, RedisStream, ES, repository, cache, file storage, background jobs.
+- `agent/skills/message-convention/SKILL.md` — Quy ước message/response/error cho API, service exception, validator, `Messages<T>`, success/error wrapper; tránh hard-code/trả message sai cấu trúc.
 - `agent/skills/solution-design/SKILL.md` — Phân tích impact, chọn design/pattern, trade-off, reuse strategy và task breakdown trước implement.
 - `agent/skills/code-review-checklist/SKILL.md` — Review code theo requirement, convention, architecture, DB, performance, security, tests, docs, migration.
 

@@ -2,9 +2,12 @@ name: automapper
 description: >
 Pattern tạo AutoMapper/mapping giữa entity/domain model và DTO/Response cho project hiện tại, gồm `ProjectTo` theo convention khi query/list/search.
 Load khi tạo/sửa response DTO, mapping profile, projection, mapper extension, hoặc khi task có các cụm như
-"map entity sang response", "tạo map", "thêm mapping", "tạo DTO", "tạo response", "map X sang Y".
+"map entity sang response", "tạo map", "thêm mapping", "tạo DTO", "tạo response", "map X sang Y",
+"ProjectTo", "ApplyFilter", "ApplySort", "ApplySearch", "ToPagedListAsync", "filter/search không ra dữ liệu".
 
 # Mapping / DTO / Response Pattern
+
+> Nếu repo có `Infrastructure/Facades/Mapping`, `Common/Extensions` hoặc query/mapping facade tương tự, đọc thêm `agent/skills/facade-reuse/SKILL.md` trước khi implement để dùng đúng `MappingProfile`, `ProjectTo`, `ApplyFilter/ApplySort/ApplySearch/ToPagedListAsync` convention.
 
 ## 0. Mục tiêu
 
@@ -65,8 +68,49 @@ Nếu repo hiện tại dùng AutoMapper và đã có convention `ProjectTo<TRes
 - Derived/computed field trong `ProjectTo` chỉ dùng logic có thể translate an toàn; nếu không translate được, tách rõ phần query projection và phần post-processing nhỏ có lý do.
 - Không gọi service, repository, external API, `DateTime.Now` tùy tiện, hoặc logic side-effect trong mapping profile.
 - Với detail/get-by-id, vẫn ưu tiên projection DTO nếu convention repo đang làm vậy; chỉ load entity khi cần domain behavior/tracking rõ ràng.
+- Nếu project có query extension generic như `ApplyFilter`, `ApplySort`, `ApplySearch`, `ToPagedListAsync`, phải kiểm tra convention thứ tự chain hiện có. Với pattern kiểu be-booking/UserService, chain chuẩn là `Find(...)` → optional `IgnoreHardRule()`/`Where(...)`/`Include(...)` → `ProjectTo<TResponse>(mapper.ConfigurationProvider)` → `ApplyFilter(...)` → `ApplySort(...)` → `ApplySearch(...)` → `ToPagedListAsync(...)`.
+- Không tự viết filter/sort/search riêng sau khi đã materialize dữ liệu nếu project đã có generic query extensions. Sai thứ tự mapping/filter có thể làm filter/search không ra dữ liệu hoặc chạy lệch expression.
+- Với detail cần field bổ sung không phù hợp trong projection, project DTO trước bằng `ProjectTo`, materialize một response, sau đó post-process tối thiểu trên response; không nhồi service call vào mapping profile.
 
 Nếu repo không dùng AutoMapper, áp dụng cùng nguyên tắc ở mapping/projection framework hiện có: map ở query layer khi có thể, không load dư entity rồi map thủ công.
+
+### ProjectTo chain mẫu từ be-booking/UserService
+
+Khi project giống `D:\optimized\sb\be-booking` và service đang dùng `IMapper mapper`, `repositoryWrapper.Repository<TEntity>().Find()`, `AutoMapper.QueryableExtensions`, `Infrastructure.Facades.Persistence.Extensions`, hãy ưu tiên mẫu này:
+
+```csharp
+return await repositoryWrapper.Repository<TEntity>()
+    .Find(isAsNoTracking: true)
+    .Where(<domain predicate>)
+    .ProjectTo<TResponse>(mapper.ConfigurationProvider)
+    .ApplyFilter(request.Filter)
+    .ApplySort($"{nameof(TEntity.CreatedAt)} {OrderTypeAcronym.Desc}", request.SortQuery)
+    .ApplySearch(request.SearchKeyword, request.SearchFields, request.Filter?.Keys.ToArray())
+    .ToPagedListAsync(request.Current, request.PageSize, cancellationToken: cancellationToken);
+```
+
+Detail/get-by-id theo cùng convention:
+
+```csharp
+TResponse response = await repositoryWrapper.Repository<TEntity>()
+    .Find(x => x.Id == id)
+    .Include(x => x.<Navigation>)
+    .ProjectTo<TResponse>(mapper.ConfigurationProvider)
+    .FirstOrDefaultAsync(cancellationToken)
+    ?? throw new BadRequestException(Messages<TEntity>.NotFound());
+
+response.<ExtraField> = await <service>.Get...(...).ToListAsync(cancellationToken);
+return response;
+```
+
+Rules rút ra từ mẫu:
+
+- `ProjectTo` dùng `mapper.ConfigurationProvider`, không dùng `_mapper.Map` cho list/search.
+- `ApplyFilter/ApplySort/ApplySearch` chạy trên response projection, nên field filter/search phải tồn tại hoặc map được trong `TResponse`.
+- Default sort dùng field entity/source ổn định theo convention, ví dụ `CreatedAt desc`, và phải kiểm tra tên field có được query extension hiểu đúng.
+- `Include` chỉ thêm khi projection/detail cần navigation; không include navigation lớn nếu `ProjectTo` đã map được bằng expression.
+- Post-processing chỉ dành cho phần không thể translate hoặc cần service khác, và phải chạy sau khi đã lấy đúng một response/tập nhỏ.
+
 ---
 
 ## Serializer / Contract Awareness
@@ -453,28 +497,36 @@ Nếu mapping dùng trong query/list endpoint:
 
 - Ưu tiên projection trực tiếp sang response nếu stack hỗ trợ.
 - Không `.ToList()` toàn bộ entity rồi mới filter/sort/map nếu có thể push xuống database.
+- Nếu project có generic `ApplyFilter/ApplySort/ApplySearch/ToPagedListAsync`, không tự code lại các bước này; inspect service mẫu gần nhất để đặt `ProjectTo` đúng vị trí trong chain.
+- Với convention kiểu `UserService.SearchAsync`, thứ tự query nên là source/domain predicate trước `ProjectTo`, sau đó filter/sort/search/page trên projected response. Không đảo sang `ApplyFilter` trên entity nếu extension/pattern của project đang kỳ vọng response DTO.
 - Không include navigation lớn nếu chỉ cần vài field.
 - Không tạo N+1 query trong mapping.
 - Không gọi method không thể translate trong database query nếu dùng LINQ provider/ORM.
 - Với computed field phức tạp, cân nhắc static expression/projection hoặc compute sau query trên tập nhỏ đã phân trang.
 
-Pattern placeholder:
+Pattern placeholder cho project có `ProjectTo` + paging/filter extension:
 
+```csharp
 var response = await query
-.Where(<predicate>)
-.OrderBy(<sort>)
-.ProjectTo<<ResponseName>>(<mapper-config>)
-.ToListAsync(cancellationToken);
+    .Where(<domain predicate>)
+    .ProjectTo<<ResponseName>>(<mapper-config>)
+    .ApplyFilter(request.Filter)
+    .ApplySort(<default-sort>, request.SortQuery)
+    .ApplySearch(request.SearchKeyword, request.SearchFields, request.Filter?.Keys.ToArray())
+    .ToPagedListAsync(request.Current, request.PageSize, cancellationToken: cancellationToken);
+```
 
 Nếu project không dùng `ProjectTo`, dùng projection/manual select theo convention:
 
+```csharp
 var response = await query
-.Select(source => new <ResponseName>
-{
-Id = source.Id,
-Name = source.Name,
-})
-.ToListAsync(cancellationToken);
+    .Select(source => new <ResponseName>
+    {
+        Id = source.Id,
+        Name = source.Name,
+    })
+    .ToListAsync(cancellationToken);
+```
 
 ---
 
@@ -598,6 +650,10 @@ Ví dụ khi áp dụng vào project dùng AutoMapper:
 | Mapping folder | Same file as response |
 | Base response pattern | `<Entity>BaseResponse` |
 | Mapping class naming | `<ResponseName>Mapping` |
+| Query source pattern | `repositoryWrapper.Repository<TEntity>().Find(...)` |
+| Mapper config access | `mapper.ConfigurationProvider` |
+| Query extension chain | `ProjectTo` → `ApplyFilter` → `ApplySort` → `ApplySearch` → `ToPagedListAsync` |
+| Detail pattern | `ProjectTo<TResponse>` → `FirstOrDefaultAsync` → optional response post-processing |
 
 > Bảng trên là nơi duy nhất nên ghi tên hard-code của từng project. Phần guideline bên trên giữ generic để tái sử dụng.
 
@@ -619,6 +675,9 @@ Trước khi hoàn tất mapping mới, kiểm tra:
 - [ ] Derived field có rule mapping rõ ràng.
 - [ ] Status derived không persist nếu requirement không yêu cầu.
 - [ ] Mapping list/query không gây N+1 hoặc load full dataset không cần thiết.
+- [ ] Với list/search, đã dùng `ProjectTo<TResponse>(mapper.ConfigurationProvider)` trên `IQueryable` trước khi materialize nếu repo dùng AutoMapper.
+- [ ] Nếu có `ApplyFilter/ApplySort/ApplySearch/ToPagedListAsync`, đã dùng đúng generic extension theo thứ tự convention hiện có, không tự viết filter/search riêng.
+- [ ] Field cần filter/search đã tồn tại trong response DTO hoặc được map trong profile để query extension xử lý được.
 - [ ] Request/input mapping không overwrite field do server quản lý.
 - [ ] Runtime parameter, nếu có, được truyền đúng và document rõ.
 - [ ] Không hard-code tên/pattern của dự án khác.
@@ -638,6 +697,8 @@ Trước khi hoàn tất mapping mới, kiểm tra:
 | Không gọi service/external API trong mapping profile                         | Mapping phải deterministic và nhẹ                |
 | Không để business rule phức tạp trong mapper                                 | Business logic thuộc service/use case/domain     |
 | Không dùng `.ToList()` rồi mới filter/sort/map khi có thể projection ở query | Tránh performance issue                          |
+| Không tự viết filter/search/paging khi project đã có generic extension       | Tránh lệch convention và sai behavior query      |
+| Không đảo thứ tự `ProjectTo`/`ApplyFilter` so với service mẫu của project     | Tránh filter/search không match field projection |
 | Không tạo circular reference response                                        | Tránh serialize lỗi và response quá lớn          |
 | Không copy ví dụ domain cũ làm tên thật trong project mới                    | Tránh hard-code sai context                      |
 
@@ -653,3 +714,6 @@ Nếu project hiện tại vẫn dùng AutoMapper đúng như file gốc, bạn 
 | Full response pattern | `<Entity>Response` |
 | Mapping class naming | `<ResponseName>Mapping` |
 | One class per file | Yes |
+| Query source pattern | `repositoryWrapper.Repository<TEntity>().Find(...)` |
+| Mapper config access | `mapper.ConfigurationProvider` |
+| Query extension chain | `ProjectTo` → `ApplyFilter` → `ApplySort` → `ApplySearch` → `ToPagedListAsync` |

@@ -4,6 +4,8 @@ description: Pattern thiết kế API/controller cho project hiện tại: thin 
 
 # Thiết kế API / Controller Pattern
 
+> Khi API có success/error message, response wrapper hoặc exception contract, đọc thêm `agent/skills/message-convention/SKILL.md` trước khi code. Message phải dùng provider/wrapper chuẩn, không hard-code hoặc tự tạo response shape.
+
 ## 0. Mục tiêu
 
 File này hướng dẫn cách thiết kế API/controller thống nhất trong project.
@@ -565,6 +567,8 @@ Rule:
 - Không tự tạo response shape mới.
 - Không return `BadRequest(...)`, `NotFound(...)` thủ công nếu project dùng exception/result middleware.
 - Message phải theo message/localization pattern hiện có.
+- Nếu project dùng `Messages<T>`, controller success phải truyền message provider vào wrapper/helper, ví dụ `OkWrapper(data, Messages<TEntity>.Search())`; không truyền raw string.
+- Nếu project dùng `SuccessResultWrapper<T>`, return type phải theo wrapper contract; không trả `ActionResult<TResponse>` raw trừ khi controller mẫu gần nhất làm vậy.
 - Nếu project không có wrapper, trả response theo convention controller tương tự.
 - Nếu response là paginated list, dùng pagination wrapper/model hiện có.
 - Nếu success không cần data, dùng wrapper/no-content theo convention project.
@@ -592,6 +596,7 @@ Rule:
 - Chỉ dùng error pattern đang tồn tại trong project.
 - Không trộn typed exception, result pattern, và raw `BadRequest` nếu project không làm vậy.
 - Business error nên được phát sinh ở service/use case/domain layer.
+- Nếu project dùng typed exception + `Messages<T>`, service phải throw `BadRequestException(Messages<TEntity>.NotFound())`, `InternalServerException(Messages<TEntity>.Update(false), ex)` hoặc pattern tương đương; không throw raw text.
 - Controller chỉ map result sang response nếu đó là convention project.
 - Không catch exception trong controller nếu middleware/filter đã xử lý tập trung.
 
@@ -791,6 +796,7 @@ Khi đưa template này vào một dự án cụ thể, team nên fill phần d�
 | Accepted helper            | `<Accepted helper method or N/A>`                        |
 | No-content pattern         | `<NoContent/helper/wrapper/N/A>`                         |
 | Message helper             | `<Messages<T> / localizer / raw message / N/A>`          |
+| Message key format         | `<Mes.Resource.Action.Successfully / project pattern>`    |
 | Authorization attribute    | `<HasPermission / Authorize / custom guard / N/A>`       |
 | Auth schemes               | `<scheme constants or N/A>`                              |
 | Permission constants       | `<resource/action constants or N/A>`                     |
@@ -809,6 +815,7 @@ Ví dụ khi áp dụng vào project cụ thể:
 | OK helper | `OkWrapper` |
 | Created helper | `CreatedWrapper` |
 | Message helper | `Messages<T>` |
+| Message key format | `Mes.<Resource>.<Action>.<Successfully/Failed>` |
 | Authorization attribute | `HasPermission` |
 | Query request base | `QueryContainer` |
 | Pagination response | `PaginationResponse<T>` |
@@ -829,6 +836,7 @@ Trước khi hoàn tất API/controller mới, kiểm tra:
 - [ ] Request binding đúng nguồn dữ liệu.
 - [ ] Request/input được validate theo convention project.
 - [ ] Response dùng wrapper/result/raw-response đúng convention.
+- [ ] Success/error message dùng message provider đúng resource/action, không hard-code string.
 - [ ] Error handling đúng convention project.
 - [ ] Endpoint protected có authorization.
 - [ ] Current user/data scope không lấy từ input không đáng tin.

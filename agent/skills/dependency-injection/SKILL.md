@@ -3,6 +3,8 @@ description: Pattern DI/service registration cho backend .NET: composition root,
 
 # Dependency Injection / Service Registration Pattern
 
+> Nếu repo có `Infrastructure/Facades/*/Startup.cs`, marker interface hoặc scanning convention, đọc thêm `agent/skills/facade-reuse/SKILL.md` trước khi đăng ký service để dùng đúng composition root/lifetime hiện có.
+
 ## Project Binding Section
 
 > Section này bind convention riêng của từng project.

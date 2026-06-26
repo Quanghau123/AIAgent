@@ -100,6 +100,7 @@ Yêu cầu:
     + Generic component/infrastructure layer như RedisStream, ES, UnitOfWork, base response, base controller.
   Không tạo mới khi đã có sẵn pattern.
 - Nếu dùng mapping, ưu tiên ProjectTo/AutoMapper; không viết manual mapping trừ khi có lý do kỹ thuật rõ và ghi trong report.
+- Nếu có API/service/validator/exception, phải dùng message/response/error convention sẵn có như `Messages<T>`, response wrapper, typed exception; không hard-code message string.
 - Tạo/cập nhật brainstorm trước.
 - Tạo/cập nhật requirement.
 - Ghi risk/open question nếu có.
@@ -208,6 +209,7 @@ Yêu cầu:
 - Đầu phase: discovery lại 1 lần nữa các class/infra sẵn có trước khi code, phòng trường hợp plan bỏ sót.
 - Query/filter/pagination: kế thừa generic paging/filter sẵn có, không tự code mới.
 - Mapping: dùng ProjectTo/AutoMapper như convention, không manual mapping entity → DTO.
+- Message/response/error: dùng `Messages<T>`/wrapper/typed exception đúng convention, không raw string hoặc response shape mới.
 - Permission: dùng base permission/service sẵn, không tự code lại logic.
 - Chỉ sửa file trong scope phase.
 - Verify xong cập nhật plan checklist và report.
@@ -247,6 +249,7 @@ Ràng buộc:
 - Nếu phát hiện bug cần đổi rule/flow/schema, dừng lại và hỏi mình để chuyển sang non-trivial flow.
 - Nếu code có manual mapping entity → DTO, kiểm tra project có AutoMapper/ProjectTo convention không; nếu có thì dùng lại convention đó.
 - Nếu bug liên quan query/filter/search/paging, kiểm tra generic repository/base service/filter có sẵn không; nếu có thì dùng lại, không tự viết lại.
+- Nếu bug liên quan message/response/error, kiểm tra `Messages<T>`/wrapper/typed exception convention; không sửa bằng raw string hoặc anonymous response.
 Output mong muốn:
 - Sửa code đúng convention.
 - Verify focused.
@@ -278,6 +281,7 @@ Phân loại Simple fix
        • Code gốc dùng AutoMapper/ProjectTo? Nếu có, không viết manual mapping.
        • Có generic filter/paging sẵn? Nếu có, không tự code lại.
        • Có base response/error convention? Phải tuân theo.
+       • Có message provider như `Messages<T>`? Nếu có, không hard-code message.
        • Có base service/repository? Kế thừa, không gọi DbContext trực tiếp.
   → sửa đúng scope
   → verify focused
@@ -317,6 +321,7 @@ Yêu cầu:
 - Nếu bug liên quan query/filter/mapping/response/permission/integration, discovery pattern sẵn có trước khi đề xuất fix:
     + AutoMapper/ProjectTo/generic filter/paging/search.
     + Base response/controller/repository/service.
+    + Message provider/response wrapper/typed exception như `Messages<T>` nếu bug chạm message/error.
     + RedisStream/ES/cache/job/integration component nếu task chạm các phần này.
 - Nếu sửa bug sẽ thay đổi behavior hoặc ảnh hưởng rule/flow khác, phải nói rõ ảnh hưởng và hỏi mình xác nhận trước khi sửa.
 - Nếu cần đổi requirement/plan, tạo/cập nhật brainstorm/requirement/plan trước.
