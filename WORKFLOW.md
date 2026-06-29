@@ -21,7 +21,7 @@ Chỉ đọc file liên quan, tìm bằng TASK-ID, module name, feature slug, en
 - Risk/open decision: `docs/risks/*`.
 - Test/report trước đó: `docs/Test/*`, `docs/report/*`.
 - Old flow: `docs/old_flows/*` chỉ khi cần trace, compare, migrate, debug hoặc backward compatibility.
-Không dùng `docs/new_flows/*` làm source duy nhất để suy ngược requirement; đây chủ yếu là output sau implement.
+  Không dùng `docs/new_flows/*` làm source duy nhất để suy ngược requirement; đây chủ yếu là output sau implement.
 
 ## Pipeline Chuẩn
 
@@ -60,6 +60,7 @@ Chọn 1 chức năng/TASK-ID/phase rõ ràng
 ```
 
 Không bỏ qua BA docs nếu chức năng có nghiệp vụ. Nếu BA docs chưa có hoặc không đủ rõ, ghi blocker/open question thay vì tự suy luận.
+
 ## Task Breakdown
 
 Không gom một yêu cầu lớn thành một lần sửa duy nhất nếu bên trong có nhiều rule, logic tính toán, query, API contract, state transition hoặc side effect. Chia nhỏ khi việc chia nhỏ giúp giảm rủi ro, dễ review, dễ rollback, dễ test hoặc dễ fix lỗi. Không chia máy móc với chức năng đơn giản.

@@ -1,4 +1,4 @@
----
+﻿---
 description: Layer structure, dependency rules, module organization, cross-module communication, exception/response pattern, async rules, and core architecture conventions for <ProjectName>
 ---
 
@@ -530,13 +530,33 @@ unitOfWork.Repository<<Resource>>()
 
 ### Single Responsibility
 
-Mỗi class/method làm một việc rõ ràng.
+Mỗi class/method làm một việc rõ ràng. Không có ngoại lệ cho code sản xuất.
 
 Rules:
 
 - Service method orchestrates one use case.
-- Extract private method cho sub-step nếu method quá dài.
-- Không trộn persistence, business rule, HTTP concern trong cùng method.
+- Extract private method hoặc service riêng cho sub-step nếu method quá dài.
+- Không trộn persistence, business rule, HTTP concern, logging, mapping, validation trong cùng method.
+- Validation đặt ở validator riêng (theo Validations/ convention), không viết inline trong service method.
+- Logging qua structured logger interface, không dùng Console.WriteLine.
+- Mapping (Entity → Response, Request → Entity) đặt ở Mapping profile/class riêng (theo Mappings/ convention), không manual map trong service.
+- API/controller chỉ làm routing + gọi service, không chứa business logic, không query DB, không map dữ liệu.
+- Background job handler chỉ orchestrates job flow; business logic gọi qua service.
+- Module structure khuyến nghị:
+
+  Modules/<ModuleName>/
+    Entities/
+    Requests/
+    Responses/
+    Services/
+    Validations/
+    Mappings/
+    Settings/
+    BackgroundJobs/
+    Seeders/
+
+- Chỉ thêm thư mục con khi thực sự cần; module nhỏ có thể gộp vào Services/.
+- Hàm 3-5 dòng không bắt buộc tách thư mục; private method trong cùng class đủ.
 
 ### Open/Closed
 
@@ -776,6 +796,9 @@ Với endpoint/query nóng:
 | Controller chứa business logic                                               | HTTP layer phải mỏng              |
 | Controller inject repository/unit-of-work                                    | DB access thuộc service/use-case  |
 | Service module A inject trực tiếp service module B khi project dùng mediator | Tăng coupling cross-module        |
+| Hàm service vừa validate, vừa map, vừa log, vừa xử lý nghiệp vụ             | Vi phạm SRP, khó test/maintain    |
+| Validation inline trong service method thay vì validator riêng               | Vi phạm SRP, khó reuse            |
+| Manual mapping Request→Entity hoặc Entity→Response trong service             | Vi phạm SRP, khó maintain mapping |
 | Return error thủ công nếu có exception middleware                            | Làm response không nhất quán      |
 | Dùng `.Result` hoặc `.Wait()`                                                | Dễ deadlock và mất async flow     |
 | `.ToListAsync()` rồi mới filter/sort/search                                  | Performance anti-pattern          |

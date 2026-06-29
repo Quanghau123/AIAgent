@@ -1,4 +1,4 @@
-# CODEX.md - Project Coding Guide
+﻿# CODEX.md - Project Coding Guide
 
 Hướng dẫn chung cho Codex khi làm việc với bất kỳ codebase nào dùng bộ AIAgent này. File này chỉ chứa chuẩn kỹ thuật và workflow chung; nghiệp vụ riêng của từng dự án phải nằm trong `docs/`.
 
@@ -78,6 +78,42 @@ Khi thiết kế mới, cân nhắc coupling, khả năng mở rộng, khả nă
 - Không thêm dependency, formatter, framework hoặc stack mới nếu không có lý do rõ.
 - Tuân thủ SOLID, Clean Code, DRY, KISS, YAGNI, high cohesion, low coupling, DI và composition over inheritance.
 - Tránh duplicate code, magic number/string, god class, long method, deep nesting, hardcode, business logic/query trực tiếp trong controller.
+
+## SOLID Enforcement
+
+Đây là rule bắt buộc khi code, không phải khuyến nghị. Tất cả code mới và sửa code cũ phải tuân thủ SOLID, đặc biệt là Single Responsibility Principle (SRP), và phải kiểm tra convention dự án trước khi quyết định mức độ tách biệt.
+
+### Single Responsibility Principle (SRP)
+
+Mỗi hàm/class chỉ làm một việc duy nhất. Nếu một hàm vừa xử lý nghiệp vụ, vừa validate, vừa gọi API, vừa ghi log, vừa map dữ liệu... thì nó đang đảm nhiệm nhiều trách nhiệm và vi phạm SRP.
+
+Bắt buộc làm:
+- Trước khi code, kiểm tra convention của dự án: dự án đã có thư mục Validations/, Mappings/, Services/, Entities/ riêng chưa? Mỗi vai trò (validation, mapping, logging, business logic, entity thao tác) phải được đặt ở đúng layer/thư mục theo convention hiện có.
+- Nếu dự án chưa có convention tách biệt rõ, dùng cấu trúc module sau làm fallback:
+
+  `
+  Modules/<ModuleName>/
+    Entities/         — Domain model / entity
+    Requests/         — Input DTO
+    Responses/        — Output DTO
+    Services/         — Business logic / use case
+    Validations/      — Input / business validation
+    Mappings/         — Mapping profile / projection
+    Settings/         — Module config / options
+    BackgroundJobs/   — Background / recurring jobs
+    Seeders/          — Data seeding
+  `
+
+- Chỉ thêm thư mục con nếu thực sự cần thiết, tránh tạo vô tội vạ. Module nhỏ có thể gộp vào Services/ hoặc dùng ít folder hơn, miễn không vi phạm SRP.
+- Hàm dưới 3-5 dòng không bắt buộc tách thư mục riêng; dùng private method trong cùng class là đủ.
+- Logging phải qua structured logger (theo architecture rules), không dùng Console.WriteLine trong app runtime.
+
+### Conflict Resolution
+
+Nếu có xung đột giữa SOLID/SRP và convention hiện tại của dự án:
+1. Không tự quyết định.
+2. Liệt kê rõ: (a) convention cũ là gì, (b) yêu cầu SOLID/SRP cần tách ra sao, (c) điểm xung đột cụ thể ở đâu.
+3. Hỏi user quyết định trước khi code.
 
 ## Convention Checklist
 
