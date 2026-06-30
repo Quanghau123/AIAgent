@@ -15,6 +15,22 @@ AIAgent làm tốt nhất khi người dùng gửi prompt theo đúng **mục đ
 
 Không nên gửi prompt kiểu: `code hết giúp mình` nếu chưa có BA/requirement/plan hoặc chưa nói rõ chức năng nào.
 
+## Prompt Khởi Tạo Khi Làm Ở Repo Dự Án
+
+Khi đang đứng ở repo dự án khác nhưng muốn dùng AIAgent Knowledge Base chung tại `D:\works\projects\AIAgent`, hãy copy prompt mẫu trong:
+
+```text
+docs/AIAGENT_PROJECT_BOOTSTRAP_PROMPT.md
+```
+
+Prompt này giúp agent hiểu rõ:
+
+- Code vẫn sửa trong repo dự án hiện tại.
+- Rule/skill/workflow lấy từ `D:\works\projects\AIAgent`.
+- Tài liệu dài hạn đọc/ghi trong `D:\works\projects\AIAgent\docs\<artifact-type>\<PROJECT_KEY>\`.
+- Không quét toàn bộ docs mặc định; chỉ đọc theo `PROJECT_KEY`, `artifact-group-slug`, TASK-ID, module hoặc feature liên quan.
+- File template vẫn là tài sản chung của AIAgent và không sửa nếu user không yêu cầu.
+
 ---
 
 ## Flow 1 — Cung Cấp Rule/Tài Liệu BA Để AIAgent Tách File BA

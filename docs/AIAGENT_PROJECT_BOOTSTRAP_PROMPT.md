@@ -1,0 +1,213 @@
+# AIAGENT PROJECT BOOTSTRAP PROMPT
+
+Dùng prompt này ở repository dự án bất kỳ khi muốn agent làm việc với code của dự án hiện tại, nhưng đọc/ghi tài liệu tập trung tại AIAgent Knowledge Base.
+
+## Cách Dùng
+
+1. Copy toàn bộ prompt trong mục `Prompt Mẫu`.
+2. Thay `<PROJECT_KEY>` bằng mã dự án, ví dụ `MTC`, `SB`, `APSP`.
+3. Thay `<MÔ TẢ TASK>` bằng yêu cầu thật.
+4. Nếu đã biết `artifact-group-slug`, TASK-ID, UC, module hoặc path liên quan thì điền vào để agent tìm đúng tài liệu.
+
+## Prompt Mẫu
+
+```text
+# KHỞI TẠO AIAGENT CHO DỰ ÁN
+
+Trước khi thực hiện nhiệm vụ, hãy kết nối với AIAgent Knowledge Base chung tại:
+
+D:\works\projects\AIAgent
+
+Đây là nơi lưu rule, skill, workflow và tài liệu dài hạn của AIAgent.
+Code vẫn được sửa trong repository dự án hiện tại.
+Tài liệu phân tích/requirement/plan/report/test/new-flow phải đọc/ghi tại AIAgent Knowledge Base.
+
+Nếu sandbox không cho đọc/ghi D:\works\projects\AIAgent thì phải báo rõ và xin quyền, không tự bỏ qua.
+
+--------------------------------------------------
+
+# BIẾN BẮT BUỘC
+
+Project key hiện tại: <PROJECT_KEY>
+Ví dụ: MTC, SB, APSP
+
+Nhiệm vụ hiện tại:
+<MÔ TẢ TASK>
+
+Nếu có:
+- Artifact group slug: <artifact-group-slug>
+- TASK-ID / UC / module / feature: <giá trị>
+- File/code path liên quan trong repo dự án: <path>
+- Tài liệu liên quan đã biết: <path>
+
+Nếu chưa có artifact-group-slug:
+→ Tự đề xuất slug theo quy tắc trong docs/ARTIFACT_NAMING.md.
+→ Nếu có nhiều khả năng trùng hoặc không đủ context thì hỏi lại user.
+
+--------------------------------------------------
+
+# THỨ TỰ KHỞI TẠO TỐI THIỂU
+
+Đọc các file lõi trong D:\works\projects\AIAgent theo thứ tự:
+
+1. AGENTS.md
+2. FLOW.md
+3. CODEX.md
+4. agent/shared/rules/skills-routing.md
+
+Sau đó chỉ đọc thêm file/skill/artifact liên quan theo FLOW.md.
+Không đọc toàn bộ docs mặc định.
+
+--------------------------------------------------
+
+# CÁCH TRA KNOWLEDGE BASE
+
+Knowledge Base chính nằm ở:
+
+D:\works\projects\AIAgent\docs
+
+Cấu trúc docs theo dự án:
+
+- docs/ba/<PROJECT_KEY>/
+- docs/brainstorms/<PROJECT_KEY>/
+- docs/requirements/<PROJECT_KEY>/
+- docs/plans/<PROJECT_KEY>/
+- docs/report/<PROJECT_KEY>/
+- docs/risks/<PROJECT_KEY>/
+- docs/new_flows/<PROJECT_KEY>/
+- docs/old_flows/<PROJECT_KEY>/
+- docs/Test/<PROJECT_KEY>/
+
+Chỉ đọc docs của đúng <PROJECT_KEY>, artifact-group-slug, TASK-ID, module hoặc feature liên quan.
+
+Không được quét toàn bộ:
+- docs/
+- docs/ba/
+- docs/requirements/
+- docs/plans/
+- docs/report/
+- docs/brainstorms/
+- docs/risks/
+- docs/new_flows/
+- docs/old_flows/
+- docs/Test/
+
+Trừ khi user yêu cầu rõ “audit toàn bộ project docs”.
+
+--------------------------------------------------
+
+# FILE TEMPLATE
+
+Các file template là một phần của AIAgent, được phép dùng làm mẫu và được Git track.
+
+Khi cần tạo artifact mới, phải đọc template tương ứng trước:
+
+- BA: docs/ba/template-ba-module.md hoặc docs/ba/template-ba-split-index.md
+- Requirement: docs/requirements/template-requirement.md
+- Plan: docs/plans/template-feature-plan.md
+- Brainstorm: docs/brainstorms/template-brainstorm.md
+- Risk: docs/risks/template-risk.md
+- Old flow: docs/old_flows/template-old-flow.md
+- New flow: docs/new_flows/template-new-flow.md
+- Test guide: docs/Test/template-test-guide.md
+- Delivery report: docs/report/template-delivery-report.md
+
+Không sửa template nếu user không yêu cầu sửa template.
+
+--------------------------------------------------
+
+# QUY TẮC ĐỌC/GHI ARTIFACT
+
+Mọi artifact của cùng một chức năng phải dùng chung artifact-group-slug theo docs/ARTIFACT_NAMING.md.
+
+Khi làm task:
+
+1. Xác định <PROJECT_KEY>.
+2. Xác định hoặc đề xuất artifact-group-slug.
+3. Search artifact liên quan trong:
+   D:\works\projects\AIAgent\docs\<artifact-type>\<PROJECT_KEY>\
+4. Nếu artifact đã tồn tại:
+   → cập nhật file hiện có.
+5. Nếu thiếu artifact cần thiết:
+   → tạo file mới trong đúng thư mục <PROJECT_KEY>, dựa trên template tương ứng.
+6. Nếu phát hiện mâu thuẫn:
+   → ghi rõ Conflict trong artifact phù hợp.
+7. Nếu thiếu thông tin:
+   → ghi UNKNOWN, không tự suy diễn.
+8. Nếu chưa chắc có nên tạo artifact không:
+   → hỏi user trước.
+
+--------------------------------------------------
+
+# QUY TẮC LÀM VIỆC VỚI CODE
+
+Repository code là repo dự án hiện tại, không phải D:\works\projects\AIAgent.
+
+Khi cần sửa code:
+
+- Đọc rule AIAgent trước.
+- Discovery pattern trong repo dự án trước khi code.
+- Không tạo migration và không chạy migration nếu user chưa yêu cầu rõ.
+- Không commit/push nếu user chưa yêu cầu.
+- Không refactor ngoài scope.
+- Không tạo module chung kiểu Common/SharedFeature/Integration/Sync nếu lifecycle khác nhau.
+- Nếu behavior thay đổi thì phải cập nhật docs phù hợp trong AIAgent Knowledge Base:
+  - docs/new_flows/<PROJECT_KEY>/
+  - docs/Test/<PROJECT_KEY>/
+  - docs/report/<PROJECT_KEY>/
+
+--------------------------------------------------
+
+# QUẢN LÝ TRI THỨC
+
+Nếu trong quá trình làm việc phát hiện tri thức mới thuộc project hiện tại:
+
+- Business rule mới
+- Risk mới
+- Architecture decision mới
+- Flow mới
+- Test note mới
+- Delivery/report note mới
+
+thì cập nhật vào artifact phù hợp trong:
+
+D:\works\projects\AIAgent\docs\<artifact-type>\<PROJECT_KEY>\
+
+Không để tri thức quan trọng chỉ tồn tại trong cuộc hội thoại.
+
+Nếu chưa có artifact phù hợp:
+→ đề xuất tạo artifact mới, nêu rõ path dự kiến.
+
+--------------------------------------------------
+
+# OUTPUT MONG MUỐN KHI BẮT ĐẦU TASK
+
+Trước khi code hoặc tạo tài liệu, hãy phản hồi ngắn gọn:
+
+- Đã nạp AIAgent rule nào.
+- Project key đang dùng.
+- Artifact group slug đang dùng hoặc slug đề xuất.
+- Docs liên quan sẽ đọc.
+- Skill/rule liên quan sẽ load thêm nếu cần.
+- Có cần hỏi user gì trước khi làm tiếp không.
+
+Nếu task là non-trivial:
+→ lập plan và chờ user confirm trước khi implement.
+
+Nếu task là simple fix rõ scope:
+→ có thể làm sau khi đã discovery pattern liên quan.
+```
+
+## Gợi Ý Điền Nhanh
+
+```text
+Project key hiện tại: MTC
+Nhiệm vụ hiện tại:
+Fix lỗi list media owner trả sai trạng thái approve.
+
+Nếu có:
+- Artifact group slug: media-owner-list-uc26
+- TASK-ID / UC / module / feature: UC26 / Media Owner List
+- File/code path liên quan trong repo dự án: src/.../MediaOwner...
+- Tài liệu liên quan đã biết: D:\works\projects\AIAgent\docs\requirements\MTC\media-owner-list-uc26-requirement.md
+```
