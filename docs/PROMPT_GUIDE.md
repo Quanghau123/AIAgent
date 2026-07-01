@@ -93,6 +93,33 @@ Nếu bạn muốn kiểm soát chặt requirement, dùng `Gate-by-gate` và yê
 Tạo/cập nhật requirement xong thì dừng để mình review; chưa tạo plan và chưa code.
 ```
 
+### Hành Vi Vận Hành Nên Nhắc Trong Prompt
+
+Các rule này đã nằm trong `FLOW.md`, `WORKFLOW.md` và skill liên quan, nhưng nên nhắc lại trong prompt khi task quan trọng để agent bám nhanh hơn:
+
+```text
+- Trước khi làm: xác định request thuộc flow nào, artifact-group-slug nào, đọc artifact/source of truth nào.
+- Không đọc tràn lan; chỉ tìm theo PROJECT_KEY, artifact-group-slug, TASK-ID, module, endpoint hoặc file liên quan.
+- Trước khi tạo artifact: đọc template tương ứng và giữ đúng naming/path convention.
+- Trước khi code: discovery pattern trong codebase, tìm class/service/controller/query/validator/mapper tương tự để reuse/extend.
+- Khi lập plan: chia thành phase nhỏ, mỗi phase có mục tiêu, file dự kiến, verify riêng và tiêu chí done riêng.
+- Khi code: làm từng phase/task nhỏ, không gom nhiều bounded context hoặc nhiều concern vào một patch lớn.
+- Sau mỗi phase: tự review, verify focused nếu có thể, ghi blocker nếu không verify được.
+- Nếu phát hiện conflict, thiếu context, plan sai, pattern conflict hoặc behavior/API thay đổi: dừng lại hỏi user trước.
+- Nếu user clarify hoặc không đồng ý: sync lại requirement/plan/risk/test/report cùng slug trước khi tiếp tục.
+- Không tạo migration/chạy migration/commit/push/refactor ngoài scope nếu user chưa yêu cầu rõ.
+```
+
+Prompt ngắn có thể copy thêm vào cuối yêu cầu:
+
+```text
+Yêu cầu vận hành:
+- Đi theo lifecycle AIAgent, không bỏ gate review.
+- Chia plan/code thành phase nhỏ; làm từng phase một, mỗi phase có verify riêng.
+- Ưu tiên reuse/extend pattern có sẵn; chỉ tạo mới khi đã nêu lý do.
+- Nếu gặp ambiguity hoặc đổi behavior/API/schema/permission, dừng hỏi mình trước.
+```
+
 ---
 
 ## Nhóm A — Prompt Theo Lifecycle Chính
@@ -220,8 +247,12 @@ Xác nhận của mình:
 - Không commit/push.
 
 Yêu cầu khi code:
-- Implement theo từng phase nhỏ.
+- Trước khi sửa file, đọc lại phase hiện tại trong plan và liệt kê ngắn phase sẽ làm, file dự kiến chạm, verify dự kiến.
+- Implement theo từng phase nhỏ; không làm phase sau khi phase hiện tại chưa rõ trạng thái.
+- Trong mỗi phase, làm theo thứ tự phù hợp với codebase, ví dụ: model/entity/config → request/DTO → validation → mapping/ProjectTo → repository/query → service/business logic → controller/API → permission/message → test/docs.
+- Mỗi phase chỉ chạm số file cần thiết; nếu vượt scope plan hoặc phát sinh nhiều file hơn dự kiến thì dừng báo mình.
 - Reuse/extend pattern có sẵn, không tạo song song convention mới.
+- Không duplicate logic query/mapping/filter/paging nếu project đã có helper/base/generic convention.
 - Nếu phát hiện plan sai hoặc codebase có pattern conflict, dừng lại hỏi mình trước.
 - Sau mỗi phase lớn, verify focused nếu có thể và báo blocker nếu môi trường không chạy được.
 - Sau mỗi phase lớn, cập nhật report/test note ngắn và hỏi mình có tiếp phase kế tiếp không nếu plan/requirement có rủi ro hoặc annotation chưa chốt.
@@ -413,6 +444,7 @@ Bạn hãy:
 - [ ] Mình đang ở nhóm nào: lifecycle chính, bug/fix, review/test/report, hay chưa rõ?
 - [ ] Nếu là lifecycle chính: đang ở bước BA import, chuẩn bị artifact, review/sửa plan, confirm code, hay hậu implement?
 - [ ] Nếu là lifecycle chính: muốn `Gate-by-gate` hay `Full artifact prep`?
+- [ ] Nếu task lớn: đã thêm `Yêu cầu vận hành` để agent chia phase nhỏ, verify từng phase và dừng khi ambiguity chưa?
 - [ ] Có `artifact-group-slug`, TASK-ID, UC, module hoặc feature chưa?
 - [ ] Có path BA/requirement/plan/risk liên quan chưa?
 - [ ] Nếu task sửa/migrate/debug behavior cũ, có yêu cầu đọc/cập nhật `docs/old_flows` chưa?
