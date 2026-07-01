@@ -104,20 +104,31 @@ Ví dụ: `docs/report/media-owner-create-delivery-report-2026-06-26.md`.
 | Test guide | `<docs/Test/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
 | New flow | `<docs/new_flows/... hoặc N/A>` | `<Updated/Not needed/Missing>` | `<ghi chú>` |
 
-## 12. Git Status Tóm Tắt
+
+## 12. Artifact Consistency / Clarification Sync
+
+| Check | Kết quả | Evidence | Ghi chú |
+|---|---|---|---|
+| Requirement/plan cùng slug đã sync | `<Pass/Fail/N/A>` | `<path/keyword>` | `<note>` |
+| Không còn stale field/route/AC cũ | `<Pass/Fail/N/A>` | `<keyword đã tìm>` | `<note>` |
+| Test guide/report phản ánh decision mới nhất | `<Pass/Fail/N/A>` | `<path>` | `<note>` |
+| User clarification đã được ghi lại | `<Pass/Fail/N/A>` | `<requirement/plan log>` | `<note>` |
+## 13. Git Status Tóm Tắt
 
 ```text
-<git status --short liên quan hoặc "Không chạy được: <lý do>">
+<git status --short liên quan hoặc "Không chạy được: <lý do + nếu là dubious ownership/safe.directory thì ghi command đề xuất>">
 ```
 
-## 13. Kết Luận Và Bước Tiếp Theo
+## 14. Kết Luận Và Bước Tiếp Theo
 
 1. `<next step cụ thể>`
 2. `<next step cụ thể hoặc N/A>`
 
-## 14. Checklist Trước Khi Lưu
+## 15. Checklist Trước Khi Lưu
 
 - [ ] Tên file đúng `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.
 - [ ] Dùng cùng `artifact-group-slug` với BA/brainstorm/requirement/plan/test/new_flow liên quan.
 - [ ] Status không ghi `Done` nếu còn hạng mục bắt buộc chưa làm hoặc verify chưa rõ.
+- [ ] Artifact consistency/clarification sync đã pass hoặc có blocker rõ.
+- [ ] Git status đã ghi kết quả hoặc lỗi `dubious ownership`/`safe.directory` kèm hướng xử lý.
 - [ ] Có next steps cụ thể.

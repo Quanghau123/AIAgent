@@ -20,6 +20,13 @@ docs/requirements/<artifact-group-slug>-requirement.md
 
 ---
 
+## Change Control / Clarification Log
+
+| Ngày | Nguồn clarification | Quyết định mới nhất | Decision cũ bị thay thế | Artifact cần sync |
+|---|---|---|---|---|
+| `<YYYY-MM-DD>` | `<user/ticket/meeting>` | `<decision>` | `<decision cũ hoặc N/A>` | `<plan/test/report/new_flow>` |
+
+Rule: nếu field/route/filter/AC bị bỏ hoặc đổi, ghi rõ keyword cũ để plan/test/report có thể tự kiểm tra stale decision.
 ## 1. Business Context
 
 ### Vấn đề đang giải quyết

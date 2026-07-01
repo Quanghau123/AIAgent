@@ -690,6 +690,12 @@ Rule:
 - Không bỏ comment nếu linter/build yêu cầu.
 - Custom action nên có summary rõ actor làm gì và kết quả gì.
 
+Controller insertion safety:
+
+- Insert action at an existing action boundary, never between `/// <summary>`, attributes, method signature and method body.
+- After editing, inspect the surrounding action before and after the inserted block.
+- Build or run analyzer when XML doc warnings are possible; a new warning in the touched controller is a blocker unless explained.
+- For large controllers, prefer placing the new action near the most similar endpoint by route/verb and keeping region/order convention if present.
 ---
 
 ## 20. Full Generic Example

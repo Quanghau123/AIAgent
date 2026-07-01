@@ -20,6 +20,7 @@ Nếu diff chạm API/service/validator/exception, phải kiểm tra thêm `agen
 ### Requirement Và Scope
 
 - Đúng requirement đã hiểu.
+- Nếu có user clarification sau plan, requirement/plan/test/report đã sync và không còn stale decision cũ.
 - Không thay đổi ngoài phạm vi.
 - Không phá backward compatibility nếu chưa được chấp nhận.
 - Impact database/API/service/cache/background job/event/module đã được xét.
@@ -28,6 +29,7 @@ Nếu diff chạm API/service/validator/exception, phải kiểm tra thêm `agen
 
 - Đúng folder/namespace/naming/layer/module boundary.
 - Đúng response/error/message/exception/logging convention.
+- Controller action mới nằm đúng boundary, XML doc/attribute không bị lệch gây warning.
 - Đúng DI/service lifetime/base class/helper/extension/mapping/validation convention.
 - Không business logic hoặc query trực tiếp trong controller nếu project có service layer.
 - Không tạo pattern/helper mới khi project đã có pattern/helper tương tự.
@@ -64,6 +66,7 @@ Nếu diff chạm API/service/validator/exception, phải kiểm tra thêm `agen
 
 - Unit test focused cho business rule/service policy mới nếu repo có test pattern.
 - Manual verification rõ với API/integration/runtime.
+- API mới reuse logic API cũ có compare old-vs-new hoặc lý do không cần compare.
 - Migration note có nếu schema/entity/ORM config đổi.
 - `docs/new_flows`, `docs/Test`, `docs/report` cập nhật khi behavior thay đổi.
 - Build/test đã chạy hoặc blocker được ghi rõ.

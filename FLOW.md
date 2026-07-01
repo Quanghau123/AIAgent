@@ -86,13 +86,25 @@ Nhận request
   -> chọn design và chia task/phase nhỏ nếu task có nhiều rule/logic/query/API/side effect
   -> đọc skill đúng kỹ thuật hoặc output artifact
   -> user xác nhận plan nếu cần
+  -> nếu user clarify/đổi quyết định sau khi đã có artifact, đồng bộ lại requirement/plan/test/report cùng slug trước khi code tiếp
   -> thực hiện task trong scope nhỏ nhất
   -> verify focused nếu có thể
   -> self review quality/performance/security
+  -> kiểm tra artifact consistency và stale decision trước report cuối
   -> cập nhật docs/Test, docs/new_flows và docs/report
   -> báo cáo trạng thái, blocker và file đã đổi
 ```
 
+## Artifact Consistency Gate
+
+Khi user đổi quyết định, clarify contract, bỏ/thêm field, đổi route, đổi filter/search hoặc đổi acceptance criteria sau khi đã tạo requirement/plan:
+
+- Dừng implement đang làm nếu thay đổi ảnh hưởng behavior/API/query/test.
+- Cập nhật tất cả artifact cùng `artifact-group-slug`: requirement, plan, risk/open decision, test guide, new flow và report nếu có.
+- Tìm stale decision bằng keyword cũ và mới trong artifact cùng slug; ví dụ field/route/flag đã bị loại bỏ không được còn trong scope/AC/phase/test expected.
+- Nếu requirement và plan mâu thuẫn, requirement/user clarification mới nhất thắng; plan phải được cập nhật trước khi code tiếp.
+- Ghi rõ trong report phần nào đã đổi do clarification và artifact nào đã sync.
+- Không báo `Done` nếu còn stale requirement/plan/test expectation trái với quyết định mới nhất.
 ## Artifact Rules
 
 | Artifact | Khi nào cập nhật | Skill |
@@ -126,6 +138,8 @@ Trước khi kết thúc một delivery task, kiểm tra:
 - Unit test focused đã thêm/cập nhật nếu có logic nghiệp vụ mới và repo có test pattern.
 - Verify focused đã chạy hoặc blocker môi trường được ghi rõ.
 - Self review đã kiểm tra quality, database, mapping/projection, performance, security, logging và hardcode/secret.
+- Artifact consistency đã kiểm tra: requirement/plan/test/report cùng slug không còn stale route/field/decision cũ sau user clarification.
 - `docs/new_flows`, `docs/Test`, `docs/report` đã cập nhật nếu behavior thay đổi.
 - Migration note đã ghi nếu schema/entity/ORM configuration đổi.
+- Nếu `git status` lỗi `dubious ownership`/`safe.directory`, report phải ghi lỗi chính và hướng xử lý, không bỏ trống trạng thái Git.
 - Final response nêu file chính đã đổi, verify result và việc user cần làm tiếp nếu có.

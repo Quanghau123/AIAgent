@@ -29,6 +29,7 @@ Trước khi bất kỳ code nào được viết từ plan này, các điều k
 2. **Brainstorm đã đóng:** (nếu có) không còn open question cản trở implement.
 3. **BA context đã nạp:** (nếu có business) agent đã đọc BA doc nhỏ đúng module/action và không còn ambiguity về slug.
 4. **User confirm:** user review plan và annotate (nếu cần); không implement nếu user chưa approve plan.
+5. **Artifact sync:** nếu user vừa clarify/đổi quyết định, requirement và plan cùng slug đã sync 100%, không còn stale field/route/AC cũ.
 **Rule:** Không implement nếu thiếu bất kỳ điều kiện nào ở trên. Nếu thiếu, ghi blocker trong delivery report và hỏi user. Nếu user yêu cầu emergency skip gate, ghi rõ lý do trong report và proceed.
 
 ## Checklist Gate
@@ -36,8 +37,15 @@ Trước khi bất kỳ code nào được viết từ plan này, các điều k
 - [ ] Requirement file có status Approved/Không cần
 - [ ] BA context đã nạp và slug rõ ràng
 - [ ] Plan đã được user review/annotate
+- [ ] Requirement/plan đã sync sau clarification mới nhất
+- [ ] Đã tìm keyword cũ/mới để loại stale decision
 - [ ] Nếu skip gate, lý do đã ghi trong report
 
+## Change Control / Clarification Log
+
+| Ngày | Clarification/Decision mới nhất | Artifact đã cập nhật | Keyword stale đã kiểm tra | Cần user confirm lại? |
+|---|---|---|---|---|
+| `<YYYY-MM-DD>` | `<decision>` | `<requirement/plan/test/report>` | `<keyword cũ/mới hoặc N/A>` | `<Có/Không>` |
 ## 1. Scope
 
 Mô tả ngắn gọn feature này sẽ làm gì.

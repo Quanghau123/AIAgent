@@ -1,4 +1,4 @@
-﻿# CODEX.md - Project Coding Guide
+# CODEX.md - Project Coding Guide
 
 Hướng dẫn chung cho Codex khi làm việc với bất kỳ codebase nào dùng bộ AIAgent này. File này chỉ chứa chuẩn kỹ thuật và workflow chung; nghiệp vụ riêng của từng dự án phải nằm trong `docs/`.
 
@@ -148,6 +148,14 @@ Trước khi kết thúc task có ảnh hưởng runtime, kiểm tra:
 
 Không log secret/PII và không hardcode credential/config nhạy cảm.
 
+## Tooling Và Patch Safety
+
+- Ưu tiên thay đổi nhỏ, exact scope, kiểm tra diff sau mỗi nhóm patch quan trọng.
+- Trên Windows/PowerShell, tránh pipeline/redirect gây sai encoding khi patch file UTF-8; nếu patch tool lỗi encoding/newline, dùng edit script exact-match và verify lại bằng diff/rg.
+- Không ghép path thủ công khi dễ tạo path lặp như `<repo>\<repo>`; resolve từ cwd và kiểm tra `Test-Path` trước khi sửa file.
+- Khi chèn code vào controller hoặc file có XML doc/attribute, tìm boundary rõ ràng (`}` action trước, summary/action sau) thay vì insert theo keyword mơ hồ.
+- Nếu build sinh warning mới ở file vừa sửa, xử lý hoặc ghi rõ lý do; không để warning do chèn sai XML doc/attribute.
+
 ## Documentation
 
 - Public API/public method mới cần summary nếu convention repo yêu cầu hoặc codebase đang dùng XML/docs comment.
@@ -181,3 +189,4 @@ Mọi artifact cùng một chức năng phải dùng chung `artifact-group-slug`
 - Không commit, branch, push hoặc mở PR nếu user chưa yêu cầu.
 - Không revert thay đổi không do mình tạo.
 - Trước report cuối task/phase, lấy trạng thái thay đổi nếu repo có Git.
+- Nếu Git bị chặn bởi `dubious ownership`/`safe.directory`, ghi lỗi và command đề xuất trong report; chỉ thay đổi global Git config khi user cho phép.

@@ -68,6 +68,14 @@ Ví dụ: `docs/Test/media-owner-create-test-guide.md`.
 |---|---|---|---|---|
 | `<endpoint/event hoặc N/A>` | `<method>` | `<input>` | `<output/status>` | `<Pass/Fail/Not run>` |
 
+
+### API Compare / Regression Matrix
+
+Dùng khi API mới kế thừa logic/filter/search từ API cũ hoặc cần đối chiếu behavior cũ-vs-mới.
+
+| Case | Old endpoint/input | New endpoint/input | Expected relation | Actual | Status | Evidence |
+|---|---|---|---|---|---|---|
+| `<case>` | `<method/url/query/body>` | `<method/url/query/body>` | `<same aggregate/same filter/different shape>` | `<actual>` | `<Pass/Fail/Not run>` | `<response/log>` |
 ## 7. Database / State Verification
 
 | Entity/Table/Store | Before | Action | After expected | Actual | Status |
@@ -124,4 +132,5 @@ Ví dụ: `docs/Test/media-owner-create-test-guide.md`.
 - [ ] Tên file đúng `docs/Test/<artifact-group-slug>-test-guide.md`.
 - [ ] Dùng cùng `artifact-group-slug` với BA/requirement/plan/new_flow/report liên quan.
 - [ ] Có expected/actual/status/evidence cho các case đã chạy.
+- [ ] Nếu API mới reuse logic API cũ, có compare matrix hoặc ghi rõ lý do không cần.
 - [ ] Có `Not run + lý do` cho các phần chưa chạy.

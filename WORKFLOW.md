@@ -49,6 +49,7 @@ Chọn 1 chức năng/TASK-ID/phase rõ ràng
   -> ghi risks/open decisions trong docs/risks nếu có
   -> tạo/cập nhật plan trong docs/plans
   -> user review/xác nhận plan trước khi code nếu task không-trivial
+  -> nếu user clarify sau đó, sync requirement/plan/test/report cùng slug trước khi implement tiếp
   -> đọc skill kỹ thuật bắt buộc theo FLOW.md
   -> implement theo từng task/phase nhỏ
   -> thêm/cập nhật unit test nếu có business logic mới
@@ -61,6 +62,15 @@ Chọn 1 chức năng/TASK-ID/phase rõ ràng
 
 Không bỏ qua BA docs nếu chức năng có nghiệp vụ. Nếu BA docs chưa có hoặc không đủ rõ, ghi blocker/open question thay vì tự suy luận.
 
+## Requirement/Plan Change Control
+
+Khi acceptance criteria, API contract, response field, filter/search behavior hoặc route thay đổi trong lúc làm:
+
+- Treat như một requirement revision, không phải ghi chú chat rời rạc.
+- Cập nhật requirement trước, sau đó cập nhật plan/test guide/report cùng `artifact-group-slug`.
+- Xóa hoặc đánh dấu rõ decision cũ đã bị thay thế; không để field/route/boolean/AC cũ còn trong checklist hoặc expected response.
+- Chạy keyword self-check trên artifact cùng slug với cả thuật ngữ cũ và mới trước khi code tiếp.
+- Nếu plan đã approved nhưng requirement đổi, plan trở lại trạng thái `Updated theo requirement finalized` và cần user confirm lại nếu scope/behavior thay đổi đáng kể.
 ## Task Breakdown
 
 Không gom một yêu cầu lớn thành một lần sửa duy nhất nếu bên trong có nhiều rule, logic tính toán, query, API contract, state transition hoặc side effect. Chia nhỏ khi việc chia nhỏ giúp giảm rủi ro, dễ review, dễ rollback, dễ test hoặc dễ fix lỗi. Không chia máy móc với chức năng đơn giản.
@@ -121,6 +131,7 @@ Một delivery task/phase chỉ được coi là xong khi có đủ:
 - Unit test focused cho business rule, service policy, validation, idempotency hoặc state transition mới nếu repo có test pattern.
 - Verify focused đã chạy, hoặc blocker môi trường được ghi rõ kèm command/lỗi chính.
 - Self review đã kiểm tra duplicate/dead code/warning/bug hiển nhiên/query dư/async/cancellation/hardcode/exception và mapping/projection đúng convention.
+- Artifact consistency đã kiểm tra sau clarification: requirement, plan, test guide và report không mâu thuẫn nhau.
 - Performance/security impact đã kiểm tra với thay đổi runtime hoặc public API.
 - `docs/new_flows/*` cập nhật nếu behavior/end-to-end flow thay đổi.
 - `docs/Test/*` cập nhật manual verification, seed/mock/stub, expected result và migration note nếu cần.
@@ -134,6 +145,8 @@ Không chuyển sang phase tiếp theo nếu trạng thái test/report của pha
 - Nếu lệnh build/test .NET lỗi do lock thư mục build output, `MSBuild`, `VBCSCompiler`, file read-only hoặc generated files, dùng skill `dotnet-build-recovery`.
 - Không lặp lại nhiều lệnh build ngẫu nhiên khi chưa xử lý lock/build server.
 - Nếu không verify được, ghi nguyên nhân vào `docs/report/*` với command đã chạy và lỗi chính.
+- Trên Windows/PowerShell, ưu tiên patch nhỏ bằng tool patch chuẩn; nếu shell encoding/newline làm hỏng patch, dùng edit script exact-match, kiểm tra diff ngay sau đó và ghi lại trong report nếu có rủi ro.
+- Khi chèn action vào controller, dùng marker cấu trúc an toàn (class/action boundary) và build/self-review XML doc để tránh đặt action vào giữa comment hoặc attribute.
 
 ## Migration
 
@@ -149,4 +162,5 @@ Không chuyển sang phase tiếp theo nếu trạng thái test/report của pha
 
 - Không commit/push nếu user chưa yêu cầu.
 - Trước report cuối task/phase, lấy trạng thái thay đổi nếu repo có Git.
+- Nếu Git báo `dubious ownership`, không tự chạy `git config --global --add safe.directory` khi user chưa cho phép; ghi command đề xuất và lỗi chính trong report.
 - Không revert thay đổi không do mình tạo.
