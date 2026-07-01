@@ -20,7 +20,7 @@ D:\works\projects\AIAgent
 
 Đây là nơi lưu rule, skill, workflow và tài liệu dài hạn của AIAgent.
 Code vẫn được sửa trong repository dự án hiện tại.
-Tài liệu phân tích/requirement/plan/report/test/new-flow phải đọc/ghi tại AIAgent Knowledge Base.
+Tài liệu phân tích/requirement/plan/risk/report/test/new-flow phải đọc/ghi tại AIAgent Knowledge Base.
 
 Nếu sandbox không cho đọc/ghi D:\works\projects\AIAgent thì phải báo rõ và xin quyền, không tự bỏ qua.
 
@@ -137,6 +137,14 @@ Khi làm task:
 8. Nếu chưa chắc có nên tạo artifact không:
    → hỏi user trước.
 
+Quy tắc riêng cho risk/open decision:
+
+- Risk nhỏ hoặc lưu ý khi implement → ghi trong section `Rủi ro và lưu ý` của plan.
+- Risk/open decision cần theo dõi độc lập → tạo file trong `docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md` theo `docs/risks/template-risk.md`.
+- Chỉ tạo file risk riêng khi có ảnh hưởng API contract, permission, data, payment, security, migration, backward compatibility, release blocker, hoặc cần owner/status/severity để xử lý sau.
+- Không tạo file risk riêng cho mọi lưu ý nhỏ để tránh nhiễu docs.
+- Nếu user yêu cầu rõ “tạo/log risk” hoặc “open decision cần theo dõi riêng” thì phải tạo/cập nhật artifact trong `docs/risks/<PROJECT_KEY>/`.
+
 --------------------------------------------------
 
 # QUY TẮC LÀM VIỆC VỚI CODE
@@ -174,6 +182,11 @@ thì cập nhật vào artifact phù hợp trong:
 D:\works\projects\AIAgent\docs\<artifact-type>\<PROJECT_KEY>\
 
 Không để tri thức quan trọng chỉ tồn tại trong cuộc hội thoại.
+
+Nếu tri thức mới là risk/open decision:
+
+- Nếu chỉ là lưu ý nhỏ cho implement, ghi trong plan/report liên quan.
+- Nếu cần theo dõi sau, tạo/cập nhật file risk riêng trong `docs/risks/<PROJECT_KEY>/`.
 
 Nếu chưa có artifact phù hợp:
 → đề xuất tạo artifact mới, nêu rõ path dự kiến.
