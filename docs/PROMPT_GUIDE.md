@@ -69,6 +69,30 @@ Agent phải dừng bước tiếp theo
   → hỏi user confirm lại nếu thay đổi ảnh hưởng behavior/API/query/test
 ```
 
+### Chế Độ Chạy Lifecycle
+
+Khi gửi prompt lifecycle chính, nên nói rõ muốn agent chạy theo mode nào:
+
+```text
+Mode: Gate-by-gate
+- Agent chỉ tạo artifact của bước hiện tại.
+- Tạo xong thì dừng để mình review/confirm.
+- Nếu mình không đồng ý, sửa artifact hiện tại trước; không tạo artifact bước sau.
+```
+
+```text
+Mode: Full artifact prep
+- Agent được phép tạo/cập nhật brainstorm, requirement, risk và plan trong một lượt nếu đủ context.
+- Vẫn phải dừng trước khi code để mình review/confirm plan.
+- Nếu thiếu context, mâu thuẫn BA hoặc có nhiều slug gần giống, hỏi mình trước thay vì tự đi tiếp.
+```
+
+Nếu bạn muốn kiểm soát chặt requirement, dùng `Gate-by-gate` và yêu cầu:
+
+```text
+Tạo/cập nhật requirement xong thì dừng để mình review; chưa tạo plan và chưa code.
+```
+
 ---
 
 ## Nhóm A — Prompt Theo Lifecycle Chính
@@ -123,9 +147,12 @@ Project key: <PROJECT_KEY nếu dùng Knowledge Base theo dự án>.
 File/code path liên quan nếu biết: <path>.
 
 Yêu cầu:
+- Mode mong muốn: <Gate-by-gate hoặc Full artifact prep>.
 - Đọc đúng BA doc nhỏ và split index/overview liên quan; không đọc toàn bộ docs.
+- Đọc template tương ứng trước khi tạo artifact: brainstorm, requirement, risk, plan.
 - Nếu có nhiều file gần giống, hỏi mình chọn đúng slug trước.
 - Nếu BA thiếu thông tin hoặc có rule mâu thuẫn, hỏi mình hoặc ghi open question; không tự suy diễn.
+- Nếu task sửa/migrate/debug behavior cũ, đọc/cập nhật docs/old_flows trước khi chốt requirement/plan.
 - Discovery codebase trước khi lên plan để tìm pattern có sẵn:
     + Service/base class/repository/helper/extension tương tự.
     + DTO, AutoMapper/Profile/ProjectTo, validator, filter/search/paging convention.
@@ -134,7 +161,8 @@ Yêu cầu:
 - Tạo/cập nhật docs/requirements với AC rõ ràng.
 - Tạo/cập nhật docs/risks nếu có risk/open decision cần theo dõi riêng.
 - Tạo/cập nhật docs/plans, chia phase nhỏ và ghi rõ file/class reuse/extend hoặc lý do tạo mới.
-- Sau khi tạo plan thì dừng lại để mình review; chưa code.
+- Nếu Mode là Gate-by-gate, dừng sau artifact của bước hiện tại để mình review trước khi sang bước sau.
+- Nếu Mode là Full artifact prep, sau khi tạo plan thì dừng lại để mình review; chưa code.
 ```
 
 Output mong đợi:
@@ -196,6 +224,7 @@ Yêu cầu khi code:
 - Reuse/extend pattern có sẵn, không tạo song song convention mới.
 - Nếu phát hiện plan sai hoặc codebase có pattern conflict, dừng lại hỏi mình trước.
 - Sau mỗi phase lớn, verify focused nếu có thể và báo blocker nếu môi trường không chạy được.
+- Sau mỗi phase lớn, cập nhật report/test note ngắn và hỏi mình có tiếp phase kế tiếp không nếu plan/requirement có rủi ro hoặc annotation chưa chốt.
 ```
 
 ---
@@ -212,6 +241,7 @@ Code đã đổi: <liệt kê file hoặc để agent tự kiểm tra diff>.
 
 Yêu cầu:
 - Self-review quality/performance/security trong scope thay đổi.
+- Nếu có đổi entity/schema/ORM config, không tạo migration; ghi migration note vào docs/Test và docs/report, gồm schema/config đổi, project migrator/tool liên quan, lệnh migration user cần tự chạy và phần verify phụ thuộc migration.
 - Cập nhật docs/new_flows nếu behavior hoặc end-to-end flow thay đổi.
 - Cập nhật docs/Test với manual verification, seed/mock/stub, expected result và evidence nếu có.
 - Cập nhật docs/report với status, file đã đổi, verify đã chạy/chưa chạy, blocker và next step.
@@ -369,6 +399,7 @@ Context hiện có:
 Bạn hãy:
 - Phân loại theo FLOW.md.
 - Nói đây là lifecycle chính, simple bug, bug phức tạp, review/test/report hay prompt thiếu thông tin.
+- Nếu là lifecycle chính, đề xuất nên dùng Mode Gate-by-gate hay Full artifact prep và lý do.
 - Nói cần đọc file nào và không đọc tràn lan.
 - Nói mình cần bổ sung thông tin gì.
 - Đề xuất prompt/bước tiếp theo.
@@ -381,12 +412,15 @@ Bạn hãy:
 
 - [ ] Mình đang ở nhóm nào: lifecycle chính, bug/fix, review/test/report, hay chưa rõ?
 - [ ] Nếu là lifecycle chính: đang ở bước BA import, chuẩn bị artifact, review/sửa plan, confirm code, hay hậu implement?
+- [ ] Nếu là lifecycle chính: muốn `Gate-by-gate` hay `Full artifact prep`?
 - [ ] Có `artifact-group-slug`, TASK-ID, UC, module hoặc feature chưa?
 - [ ] Có path BA/requirement/plan/risk liên quan chưa?
+- [ ] Nếu task sửa/migrate/debug behavior cũ, có yêu cầu đọc/cập nhật `docs/old_flows` chưa?
+- [ ] Nếu tạo artifact mới, có yêu cầu đọc template tương ứng trước chưa?
 - [ ] Có nói rõ `chưa code`, `dừng để mình review`, hoặc `được phép code` chưa?
 - [ ] Nếu cho code, plan đã được confirm chưa?
 - [ ] Nếu có risk/open decision: chỉ ghi trong plan hay cần tạo file riêng trong `docs/risks/`?
 - [ ] Có ràng buộc không migration/không commit/không refactor ngoài scope chưa?
+- [ ] Nếu có đổi entity/schema/ORM config, đã yêu cầu ghi migration note trong test guide/report chưa?
 - [ ] Nếu behavior/API/field/route/AC thay đổi, đã yêu cầu sync requirement/plan/test/report cùng slug chưa?
 - [ ] Nếu code/fix liên quan query/mapping/response: đã yêu cầu discovery convention/reuse trước khi code chưa?
-
