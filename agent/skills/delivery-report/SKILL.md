@@ -43,12 +43,16 @@ Không bịa nguồn. Nếu chưa đọc hoặc không tìm thấy nguồn, ghi 
 ## Output Path Và Naming
 
 ```text
-docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
+docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
 ```
 
 Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
+- Bắt buộc xác định `PROJECT_KEY` trước khi tạo/cập nhật file. Ví dụ: `ES`, `MTC`, `SB`.
+- `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control.
+- Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/report/`.
+- Nếu thư mục `docs/report/<PROJECT_KEY>/` chưa tồn tại, tạo thư mục đó trước rồi mới lưu file.
 - `<artifact-group-slug>` là slug chung của chức năng, ví dụ `media-owner-create`, phải trùng với BA/brainstorm/requirement/plan/test/new_flow liên quan.
 - `YYYY-MM-DD` là ngày tạo/cập nhật report theo timezone hiện tại.
 - Không đặt tên chung như `report.md`, `delivery.md`, `result.md`.
@@ -90,7 +94,8 @@ Bắt buộc làm rõ:
 ## Checklist Trước Khi Lưu
 
 - [ ] Đã đọc `docs/report/template-delivery-report.md`.
-- [ ] Tên file đúng pattern `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.
+- [ ] Đã xác định và validate `PROJECT_KEY`.
+- [ ] Tên file đúng pattern `docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.
 - [ ] Không ghi đè template.
 - [ ] Giữ đủ heading chính của template.
 - [ ] Status không ghi `Done` nếu còn hạng mục bắt buộc chưa làm hoặc verify chưa rõ.

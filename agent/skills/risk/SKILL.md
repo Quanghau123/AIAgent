@@ -25,15 +25,17 @@ Ghi một project risk đã được user xác nhận vào file markdown dưới
 ## Quy ước đường dẫn file
 
 ```text
-docs/risks/<artifact-group-slug>-risk.md
+docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md
 ```
 
 **Slug rules:** lowercase, hyphen-separated, concise, based on the risk title.
 
+**PROJECT_KEY rules:** bắt buộc xác định project trước khi tạo/cập nhật file, ví dụ `ES`, `MTC`, `SB`. `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control. Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/risks/`.
+
 Example:
 
 ```text
-docs/risks/2026-04-15-reward-point-rounding-risk.md
+docs/risks/ES/2026-04-15-reward-point-rounding-risk.md
 ```
 
 ---
@@ -119,14 +121,14 @@ Create the file name using today's date and a concise slug derived from the risk
 Pattern:
 
 ```text
-docs/risks/<artifact-group-slug>-risk.md
+docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md
 ```
 
 If a file with the same slug already exists for the same date, append a short numeric suffix.
 
 ### Step 4 — Write the risk file
 
-Write the markdown file under `docs/risks/` using the required structure.
+Write the markdown file under `docs/risks/<PROJECT_KEY>/` using the required structure.
 Do not omit the `Status` field.
 Do not leave placeholders in the final file.
 
@@ -137,7 +139,7 @@ After writing the file, reply with only the created file path in Vietnamese.
 Format:
 
 ```text
-Tạo file docs/risks/<artifact-group-slug>-risk.md
+Tạo file docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md
 ```
 
 Do not add extra summary, analysis, or implementation suggestions unless the user asks.
@@ -154,7 +156,7 @@ The file creation is the final output of this skill.
 - The output is a markdown tracking document only, not a requirement file and not a plan file.
 - Keep the content concise and directly actionable.
 - Use Vietnamese for section content when the user communicates in Vietnamese.
-- Do not create extra folders outside `docs/risks/`.
+- Do not create extra folders outside `docs/risks/<PROJECT_KEY>/`.
 - Because this is a slash-command logging workflow, it should activate only from explicit user intent, not by passive mention of a risk.
 
 ---
@@ -168,7 +170,7 @@ The file creation is the final output of this skill.
 ### Expected output
 
 ```text
-Tạo file docs/risks/2026-04-15-reward-point-rounding-risk.md
+Tạo file docs/risks/ES/2026-04-15-reward-point-rounding-risk.md
 ```
 
 ### Example file content

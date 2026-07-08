@@ -90,7 +90,7 @@ Các rule dùng chung nhiều BA docs nhỏ. Khi tách, mỗi BA doc nhỏ phả
 - [ ] Không nhét nhiều CRUD/module độc lập vào một BA doc lớn.
 - [ ] Rule liên quan được gắn vào đúng BA doc nhỏ.
 - [ ] Cross-cutting rules được ghi rõ và reference đúng.
-- [ ] Cross-cutting rule chưa được BA confirm → ghi risk file tại `docs/risks/<artifact-group-slug>-risk.md` và liên kết lại trong split index metadata.
+- [ ] Cross-cutting rule chưa được BA confirm → ghi risk file tại `docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md` và liên kết lại trong split index metadata.
 - [ ] Dependency giữa BA docs được ghi rõ.
 - [ ] Open questions/need confirmation được ghi rõ.
 - [ ] Có coverage map từ source section/page sang file BA nhỏ.

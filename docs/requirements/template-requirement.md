@@ -5,7 +5,7 @@
 Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/requirements/<artifact-group-slug>-requirement.md
+docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md
 ```
 
 ---

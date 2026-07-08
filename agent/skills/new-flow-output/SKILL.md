@@ -28,12 +28,16 @@ Không tự nghĩ format mới. Copy khung trong template, điền đủ section
 ## Output Path Và Naming
 
 ```text
-docs/new_flows/<artifact-group-slug>-new-flow.md
+docs/new_flows/<PROJECT_KEY>/<artifact-group-slug>-new-flow.md
 ```
 
 Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
+- Bắt buộc xác định `PROJECT_KEY` trước khi tạo/cập nhật file. Ví dụ: `ES`, `MTC`, `SB`.
+- `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control.
+- Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/new_flows/`.
+- Nếu thư mục `docs/new_flows/<PROJECT_KEY>/` chưa tồn tại, tạo thư mục đó trước rồi mới lưu file.
 - `<artifact-group-slug>` là slug chung của chức năng, ví dụ `media-owner-create`, phải trùng với BA/brainstorm/requirement/plan/test/report liên quan.
 - `<flow-name>` là hành vi/flow cụ thể.
 - Không đặt tên chung như `new-flow.md`, `flow.md`, `result.md`.
@@ -72,7 +76,8 @@ Bắt buộc làm rõ:
 ## Checklist Trước Khi Lưu
 
 - [ ] Đã đọc `docs/new_flows/template-new-flow.md`.
-- [ ] Tên file đúng pattern `docs/new_flows/<artifact-group-slug>-new-flow.md`.
+- [ ] Đã xác định và validate `PROJECT_KEY`.
+- [ ] Tên file đúng pattern `docs/new_flows/<PROJECT_KEY>/<artifact-group-slug>-new-flow.md`.
 - [ ] Không ghi đè template.
 - [ ] Giữ đủ heading chính của template.
 - [ ] Có nguồn/file liên quan và trạng thái xác minh.

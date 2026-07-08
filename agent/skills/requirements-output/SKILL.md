@@ -23,12 +23,14 @@ description: >
 ## File Path Convention
 
 ```
-docs/requirements/<artifact-group-slug>-requirement.md
+docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md
 ```
 
 **Slug rules:** lowercase, hyphen-separated, short description of the feature.
 
 Examples: `coupon-creation`, `referral-tracking`
+
+**PROJECT_KEY rules:** bắt buộc xác định project trước khi tạo/cập nhật file, ví dụ `ES`, `MTC`, `SB`. `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control. Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/requirements/`.
 
 ---
 
@@ -63,7 +65,7 @@ When adding new Business Rules:
 
 After writing the file, notify the user in Vietnamese:
 
-> "Đã ghi output tại `docs/requirements/<artifact-group-slug>-requirement.md`"
+> "Đã ghi output tại `docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md`"
 
 ### Step 5 — Stop
 
