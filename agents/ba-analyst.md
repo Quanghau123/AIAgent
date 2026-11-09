@@ -8,8 +8,8 @@ description: >
 tools: Read, Glob, Grep, Write, Edit
 permissionMode: default
 skills:
-  - requirements-elicitation
-  - requirements-output
+  - flow-requirements-elicitation
+  - flow-requirements-output
 memory: project
 ---   
 

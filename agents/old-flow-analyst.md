@@ -8,7 +8,7 @@ description: >
 tools: Read, Glob, Grep, Write, Edit
 permissionMode: default
 skills:
-  - old-flow-analysis
+  - flow-old-flow-analysis
 memory: project
 ---
 

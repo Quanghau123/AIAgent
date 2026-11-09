@@ -6,28 +6,28 @@ description: >
   phase theo đúng thứ tự và cập nhật checklist sau mỗi phase thành công.
 tools: Read, Write, Edit, Bash, Glob, Grep
 skills:
-  - project-discovery
-  - solution-design
-  - code-review-checklist
-  - ef-core
-  - api-design
-  - repository
-  - automapper
-  - dependency-injection
-  - background-jobs
-  - cache
-  - elasticsearch
-  - file-storage
-  - logging
-  - mqtt
-  - validations
-  - redis
-  - module-structure
-  - unit-test
-  - new-flow-output
-  - test-guide-output
-  - delivery-report
-  - dotnet-build-recovery
+  - ops-project-discovery
+  - ops-solution-design
+  - ops-code-review-checklist
+  - code-ef-core
+  - code-api-design
+  - code-repository
+  - code-automapper
+  - code-dependency-injection
+  - infra-background-jobs
+  - infra-cache
+  - infra-elasticsearch
+  - infra-file-storage
+  - infra-logging
+  - infra-mqtt
+  - code-validations
+  - infra-redis
+  - code-module-structure
+  - code-unit-test
+  - flow-new-flow-output
+  - flow-test-guide-output
+  - flow-delivery-report
+  - infra-dotnet-build-recovery
 memory: project
 ---
 

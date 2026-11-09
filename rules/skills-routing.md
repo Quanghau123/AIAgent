@@ -16,6 +16,8 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 - Facade/dynamic reuse: khi task chạm `Infrastructure/Facades`, facade, base class, RedisStream, ES, cache, repository, storage hoặc background job, đọc `ops-facade-reuse` trước. Ưu tiên kế thừa hoặc gọi lại hạ tầng có sẵn thay vì tự code lại.
 - Message/response/error: khi task chạm controller/API response, service exception, validator `.WithMessage`, business error, success/error message, `Messages<T>`, localization/message key hoặc response wrapper, đọc `ops-message-convention` trước khi code để tránh trả message sai cấu trúc.
 - Migration: khi chạm entity/schema/ORM configuration, đọc skill ORM phù hợp; với EF Core đọc `code-ef-core`. Agent không tự tạo migration file và không tự chạy migration command nếu user chưa yêu cầu rõ.
+- Dynamic 6-branch routing: tham khảo `FLOW.md` để chọn đúng nhánh làm việc phù hợp.
+- Specialized templates: dùng `template-delta-spec.md` cho mở rộng nhỏ, `template-bugfix-rca.md` cho sửa lỗi và `template-review-report.md` cho code review.
 - Behavior change: nếu flow thay đổi, đọc `flow-new-flow-output`, `flow-test-guide-output`, `flow-delivery-report` để cập nhật artifact.
 - Humanize: nếu user muốn câu trả lời tự nhiên/bớt AI/bớt robotic, đọc `flow-humanizer`, trừ khi output là code hoặc artifact format cứng.
 

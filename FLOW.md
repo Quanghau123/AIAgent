@@ -116,7 +116,25 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
 
 ---
 
-## 4. Nguyên Tắc Cốt Lõi Không Được Bỏ Qua
+## 4. Bảng Quy Chuẩn Template Artifacts
+
+| Loại Artifact | Template bắt buộc | Nhánh áp dụng |
+|---|---|---|
+| Brainstorming | `docs/brainstorms/template-brainstorm.md` | Nhánh 1 |
+| Requirement Full Spec | `docs/requirements/template-requirement.md` | Nhánh 1 |
+| Delta Spec (Thay đổi nhỏ) | `docs/requirements/template-delta-spec.md` | Nhánh 2 |
+| Implementation Plan | `docs/plans/template-feature-plan.md` | Nhánh 1 |
+| Old Flow Analysis | `docs/old_flows/template-old-flow.md` | Nhánh 1, 2, 6 |
+| New Flow Documentation | `docs/new_flows/template-new-flow.md` | Nhánh 1, 2 |
+| Test Guide & Evidence | `docs/Test/template-test-guide.md` | Nhánh 1 |
+| Delivery Report | `docs/report/template-delivery-report.md` | Nhánh 1, 2, 4 |
+| Bugfix RCA Note | `docs/report/template-bugfix-rca.md` | Nhánh 3 |
+| Code Review Report | `docs/report/template-review-report.md` | Nhánh 5 |
+| Risk & Open Decision | `docs/risks/template-risk.md` | Nhánh 1, 2 |
+
+---
+
+## 5. Nguyên Tắc Cốt Lõi Không Được Bỏ Qua
 
 - **Không code khi chưa rõ nhánh**: Xác định rõ yêu cầu thuộc nhánh nào để áp dụng đúng mức độ thủ tục.
 - **Discovery trước khi tạo mới**: Luôn tìm base class, helper, repository, mapper có sẵn trước khi viết mới.
