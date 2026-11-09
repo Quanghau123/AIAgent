@@ -27,7 +27,7 @@ Khi user gửi yêu cầu, phân loại bằng dấu hiệu:
 
 | Request | Dấu hiệu | Đọc thêm | Output chính |
 |---|---|---|---|
-| BA import/split | User cung cấp tài liệu BA lớn gồm nhiều module/CRUD/rule | `docs/ba/README.md`, `docs/ba/template-ba-module.md`, `docs/ba/template-ba-split-index.md`, `task-brainstorm` | Nhiều BA docs nhỏ + split index |
+| BA import/split | User cung cấp tài liệu BA lớn gồm nhiều module/CRUD/rule | `docs/ba/README.md`, `docs/ba/template-ba-module.md`, `docs/ba/template-ba-split-index.md`, skill `solution-design` | Nhiều BA docs nhỏ + split index |
 | Project discovery | User muốn hiểu project, rule, convention, architecture; chưa yêu cầu code | skill `project-discovery` | Tóm tắt rule/convention/context liên quan |
 | Requirement/BA | Feature mới, yêu cầu mơ hồ, cần làm rõ nghiệp vụ | `agents/ba-analyst.md`, skills `requirements-elicitation`, `requirements-output` | `docs/requirements/*` |
 | Plan | Đã có requirement, cần chia phase/task | `agents/plan-agent.md`, skills `task-breakdown`, `plan-output` | `docs/plans/*` |
@@ -109,12 +109,12 @@ Khi user đổi quyết định, clarify contract, bỏ/thêm field, đổi rout
 
 | Artifact | Khi nào cập nhật | Skill |
 |---|---|---|
-| `docs/ba/README.md` | Index/hướng dẫn đọc BA docs theo module/feature | `project-discovery` hoặc `task-brainstorm` |
+| `docs/ba/README.md` | Index/hướng dẫn đọc BA docs theo module/feature | `project-discovery` hoặc `solution-design` |
 | `docs/ba/template-ba-module.md` | Template bắt buộc cho BA module/feature/action docs | `requirements-elicitation` hoặc BA import/split |
 | `docs/ba/template-ba-split-index.md` | Template bản đồ tách BA source lớn thành file nhỏ | BA import/split |
-| `docs/ba/*` | Nguồn nghiệp vụ do BA cung cấp | `project-discovery` hoặc `task-brainstorm` |
-| `docs/brainstorms/template-brainstorm.md` | Template bắt buộc cho brainstorm | `task-brainstorm` |
-| `docs/brainstorms/*` | Phân tích trước plan/implement task không-trivial | `task-brainstorm` hoặc `project-discovery` + `solution-design` |
+| `docs/ba/*` | Nguồn nghiệp vụ do BA cung cấp | `project-discovery` hoặc `solution-design` |
+| `docs/brainstorms/template-brainstorm.md` | Template bắt buộc cho brainstorm | `solution-design` |
+| `docs/brainstorms/*` | Phân tích trước plan/implement task không-trivial | `project-discovery` + `solution-design` |
 | `docs/requirements/*` | Requirement mới hoặc thay đổi nghiệp vụ đã được chốt | `requirements-output` |
 | `docs/plans/*` | Chia phase/task từ requirement | `plan-output` |
 | `docs/old_flows/*` | Trace/debug/migrate flow cũ | `old-flow-analysis` |

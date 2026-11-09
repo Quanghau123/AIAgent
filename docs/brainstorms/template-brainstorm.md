@@ -117,7 +117,7 @@ Ví dụ: `docs/brainstorms/<project-scope>/media-owner-create-brainstorm.md`.
 ## 12. Recommended Next Step
 
 - **Next step:** `<ask-user / write-requirement / write-plan / implement / blocked>`
-- **Skill tiếp theo nên dùng:** `<requirements-output / task-writing-plan / solution-design / implement-agent / N/A>`
+- **Skill tiếp theo nên dùng:** `<requirements-output / plan-output / solution-design / implement-agent / N/A>`
 - **User confirmation required:** `<Có/Không>`
 - **Lý do:** `<ngắn gọn>`
 

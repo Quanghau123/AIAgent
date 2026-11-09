@@ -106,6 +106,11 @@ class CoreLayoutTests(unittest.TestCase):
             ROOT / "CODEX.md",
             ROOT / "WORKFLOW.md",
             ROOT / "rules/skills-routing.md",
+            ROOT / "templates/project/AGENTS.md",
+            ROOT / "templates/project/FLOW.md",
+            ROOT / "templates/project/CODEX.md",
+            ROOT / "templates/project/WORKFLOW.md",
+            ROOT / "docs/AIAGENT_PROJECT_BOOTSTRAP_PROMPT.md",
         ):
             content = path.read_text(encoding="utf-8")
             self.assertNotIn("agent/skills/", content, path.relative_to(ROOT))
