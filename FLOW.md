@@ -6,7 +6,7 @@ File này là router chính cho Codex. Mục tiêu là chọn đúng context c�
 
 - Luôn bắt đầu từ `AGENTS.md`, sau đó đọc file này.
 - Đọc `CODEX.md` khi request liên quan code, kiến trúc, command, testing, migration hoặc delivery.
-- Đọc `agent/shared/rules/skills-routing.md` trước khi chọn project-level skill.
+- Đọc `rules/skills-routing.md` trước khi chọn public skill.
 - Đọc `WORKFLOW.md` chỉ khi request là implement, test, verify, delivery report hoặc phase handoff.
 - Không đọc cả thư mục; tìm file bằng TASK-ID, module name, feature slug, endpoint, class hoặc artifact name.
 - Mọi artifact cùng một chức năng phải dùng chung `artifact-group-slug`; xem `docs/ARTIFACT_NAMING.md`.
@@ -29,10 +29,10 @@ Khi user gửi yêu cầu, phân loại bằng dấu hiệu:
 |---|---|---|---|
 | BA import/split | User cung cấp tài liệu BA lớn gồm nhiều module/CRUD/rule | `docs/ba/README.md`, `docs/ba/template-ba-module.md`, `docs/ba/template-ba-split-index.md`, `task-brainstorm` | Nhiều BA docs nhỏ + split index |
 | Project discovery | User muốn hiểu project, rule, convention, architecture; chưa yêu cầu code | skill `project-discovery` | Tóm tắt rule/convention/context liên quan |
-| Requirement/BA | Feature mới, yêu cầu mơ hồ, cần làm rõ nghiệp vụ | `agent/shared/agents/ba-analyst.md`, skills `requirements-elicitation`, `requirements-output` | `docs/requirements/*` |
-| Plan | Đã có requirement, cần chia phase/task | `agent/shared/agents/plan-agent.md`, skills `task-breakdown`, `plan-output` | `docs/plans/*` |
+| Requirement/BA | Feature mới, yêu cầu mơ hồ, cần làm rõ nghiệp vụ | `agents/ba-analyst.md`, skills `requirements-elicitation`, `requirements-output` | `docs/requirements/*` |
+| Plan | Đã có requirement, cần chia phase/task | `agents/plan-agent.md`, skills `task-breakdown`, `plan-output` | `docs/plans/*` |
 | Design | Cần chọn kiến trúc, pattern, transaction, integration, cache, background, storage | skill `solution-design` | Design decision + trade-off + impact |
-| Implement | User yêu cầu sửa code hoặc làm một TASK-ID | `CODEX.md`, `WORKFLOW.md`, `agent/shared/agents/implement-agent.md`, skill kỹ thuật liên quan | Code, unit test, docs delivery liên quan |
+| Implement | User yêu cầu sửa code hoặc làm một TASK-ID | `CODEX.md`, `WORKFLOW.md`, `agents/implement-agent.md`, skill kỹ thuật liên quan | Code, unit test, docs delivery liên quan |
 | Code review | User yêu cầu review hoặc sau khi implement cần tự kiểm tra sâu | skill `code-review-checklist` | Findings/checklist + fix đề xuất |
 | API/controller | Chạm endpoint, route, request binding, response wrapper, permission, success/error message | skills `api-design`, `message-convention` | Controller/API đúng convention |
 | Entity/schema/query | Chạm entity, ORM config, DbContext/session, relationship, query DB | skills `ef-core`, `repository` nếu phù hợp stack | Code schema/query + migration note nếu schema đổi |
@@ -40,7 +40,7 @@ Khi user gửi yêu cầu, phân loại bằng dấu hiệu:
 | Service/DB access | Viết service có repository/transaction/query/filter/exception/business error | skills `repository`, `dependency-injection`; thêm `validations`, `message-convention` nếu có rule input/business/error | Service đúng pattern |
 | Unit test | Logic nghiệp vụ, validation, idempotency, state transition, query/filter/message | skills `unit-test`; thêm `message-convention` nếu test message/error contract | Unit test focused |
 | Build recovery | Build/test lỗi lock output, build server, compiler server, generated files | skill `dotnet-build-recovery` nếu là .NET | Cleanup/verify theo quy trình |
-| Old flow | Trace flow cũ, debug call chain, compare/migrate/backward compatibility | `agent/shared/agents/old-flow-analyst.md`, skill `old-flow-analysis` | `docs/old_flows/*` hoặc phân tích trực tiếp |
+| Old flow | Trace flow cũ, debug call chain, compare/migrate/backward compatibility | `agents/old-flow-analyst.md`, skill `old-flow-analysis` | `docs/old_flows/*` hoặc phân tích trực tiếp |
 | New flow | Behavior hoặc end-to-end flow thay đổi sau implement | skill `new-flow-output` | `docs/new_flows/*` |
 | Test guide | Cần manual verification, seed/mock/stub, evidence | skill `test-guide-output` | `docs/Test/*` |
 | Delivery report | Kết thúc task/phase hoặc cần status | skill `delivery-report` | `docs/report/*` |
@@ -49,7 +49,7 @@ Khi user gửi yêu cầu, phân loại bằng dấu hiệu:
 | Prompt Guide | User hỏi cách viết prompt hoặc request quá mơ hồ | `docs/PROMPT_GUIDE.md` | Prompt mẫu đúng mục đích |
 | Simple fix / Bug nhỏ | Fix nhỏ, scope rõ, không thay đổi behavior, luồng hoặc schema | Không cần BA/brainstorm/plan. Load CODEX.md + skill kỹ thuật + code → fix → verify → update report | Code, unit test nếu có, delivery report |
 | Non-trivial feature | Thay đổi behavior, schema, rule phức tạp, nhiều module, cần permission/cache/job/background/migration | BA (nếu có business) → brainstorm → requirement → plan → user confirm plan → implement → new_flow → Test → report | Code, unit test, delivery report |
-| Update existing feature / Continuation | Sửa tính năng đã có, thay đổi behavior/phạm vi, hoặc tiếp tục phase cũ | `agent/shared/agents/orchestrator-agent.md` → continuation workflow | Requirement (nếu chưa có) → plan (nếu cần) → implement → new_flow → Test → report |
+| Update existing feature / Continuation | Sửa tính năng đã có, thay đổi behavior/phạm vi, hoặc tiếp tục phase cũ | `agents/orchestrator-agent.md` → continuation workflow | Requirement (nếu chưa có) → plan (nếu cần) → implement → new_flow → Test → report |
 ## Context Loading Theo Scope
 
 ### Nếu Có TASK-ID

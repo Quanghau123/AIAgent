@@ -7,13 +7,13 @@ Entrypoint bắt buộc cho Codex khi vào repo này. File này chỉ giữ lu�
 1. `AGENTS.md` - luật nền không được bỏ qua.
 2. `FLOW.md` - phân loại request, lifecycle và artifact cần đọc/ghi.
 3. `CODEX.md` - chuẩn coding/workflow chung cho mọi dự án.
-4. `agent/shared/rules/skills-routing.md` - danh sách project-level skills và rule load tiết kiệm token.
+4. `rules/skills-routing.md` - danh sách public skills và rule load tiết kiệm token.
 
 Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 
 - `WORKFLOW.md` nếu request là implement/test/verify/report/phase handoff.
-- `agent/shared/agents/*.md` nếu request cần agent chuyên trách.
-- `agent/skills/<skill-name>/SKILL.md` nếu task chạm kỹ thuật/artifact tương ứng.
+- `agents/*.md` nếu request cần agent chuyên trách.
+- `skills/<skill-name>/SKILL.md` nếu task chạm kỹ thuật/artifact tương ứng.
 - `docs/PROMPT_GUIDE.md` chỉ khi user hỏi cách viết prompt hoặc request quá mơ hồ cần hướng dẫn user viết lại.
 
 ## Source Of Truth
@@ -22,14 +22,14 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 - Request routing/lifecycle: `FLOW.md`.
 - Delivery workflow: `WORKFLOW.md`.
 - Project/business docs: `docs/`.
-- Project-level skills: `agent/skills/<skill-name>/SKILL.md`.
-- Shared agents/rules: `agent/shared/agents/`, `agent/shared/rules/`.
-- (Đã xoá `.codex/`, dùng `agent/skills/` và `agent/shared/rules/skills-routing.md` thay thế.)
+- Public skills: `skills/<skill-name>/SKILL.md`.
+- Public agents/rules: `agents/`, `rules/`.
+- Project template nằm tại `templates/project/`; plugin core (`skills/`, `rules/`, `agents/`) là canonical source of truth.
 
 ## Luật Không Được Bỏ Qua
 
 - Không code task không-trivial khi chưa nạp rule/convention, hiểu requirement, phân tích impact và tìm pattern/code có sẵn.
-- Không quét toàn bộ `docs` hoặc `agent/skills` mặc định; tìm theo TASK-ID, module, feature slug, endpoint, artifact hoặc artifact-group-slug.
+- Không quét toàn bộ `docs` hoặc `skills` mặc định; tìm theo TASK-ID, module, feature slug, endpoint, artifact hoặc artifact-group-slug.
 - Không tự tạo migration file và không tự chạy migration command nếu user chưa yêu cầu rõ.
 - Logic nghiệp vụ mới cần unit test focused khi repo có test pattern phù hợp.
 - Không gom nhiều bounded context vào module tổng kiểu `Common`, `SharedFeature`, `Integration`, `Sync` nếu lifecycle khác nhau.

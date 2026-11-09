@@ -67,27 +67,26 @@ media-owner-permission-rule-uc26-ba.md
 
 ## File Naming Theo Artifact Group
 
-Nếu AIAgent đang dùng Knowledge Base theo dự án, mọi artifact dài hạn phải nằm dưới thư mục `<PROJECT_KEY>` tương ứng:
+Artifact dự án phải nằm trong repository dự án. Dùng một `artifact-group-slug` an toàn chung cho mọi file thuộc cùng tính năng:
 
 ```text
-docs/<artifact-type>/<PROJECT_KEY>/<artifact-group-slug>-<artifact-type-suffix>.md
+docs/<artifact-type>/<artifact-group-slug>-<artifact-type-suffix>.md
 ```
 
-`PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn, ví dụ `MTC`, `SB`, `APSP`.
-Nếu `PROJECT_KEY` chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control thì phải dừng và hỏi user nhập lại.
+Nếu repository cần thư mục phân nhóm riêng, owner phải xác định convention local trong project copy. Không dùng identifier của một dự án khác làm ví dụ public.
 
 Với cùng một chức năng `media-owner-create-uc26`, các file nên có cùng prefix:
 
 ```text
-docs/ba/MTC/media-owner-create-uc26-ba.md
-docs/brainstorms/MTC/media-owner-create-uc26-brainstorm.md
-docs/requirements/MTC/media-owner-create-uc26-requirement.md
-docs/risks/MTC/media-owner-create-uc26-risk.md
-docs/plans/MTC/media-owner-create-uc26-plan.md
-docs/old_flows/MTC/media-owner-create-uc26-old-flow.md
-docs/Test/MTC/media-owner-create-uc26-test-guide.md
-docs/new_flows/MTC/media-owner-create-uc26-new-flow.md
-docs/report/MTC/media-owner-create-uc26-delivery-report-YYYY-MM-DD.md
+docs/ba/media-owner-create-uc26-ba.md
+docs/brainstorms/media-owner-create-uc26-brainstorm.md
+docs/requirements/media-owner-create-uc26-requirement.md
+docs/risks/media-owner-create-uc26-risk.md
+docs/plans/media-owner-create-uc26-plan.md
+docs/old_flows/media-owner-create-uc26-old-flow.md
+docs/Test/media-owner-create-uc26-test-guide.md
+docs/new_flows/media-owner-create-uc26-new-flow.md
+docs/report/media-owner-create-uc26-delivery-report-YYYY-MM-DD.md
 ```
 
 Nhờ vậy khi user hoặc AIAgent search `media-owner-create`, sẽ thấy toàn bộ artifact cùng nhóm.
@@ -96,18 +95,17 @@ Nhờ vậy khi user hoặc AIAgent search `media-owner-create`, sẽ thấy to�
 
 Khi user đưa BA source lớn, AIAgent phải chọn `artifact-group-slug` cho từng phần nhỏ trước khi tạo file.
 
-Ví dụ source UC26 có Media Owner CRUD:
+Ví dụ một nguồn có Media Owner CRUD:
 
 ```text
-docs/ba/MTC/uc26-media-owner-split-index.md
-docs/ba/MTC/media-owner-list-uc26-ba.md
-docs/ba/MTC/media-owner-create-uc26-ba.md
-docs/ba/MTC/media-owner-detail-uc26-ba.md
-docs/ba/MTC/media-owner-update-uc26-ba.md
-docs/ba/MTC/media-owner-delete-uc26-ba.md
-docs/ba/MTC/media-owner-device-rule-uc26-ba.md
-docs/ba/MTC/media-owner-permission-rule-uc26-ba.md
-docs/ba/MTC/media-owner-mtc-sync-rule-uc26-ba.md
+docs/ba/media-owner-split-index.md
+docs/ba/media-owner-list-ba.md
+docs/ba/media-owner-create-ba.md
+docs/ba/media-owner-detail-ba.md
+docs/ba/media-owner-update-ba.md
+docs/ba/media-owner-delete-ba.md
+docs/ba/media-owner-device-rule-ba.md
+docs/ba/media-owner-permission-rule-ba.md
 ```
 
 ## Lookup Rule
@@ -115,11 +113,10 @@ docs/ba/MTC/media-owner-mtc-sync-rule-uc26-ba.md
 Khi user yêu cầu làm một chức năng:
 
 1. Xác định `artifact-group-slug` từ yêu cầu, BA docs hoặc TASK-ID.
-2. Xác định `PROJECT_KEY` nếu Knowledge Base đang chia theo dự án.
-3. Search slug đó trong đúng `docs/<artifact-type>/<PROJECT_KEY>/` theo các artifact type liên quan.
-4. Đọc theo thứ tự: `docs/ba/<PROJECT_KEY>` -> `docs/brainstorms/<PROJECT_KEY>` -> `docs/requirements/<PROJECT_KEY>` -> `docs/risks/<PROJECT_KEY>` -> `docs/old_flows/<PROJECT_KEY>` nếu cần -> `docs/plans/<PROJECT_KEY>` -> code/test artifacts.
-5. Nếu không tìm thấy slug, search theo module/domain/action gần nhất trong đúng `<PROJECT_KEY>` và hỏi user nếu có nhiều kết quả.
-6. Chỉ search toàn bộ `docs/` hoặc project khác khi user yêu cầu rõ “audit toàn bộ project docs” hoặc cho phép mở rộng phạm vi.
+2. Search slug đó trong đúng nhóm `docs/<artifact-type>/` liên quan.
+3. Đọc theo thứ tự: `docs/ba/` -> `docs/brainstorms/` -> `docs/requirements/` -> `docs/risks/` -> `docs/old_flows/` nếu cần -> `docs/plans/` -> code/test artifacts.
+4. Nếu không tìm thấy slug, search theo module/domain/action gần nhất và hỏi user nếu có nhiều kết quả.
+5. Chỉ search toàn bộ `docs/` khi user yêu cầu rõ “audit toàn bộ project docs” hoặc cho phép mở rộng phạm vi.
 
 ## Checklist
 

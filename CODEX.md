@@ -18,9 +18,9 @@ Không lao vào code khi task còn thiếu context quan trọng hoặc chưa xá
 
 - Bắt đầu từ `AGENTS.md`, sau đó dùng `FLOW.md` để route request.
 - Chỉ đọc file liên quan đến TASK-ID, module, feature slug, endpoint, class hoặc artifact.
-- Không quét toàn bộ `docs/`, `agent/skills/` hoặc `agent/shared/agents/` nếu chưa cần.
+- Không quét toàn bộ `docs/`, `skills/` hoặc `agents/` nếu chưa cần.
 - Đọc `WORKFLOW.md` khi request là implement, test, verify, report hoặc phase handoff.
-- Đọc `agent/shared/rules/skills-routing.md` trước khi chọn skill kỹ thuật.
+- Đọc `rules/skills-routing.md` trước khi chọn skill kỹ thuật.
 
 ## Rule Loading Và Xung Đột
 

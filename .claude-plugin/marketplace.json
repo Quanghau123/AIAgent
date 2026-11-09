@@ -1,0 +1,13 @@
+{
+  "name": "aiagent",
+  "description": "Portable engineering skills and workflow templates for Codex and Claude Code.",
+  "owner": {
+    "name": "AIAgent"
+  },
+  "plugins": [
+    {
+      "name": "aiagent",
+      "source": "./"
+    }
+  ]
+}
