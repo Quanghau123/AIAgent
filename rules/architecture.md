@@ -74,14 +74,14 @@ Rules:
 
 - Không phụ thuộc vào Infrastructure.
 - Không phụ thuộc vào Web/API layer.
-- Không chứa business workflow phụ thuộc database, HTTP, cache, queue, email, file storage.
+- Không chứa business workflow phụ thuộc database, HTTP, infra-cache, queue, email, file storage.
 - External dependency trong Core chỉ được phép nếu nằm trong `<AllowedCoreDependencies>`.
 
 ---
 
 ### `<InfrastructureLayer>`
 
-Chứa business logic, persistence, external integration, repository implementation, module implementation.
+Chứa business logic, persistence, external integration, code-repository implementation, module implementation.
 
 Allowed examples:
 
@@ -156,7 +156,7 @@ Rules:
 | Module → shared facade cùng layer nếu convention cho phép        | `<WebLayer>` → `<CoreLayer>` trực tiếp nếu project cấm                      |
 | Cross-module reference khi ownership rõ ràng                     | Cross-module service injection nếu project yêu cầu mediator/message pattern |
 
-Core phải giữ dependency tối thiểu. Không thêm package vào Core nếu package đó liên quan database, HTTP, queue, cache, file storage, logging infrastructure, hoặc external service.
+Core phải giữ dependency tối thiểu. Không thêm package vào Core nếu package đó liên quan database, HTTP, queue, infra-cache, file storage, infra-logging infrastructure, hoặc external service.
 
 ---
 
@@ -506,7 +506,7 @@ Rules:
 
 CancellationToken cancellationToken = default
 
-- Forward `cancellationToken` đến mọi downstream async call: repository, mediator, external service, file storage, cache, queue.
+- Forward `cancellationToken` đến mọi downstream async call: repository, mediator, external service, file storage, infra-cache, queue.
 - Không dùng `.Result` hoặc `.Wait()`.
 
 Correct:
@@ -536,7 +536,7 @@ Rules:
 
 - Service method orchestrates one use case.
 - Extract private method hoặc service riêng cho sub-step nếu method quá dài.
-- Không trộn persistence, business rule, HTTP concern, logging, mapping, validation trong cùng method.
+- Không trộn persistence, business rule, HTTP concern, infra-logging, mapping, validation trong cùng method.
 - Validation đặt ở validator riêng (theo Validations/ convention), không viết inline trong service method.
 - Logging qua structured logger interface, không dùng Console.WriteLine.
 - Mapping (Entity → Response, Request → Entity) đặt ở Mapping profile/class riêng (theo Mappings/ convention), không manual map trong service.

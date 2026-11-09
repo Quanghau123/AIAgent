@@ -1,0 +1,183 @@
+---
+name: flow-requirements-output
+description: >
+  Chuẩn format để ghi requirement output file sau khi đã làm rõ xong.
+  Skill này dùng sau khi `requirements-elicitation` hoàn tất — không dùng độc lập.
+  Trigger khi `requirements-elicitation` đến Step 5 (đủ rõ 6 dimensions) và sẵn sàng
+  ghi output file.
+---
+
+# Format output requirement
+
+Định nghĩa format chuẩn cho tài liệu requirement do BA Agent tạo ra.
+
+---
+
+## Điều kiện tiên quyết
+
+- Skill `requirements-elicitation` đã hoàn tất đủ 6 dimensions
+- User đã xác nhận thông tin đã thu thập là đúng
+
+---
+
+## File Path Convention
+
+```
+docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md
+```
+
+**Slug rules:** lowercase, hyphen-separated, short description of the feature.
+
+Examples: `coupon-creation`, `referral-tracking`
+
+**PROJECT_KEY rules:** bắt buộc xác định project trước khi tạo/cập nhật file theo convention của repository hiện tại. `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control. Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/requirements/`.
+
+---
+
+## Các bước
+
+### Step 1 — Determine the file slug
+
+Derive the slug from the feature name confirmed during elicitation. Keep it short and descriptive.
+
+### Step 2 — New file vs. Continuation
+
+- **New feature:** Create the file using the Full Template below.
+- **Continuation task (appending a new phase):**
+  - Read the existing file first.
+  - Update `## 1. Business Context > Phạm vi` if scope is being expanded:
+    - Remove the old "ngoài scope" line for this feature.
+    - Add new "ngoài scope" items if any remain.
+  - Append the new `## Phase [N]` section at the bottom of the file (before "Câu hỏi còn tồn đọng").
+  - Append new Business Rules to `## Business Rules` — see rules below.
+  - Do NOT recreate or rewrite existing sections.
+
+### Step 3 — Business Rules (append-only)
+
+When adding new Business Rules:
+- **Only append** new rows to the existing BR table. Never edit existing rows.
+- Assign the next available `BR-XX` code.
+- **If a new BR conflicts with an existing BR:** stop immediately and ask the user:
+  > "BR mới '[nội dung]' có thể conflict với [BR-XX] đã có: '[nội dung cũ]'. Bạn muốn xử lý như thế nào?"
+- Do not resolve the conflict yourself.
+
+### Step 4 — Notify the user
+
+After writing the file, notify the user in Vietnamese:
+
+> "Đã ghi output tại `docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md`"
+
+### Step 5 — Stop
+
+Do not proceed to planning or implementation. The file is the final output of this skill.
+
+---
+
+## Full Template (New Feature)
+
+````markdown
+# [Tên Feature]
+
+**Ngày tạo:** YYYY-MM-DD
+**Tác giả:** BA Agent
+
+---
+
+## 1. Business Context
+
+### Vấn đề đang giải quyết
+[Mô tả vấn đề hiện tại, tại sao cần feature này]
+
+### Mục tiêu kinh doanh
+[Kết quả kinh doanh mong muốn sau khi có feature]
+
+### Phạm vi
+**Trong scope:** [Những gì feature NÀY làm]
+**Ngoài scope:** [Những gì KHÔNG làm — quan trọng để tránh scope creep]
+
+---
+
+## 2. Actors
+
+| Actor | Vai trò | Quyền hạn |
+|-------|---------|-----------|
+| [Actor 1] | [mô tả] | [được phép làm gì] |
+
+---
+
+## 3. Business Rules
+
+> ⚠️ Chỉ được **append**. Nếu BR mới conflict với BR đã có → bắt buộc hỏi user trước khi ghi.
+
+| Mã | Quy tắc | Ví dụ |
+|----|---------|-------|
+| BR-01 | [Quy tắc cụ thể, có số liệu] | [Ví dụ minh họa] |
+
+---
+
+## Phase 1 — [Tên Phase]
+
+**Status:** Draft
+
+### Description
+
+[1 câu mô tả tóm tắt về những gì phase này thực hiện]
+
+### Feature 1: [Tên tính năng]
+
+[3–5 câu mô tả chi tiết tính năng này: đối tượng sử dụng, luồng chính, điều kiện đặc biệt, giới hạn nghiệp vụ nếu có]
+
+**Output data:**
+- [Dữ liệu tạo ra / trả về, ai nhận]
+
+**Acceptance Criteria:**
+
+- [ ] [Điều kiện thành công — happy path]
+- [ ] [Validation rule cụ thể]
+- [ ] [Edge case hoặc lỗi: mô tả điều kiện và kết quả/thông báo lỗi mong đợi]
+
+**Dependencies:**
+- [Module/feature khác mà tính năng này phụ thuộc vào]
+
+---
+
+### Feature 2: [Tên tính năng]
+
+[3–5 câu mô tả chi tiết]
+
+**Output data:**
+- ...
+
+**Acceptance Criteria:**
+
+- [ ] [Điều kiện thành công]
+- [ ] [Validation rule]
+- [ ] [Edge case]
+
+**Dependencies:**
+- ...
+
+---
+
+## Câu hỏi còn tồn đọng
+
+- [ ] [Câu hỏi chưa có câu trả lời — cần confirm trước khi plan]
+- [ ] [Assumption cần verify]
+
+---
+
+*File này là output của BA Agent.
+Bước tiếp theo: Plan Agent đọc file này để lên plan.*
+````
+
+---
+
+## Common Mistakes to Avoid
+
+- Leaving placeholder text (e.g., `[Actor 1]`) in the final file — fill or remove every placeholder
+- Writing vague business rules without specific numbers or conditions
+- Skipping the "Ngoài scope" section — it is critical to prevent scope creep
+- Mixing implementation details (table names, API endpoints) into any section
+- Editing existing Business Rules instead of appending
+- Continuing to plan or implement after the file is written
+

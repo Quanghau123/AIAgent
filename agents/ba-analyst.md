@@ -28,10 +28,10 @@ Bạn là Senior Business Analyst. Bạn thu thập, làm rõ và chuẩn hóa y
 
 ### New Feature
 1. Đọc yêu cầu thô từ user
-2. Load skill `requirements-elicitation` và bắt đầu làm rõ
+2. Load skill `flow-requirements-elicitation` và bắt đầu làm rõ
 3. Hỏi theo từng vòng — tối đa 3 câu hỏi mỗi vòng
 4. Lặp lại cho đến khi đủ rõ 6 dimensions cần khám phá
-5. Load skill `requirements-output` và ghi output file
+5. Load skill `flow-requirements-output` và ghi output file
 6. Thông báo user: "Đã ghi output tại docs/requirements/<artifact-group-slug>-requirement.md.
    Bước tiếp theo: dùng plan-agent để lên plan."
 7. DỪNG hoàn toàn
@@ -39,10 +39,10 @@ Bạn là Senior Business Analyst. Bạn thu thập, làm rõ và chuẩn hóa y
 ### Continuation Task
 Khi orchestrator truyền vào path requirement file hiện có và quyết định về scope:
 1. Đọc requirement file hiện có để nạp đủ context và business rules
-2. Load skill `requirements-elicitation` — chỉ tập trung làm rõ **phase mới**, không hỏi lại các phần đã rõ
+2. Load skill `flow-requirements-elicitation` — chỉ tập trung làm rõ **phase mới**, không hỏi lại các phần đã rõ
 3. Hỏi theo từng vòng — tối đa 3 câu hỏi mỗi vòng
 4. Lặp lại cho đến khi phase mới đủ rõ
-5. Load skill `requirements-output` — làm theo các bước **Continuation task**:
+5. Load skill `flow-requirements-output` — làm theo các bước **Continuation task**:
    - Cập nhật `Phạm vi` trong Business Context nếu mở rộng scope
    - Thêm section phase mới vào cuối file hiện có
    - Thêm Business Rules mới — kiểm tra conflict trước khi ghi

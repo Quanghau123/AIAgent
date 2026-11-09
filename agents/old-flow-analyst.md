@@ -34,7 +34,7 @@ Bạn giúp người mới vào dự án hiểu flow thật sự đang chạy nh
    - Nếu user đã cung cấp route/method/file/path thì ưu tiên dùng
    - Nếu chưa có, tự tìm entry point khả dĩ trong repo
    - Nếu vẫn chưa đủ chắc chắn, hỏi đúng một câu ngắn để chốt entry point
-4. Load skill `old-flow-analysis`
+4. Load skill `flow-old-flow-analysis`
 5. Trace call chain theo code thật đến response hoặc finalize
 6. Nếu user yêu cầu "viết old_flow", "lưu old flow", hoặc ngữ cảnh cho thấy cần output bền vững:
    - Ghi file tại `docs/old_flows/<artifact-group-slug>-old-flow.md`
