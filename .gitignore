@@ -476,3 +476,7 @@ $RECYCLE.BIN/
 # Local project/business docs generated per client/project (MTC, SB, etc.).
 # Keep shared AIAgent docs/templates tracked, e.g. docs/**/template-*.md.
 docs/*/*/
+
+# Orther
+\graphify-out
+docs/tdq/
