@@ -4,7 +4,7 @@ AIAgent is a portable collection of engineering skills, rules, agent templates, 
 
 ## What it contains
 
-- `skills/`, `rules/`, and `agents/`: the shared public core.
+- `skills/`, `rules/`, `agents/`, and `commands/`: the shared public core.
 - `templates/project/`: a generic, editable copy for a target repository.
 - `scripts/aiagent_project.py`: safe bootstrap and read-only comparison commands.
 - `.codex-plugin/` and `.claude-plugin/`: thin host adapters.
@@ -32,6 +32,14 @@ claude --plugin-dir .
 ### Codex
 
 Add this repository to the Codex plugin marketplace, then install the `aiagent` plugin using the release version selected by your organization. The Codex adapter exposes the shared `skills/` directory and does not duplicate the core.
+
+## Slash commands (Claude Code)
+
+When installed as a Claude Code plugin, the following slash commands are directly available:
+
+- `/aiagent-flow [request]`: Route and execute tasks through the 6-branch dynamic decision tree (`FLOW.md`).
+- `/aiagent-review [scope]`: Run a comprehensive 5-dimension code review (Architecture, Concurrency, Security, Performance, Conventions) using `ops-code-review-checklist`.
+- `/aiagent-bootstrap <target-dir>`: Safely bootstrap AIAgent rules and templates into a target project.
 
 ## Version pin and upgrade
 

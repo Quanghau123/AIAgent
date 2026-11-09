@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CoreLayoutTests(unittest.TestCase):
     def test_core_contains_portable_sources_and_generic_project_payload(self) -> None:
-        for directory in ("skills", "rules", "agents", "templates/project"):
+        for directory in ("skills", "rules", "agents", "commands", "templates/project"):
             self.assertTrue((ROOT / directory).is_dir(), directory)
 
         skill_files = list((ROOT / "skills").glob("*/SKILL.md"))
@@ -87,7 +87,7 @@ class CoreLayoutTests(unittest.TestCase):
             "MTC",
             "APSP",
         )
-        for root in (ROOT / "skills", ROOT / "rules", ROOT / "agents", ROOT / "templates"):
+        for root in (ROOT / "skills", ROOT / "rules", ROOT / "agents", ROOT / "commands", ROOT / "templates"):
             for path in root.rglob("*"):
                 if path.is_file():
                     content = path.read_text(encoding="utf-8")
