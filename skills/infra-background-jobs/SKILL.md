@@ -1,232 +1,130 @@
 ---
 name: infra-background-jobs
-description: "Guide background jobs, workers, retries, idempotency, concurrency, and side-effect safety."
+description: "Cẩm nang xây dựng Background Jobs và Workers chuẩn sản xuất: quản lý scope an toàn, sử dụng PeriodicTimer, chống lặp qua Idempotency và xử lý graceful shutdown."
 ---
 
-# Background Jobs / Workers Pattern
+# Production Background Jobs & Workers Playbook
 
-> Nếu repo có `Infrastructure/Facades/BackgroundJobs`, Redis stream workers hoặc job facade tương tự, đọc thêm `skills/ops-facade-reuse/SKILL.md` trước khi implement; ưu tiên Startup/settings/worker base có sẵn thay vì tự cấu hình scheduler/worker mới.
-
-## Project Binding Section
-
-| Placeholder | Project-specific value |
-|---|---|
-| `<JobFramework>` | Hangfire / Quartz / IHostedService / queue consumer / cron wrapper |
-| `<CompositionRoot>` | Startup.cs / Program.cs / DependencyInjection.cs |
-| `<JobSettings>` | Options class cho job framework |
-| `<RecurringJobSettings>` | Cấu hình recurring jobs nếu có |
-| `<UnitOfWorkAbstraction>` | Repository / UoW abstraction |
-| `<CurrentClock>` | Abstraction thời gian nếu có |
-| `<DistributedLock>` | Lock abstraction nếu có |
+Skill này cung cấp các kiến trúc chuẩn để thực thi tác vụ chạy ngầm trong .NET/C#. Mục tiêu cốt lõi: **Xử lý bất đồng bộ mượt mà, quản lý Service Scope chuẩn xác, không rò rỉ bộ nhớ và không làm mất dữ liệu khi server restart.**
 
 ---
 
-## Nguyên tắc cốt lõi
+## 1. Ba Mô Hình Background Worker Phổ Biến
 
-- Background job là application boundary cho việc chạy ngoài request HTTP.
-- Job phải mỏng: nhận trigger, tạo scope, gọi service/use-case phù hợp.
-- Mọi side effect phải idempotent hoặc có cơ chế giảm duplicate hợp lý.
-- Không phải job nào cũng cần cùng mức retry, lock, hay transaction.
+Tùy vào tính chất tác vụ, lựa chọn 1 trong 3 mô hình sau:
 
----
-
-## Chọn mô hình background phù hợp
-
-### Recurring job / scheduler
-
-Phù hợp khi:
-
-- cleanup định kỳ
-- sync định kỳ
-- báo cáo định kỳ
-- maintenance task
-
-### Queue / message-driven worker
-
-Phù hợp khi:
-
-- cần xử lý bất đồng bộ theo event/job item
-- cần scale consumer
-- cần retry theo từng message
-
-### Plain `IHostedService` / `BackgroundService`
-
-Phù hợp khi:
-
-- giữ kết nối dài như MQTT/socket/subscription
-- polling loop đơn giản
-- worker nội bộ không cần dashboard/scheduler phức tạp
-
-Rules:
-
-- Không dùng recurring scheduler cho bài toán cần durability từng message nếu queue phù hợp hơn.
-- Không dùng queue chỉ để thay timer đơn giản nếu không có nhu cầu scale/retry phức tạp.
+1. **Periodic Loop Worker (`BackgroundService` + `PeriodicTimer`)**:
+   - Dành cho các tác vụ định kỳ nội bộ: dọn dẹp rác, đồng bộ trạng thái, kiểm tra expired tokens.
+   - Ưu điểm: Nhẹ, không cần database lưu state job.
+2. **In-Memory Channel Queue Worker (`System.Threading.Channels`)**:
+   - Dành cho mô hình Producer-Consumer tải cao trong 1 node: ghi log bất đồng bộ, gửi email hàng đợi, sinh ảnh thumbnail.
+   - Ưu điểm: Hiệu năng cực cao, không block HTTP request thread.
+3. **Distributed Scheduler (Hangfire / Quartz)**:
+   - Dành cho các tác vụ phân tán, cần retry bền vững, cần cron expression động hoặc dashboard theo dõi.
 
 ---
 
-## Registration & Startup
+## 2. Quy Tắc Vàng: Quản Lý Service Scope
 
-- Bind options ở startup/composition root.
-- Framework-specific registration nằm ở infrastructure composition root.
-- Job implementation không tự đọc config trực tiếp nếu có thể inject options/abstraction.
+`BackgroundService` là một **Singleton**. Do đó, **tuyệt đối không bao giờ inject trực tiếp Scoped Service** (như `DbContext`, `IRepository`, `IUserService`) vào Constructor của Worker.
 
----
+### Sai lầm kinh điển (Scope Leak):
+```csharp
+// ❌ SAI: Gây vỡ DbContext vì sống suốt vòng đời ứng dụng
+public class BadWorker(MyDbContext context) : BackgroundService { ... }
+```
 
-## Scope Management
-
-Với background processing, scope thường phải tạo theo từng job/message/iteration.
-
-Phù hợp:
-
-- mỗi message một scope
-- mỗi recurring execution một scope
-
-Không phù hợp:
-
-- giữ scoped service sống xuyên suốt cả hosted service lifetime
+### Cách xử lý đúng:
+Inject `IServiceScopeFactory`, tạo Scope mới cho từng lần chạy hoặc từng message:
+```csharp
+// ✅ ĐÚNG: Tạo scope riêng cho từng iteration
+using var scope = scopeFactory.CreateScope();
+var myService = scope.ServiceProvider.GetRequiredService<IMyScopedService>();
+```
 
 ---
 
-## Job Body Pattern
+## 3. Các Mã Nguồn Mẫu Chuẩn Sản Xuất
 
-Job method nên:
+### 3.1. Periodic Worker với `PeriodicTimer` (.NET 8+) & Graceful Shutdown
 
-1. guard điều kiện đầu vào
-2. tạo scope nếu framework chưa tạo
-3. resolve service/use-case
-4. thực hiện business logic
-5. log outcome cần thiết
-
-Không nên:
-
-- nhét business logic dài trực tiếp vào job class
-- query DB và external service trộn lẫn vô tổ chức
-
----
-
-## Idempotency & Duplicate Safety
-
-Không phải job nào cũng cần cơ chế giống nhau.
-
-### Dùng idempotent logic khi:
-
-- same job có thể chạy lại an toàn
-- effect là upsert / recompute / mark-by-state
-
-### Dùng distributed lock khi:
-
-- job không được chạy đồng thời trên nhiều node
-- side effect không chịu được overlap
-
-### Dùng unique job key / de-dup record khi:
-
-- mỗi logical job chỉ nên xử lý một lần
-- queue có at-least-once delivery
-
-Rules:
-
-- Retry không được biến thành duplicate side effect ngoài ý muốn.
-- Nếu không thể idempotent hoàn toàn, phải ghi rõ compensating action hoặc duplicate guard.
-
----
-
-## Retry Strategy
-
-Không ép mọi job cùng một retry policy.
-
-- transient external error: nên retry có backoff
-- validation/domain error: thường không retry
-- duplicate/conflict đã biết: có thể skip hoặc mark handled
-- poison message: nên dead-letter/quarantine nếu framework hỗ trợ
-
-Rules:
-
-- Không retry vô hạn mà không có quan sát hoặc giới hạn.
-- Retry policy phải bám loại lỗi, không chỉ “catch rồi throw lại”.
-
----
-
-## Concurrency & Long-running Jobs
-
-- Với recurring job, cân nhắc lock hoặc single-execution guard nếu overlap nguy hiểm.
-- Với long-running worker, hỗ trợ `CancellationToken`.
-- Với batch lớn, chia chunk để giảm memory/transaction scope.
-
----
-
-## Transaction & Side Effects
-
-Không phải job nào cũng nên gói mọi thứ trong một transaction lớn.
-
-Phù hợp dùng transaction khi:
-
-- nhiều DB write phải atomic
-
-Không phù hợp khi:
-
-- có external call dài
-- batch rất lớn
-- mỗi item có thể commit độc lập tốt hơn
-
-Khi có cả DB và external side effects:
-
-- cân nhắc outbox pattern
-- hoặc persist state trước, publish/execute sau theo workflow rõ
-
----
-
-## Observability
-
-- Log bắt đầu/kết thúc job quan trọng
-- Có job id / correlation id nếu framework hỗ trợ
-- Log count, duration, error class
-- Không log payload nhạy cảm bừa bãi
-
----
-
-## Nếu project dùng framework cụ thể
-
-### Nếu dùng Hangfire
-
-- Dùng Hangfire cho recurring job, fire-and-forget, dashboard, retry policy theo job framework.
-- Registration nằm ở startup/composition root.
-- Recurring job nên map từ settings/config thay vì hard-code cron expression rải rác.
-
-### Nếu dùng `IHostedService` / `BackgroundService`
-
-- Phù hợp cho loop dài, subscription, polling, maintenance worker nhẹ.
-- Tự quản lý scope per iteration/message.
-- Cần đặc biệt chú ý shutdown/cancellation.
-
-### Nếu dùng queue consumer framework
-
-- Tách message envelope, handler, retry, dead-letter.
-- Handler business không nên biết quá nhiều về framework transport.
-
----
-
-## Mẫu code
-
-### Mẫu recurring job registration
+Thay thế `Task.Delay` truyền thống bằng `PeriodicTimer` để tránh trôi lệch chu kỳ (timer drift) và hỗ trợ dừng tiến trình an toàn:
 
 ```csharp
-public static IServiceCollection AddBackgroundJobs(this IServiceCollection services, IConfiguration configuration)
+public sealed class DataCleanupWorker(
+    IServiceScopeFactory scopeFactory,
+    ILogger<DataCleanupWorker> logger) : BackgroundService
 {
-    services.AddOptions<JobSettings>()
-        .BindConfiguration(nameof(JobSettings))
-        .ValidateDataAnnotationsRecursively()
-        .ValidateOnStart();
+    private static readonly TimeSpan Interval = TimeSpan.FromMinutes(15);
 
-    return services;
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(Interval);
+        logger.LogInformation("DataCleanupWorker khởi động với chu kỳ {Interval}", Interval);
+
+        try
+        {
+            while (!stoppingToken.IsCancellationRequested &&
+                   await timer.WaitForNextTickAsync(stoppingToken))
+            {
+                await DoWorkSafelyAsync(stoppingToken);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            logger.LogInformation("DataCleanupWorker nhận tín hiệu dừng an toàn.");
+        }
+    }
+
+    private async Task DoWorkSafelyAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var cleanupService = scope.ServiceProvider.GetRequiredService<ICleanupService>();
+            await cleanupService.CleanExpiredDataAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            // Bắt lỗi cục bộ để không làm crash toàn bộ tiến trình Worker
+            logger.LogError(ex, "Lỗi xảy ra trong chu kỳ dọn dẹp dữ liệu");
+        }
+    }
 }
 ```
 
-### Mẫu hosted service tạo scope theo từng iteration
+---
+
+### 3.2. Worker Hàng Đợi Producer-Consumer với `Channel<T>`
+
+Sử dụng `Channel` để đẩy tác vụ nặng ra khỏi luồng xử lý của Web API:
 
 ```csharp
-public sealed class CleanupWorker(
-    IServiceScopeFactory scopeFactory,
-    ILogger<CleanupWorker> logger) : BackgroundService
+// 1. Queue trừu tượng lưu trữ task
+public sealed class BackgroundTaskQueue
+{
+    private readonly Channel<Func<CancellationToken, ValueTask>> _queue =
+        Channel.CreateBounded<Func<CancellationToken, ValueTask>>(new BoundedChannelOptions(5000)
+        {
+            FullMode = BoundedChannelFullMode.Wait
+        });
+
+    public async ValueTask QueueBackgroundWorkItemAsync(Func<CancellationToken, ValueTask> workItem)
+    {
+        ArgumentNullException.ThrowIfNull(workItem);
+        await _queue.Writer.WriteAsync(workItem);
+    }
+
+    public async ValueTask<Func<CancellationToken, ValueTask>> DequeueAsync(CancellationToken ct)
+    {
+        return await _queue.Reader.ReadAsync(ct);
+    }
+}
+
+// 2. Consumer Worker đọc và thực thi tác vụ
+public sealed class QueuedHostedService(
+    BackgroundTaskQueue taskQueue,
+    ILogger<QueuedHostedService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -234,47 +132,67 @@ public sealed class CleanupWorker(
         {
             try
             {
-                using IServiceScope scope = scopeFactory.CreateScope();
-                ICleanupService cleanupService = scope.ServiceProvider.GetRequiredService<ICleanupService>();
-
-                await cleanupService.RunAsync(stoppingToken);
+                var workItem = await taskQueue.DequeueAsync(stoppingToken);
+                await workItem(stoppingToken);
             }
+            catch (OperationCanceledException) { break; }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Cleanup worker failed");
+                logger.LogError(ex, "Lỗi khi xử lý background task trong queue");
             }
-
-            await Task.Delay(TimeSpan.FromMinutes(5), stoppingToken);
         }
-    }
-}
-```
-
-### Mẫu job class mỏng
-
-```csharp
-public sealed class RebuildDashboardJob(
-    IDashboardRebuildService dashboardRebuildService,
-    ILogger<RebuildDashboardJob> logger)
-{
-    public async Task ExecuteAsync(CancellationToken cancellationToken = default)
-    {
-        logger.LogInformation("Dashboard rebuild started");
-        await dashboardRebuildService.ExecuteAsync(cancellationToken);
-        logger.LogInformation("Dashboard rebuild completed");
     }
 }
 ```
 
 ---
 
-## Things to Avoid
+### 3.3. Job Mỏng Cho Hangfire & Chống Chạy Trùng Lặp (Idempotent Job)
 
-| Rule | Why |
-| --- | --- |
-| Nhét business logic trực tiếp vào job class | Khó test và khó reuse |
-| Giữ scoped dependency sống suốt hosted service lifetime | Sai lifetime |
-| Retry mọi exception giống nhau | Dễ tạo duplicate hoặc tốn tài nguyên |
-| Chạy recurring job chồng nhau mà không có guard | Dễ race condition |
-| Một transaction ôm cả batch lớn và external I/O | Dễ timeout / lock / rollback lớn |
-| Không forward `CancellationToken` | Dừng service kém an toàn |
+Job của Hangfire phải mỏng, không nhét business logic phức tạp:
+
+```csharp
+public sealed class SyncProductCatalogJob(
+    IServiceScopeFactory scopeFactory,
+    ILogger<SyncProductCatalogJob> logger)
+{
+    [AutomaticRetry(Attempts = 3, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
+    [DisableConcurrentExecution(timeoutInSeconds: 300)] // Ngăn 2 node cùng chạy 1 lúc
+    public async Task ExecuteAsync(CancellationToken ct)
+    {
+        logger.LogInformation("Bắt đầu đồng bộ danh mục sản phẩm từ ERP...");
+        
+        using var scope = scopeFactory.CreateScope();
+        var syncService = scope.ServiceProvider.GetRequiredService<IProductSyncService>();
+
+        await syncService.SyncAllAsync(ct);
+
+        logger.LogInformation("Đồng bộ danh mục sản phẩm hoàn tất.");
+    }
+}
+```
+
+---
+
+## 4. Xử Lý Poison Message & Bẫy Thất Bại
+
+Khi một message bị lỗi vĩnh viễn (lỗi định dạng dữ liệu, vi phạm ràng buộc khóa ngoại):
+1. **Không retry vô hạn**: Thiết lập số lần retry tối đa (ví dụ 3 lần) kèm cơ chế Exponential Backoff.
+2. **Dead-Letter Queue (DLQ)**: Khi vượt quá số lần retry, đẩy message vào bảng hoặc queue `DeadLetterMessages` kèm lý do lỗi.
+3. **Cảnh báo (Alerting)**: Bắn cảnh báo hoặc ghi log ở mức `LogLevel.Error` để đội vận hành can thiệp thủ công.
+
+---
+
+## 5. Checklist Tự Kiểm Tra Trước Khi Triển Khai
+
+- [ ] Worker có inject nhầm Scoped Service vào Constructor không?
+- [ ] Vòng lặp `while` có kiểm tra `stoppingToken.IsCancellationRequested` không?
+- [ ] Khối `try-catch` có bao bọc logic thực thi bên trong vòng lặp để tránh chết Worker không?
+- [ ] Tác vụ định kỳ có cơ chế chống chạy đè lên nhau (Mutex hoặc Distributed Lock) không?
+- [ ] Khi server nhận lệnh tắt (`SIGTERM`), worker có kết thúc êm đẹp không?
+
+## Done when:
+- Mã nguồn Worker hoặc Background Job tuân thủ đầy đủ quản lý Service Scope và graceful shutdown.
+
+## Next step:
+- Kiểm tra tính ổn định qua Unit Test giả lập CancellationToken hoặc chuyển sang bước verify.

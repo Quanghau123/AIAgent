@@ -1,77 +1,113 @@
 ---
 name: infra-dotnet-build-recovery
-description: Quy trình xử lý `dotnet build/test` lỗi do lock `bin/obj`, MSBuild server, VBCSCompiler/csc, read-only files hoặc không ghi được generated files. Load khi build fail với access denied, file locked, GlobalUsings.g.cs, FileListAbsolute.txt, hoặc user yêu cầu cleanup build trước khi chạy lại.
+description: "Cẩm nang khắc phục lỗi build và test trong .NET: giải phóng file lock của MSBuild/VBCSCompiler, dọn dẹp bin/obj an toàn, xử lý xung đột NuGet và build cô lập."
 ---
 
-# Dotnet Build Recovery
+# Zero-Downtime .NET Build & Test Recovery
 
-Skill này dùng khi build/test .NET bị kẹt bởi compiler/build server hoặc file `bin/obj` bị lock.
+Skill này cung cấp quy trình chẩn đoán và xử lý dứt điểm các sự cố kẹt build, file bị khóa (file lock), lỗi trình biên dịch ngầm hoặc xung đột cache khi chạy `dotnet build` và `dotnet test`.
 
-## Dấu Hiệu Cần Dùng
+---
 
-- `Access to the path is denied`
-- Không ghi được `*.GlobalUsings.g.cs`
-- Không ghi được `*.csproj.FileListAbsolute.txt`
-- File trong `obj` read-only
-- `MSBuild.exe`, `dotnet.exe`, `VBCSCompiler.exe`, `csc.exe` giữ lock
-- Build chạy lại nhiều lần vẫn fail cùng lỗi lock/generated file
+## 1. Dấu Hiệu Nhận Biết Sự Cố Kẹt Build
 
-## Quy Trình An Toàn
+Khi gặp một trong các thông báo lỗi sau, **đừng cố chạy lại lệnh build nhiều lần** vì nguyên nhân là tiến trình nền đang giữ lock tài nguyên:
 
-Chạy từ root repo cần build, ví dụ thư mục backend hiện tại hoặc repo đích user đang yêu cầu.
+- `MSB3021: Unable to copy file ... because it is being used by another process.`
+- `MSB3491: Could not write lines to file "...*.FileListAbsolute.txt". Access to the path is denied.`
+- `The process cannot access the file '...*.GlobalUsings.g.cs' because it is being used by another process.`
+- Lỗi liên quan đến `VBCSCompiler.exe`, `MSBuild.exe`, `testhost.exe` vẫn chạy ngầm sau khi test bị ngắt đột ngột.
+
+---
+
+## 2. Quy Trình Cứu Hộ Tự Động 3 Cấp Độ
+
+Thực hiện lần lượt từ cấp độ nhẹ đến cấp độ triệt để:
+
+### Cấp Độ 1: Giải Phóng Compiler Server & Tiến Trình Giữ Lock (Nhanh & An Toàn)
+Hầu hết các lỗi lock xuất phát từ trình biên dịch dùng chung (Shared Compilation) hoặc test runner bị treo.
 
 ```powershell
+# 1. Tắt toàn bộ build server nền của .NET CLI
 dotnet build-server shutdown
-taskkill /F /IM dotnet.exe 2>$null
-taskkill /F /IM MSBuild.exe 2>$null
+
+# 2. Dừng dứt điểm các tiến trình giữ lock build output trên Windows
 taskkill /F /IM VBCSCompiler.exe 2>$null
+taskkill /F /IM testhost.exe 2>$null
 taskkill /F /IM csc.exe 2>$null
-attrib -R .\src\Migrators\Migrators.MySql\obj\* /S /D
-Remove-Item -Recurse -Force .\src\Migrators\Migrators.MySql\bin -ErrorAction SilentlyContinue
-Remove-Item -Recurse -Force .\src\Migrators\Migrators.MySql\obj -ErrorAction SilentlyContinue
+
+# 3. Thử build lại với cờ tắt chia sẻ tiến trình biên dịch
 dotnet build /p:UseSharedCompilation=false
 ```
 
-## Khi Áp Dụng Cho Repo Khác
+---
 
-- Chỉ đổi path migrator/module bị lock.
-- Nếu lỗi nằm ở project khác, cleanup đúng `bin/obj` của project đó.
-- Không xóa source, migration file, config, hoặc thư mục ngoài `bin/obj`.
-- Nếu cần cleanup nhiều project, liệt kê rõ từng path trước khi xóa.
+### Cấp Độ 2: Dọn Dẹp Thư Mục `bin/obj` Của Project Bị Kẹt
+Nếu cấp độ 1 chưa xử lý được, có thể file trong `obj/` bị đánh dấu thuộc tính Read-Only hoặc file index bị hỏng.
 
-## Codex/Agent Notes
-
-- `taskkill` và `Remove-Item -Recurse` có tính phá tiến trình/file build output; nếu môi trường yêu cầu approval, xin approval trước.
-- Không chạy `git clean` để xử lý build lock.
-- Không dùng `git reset --hard`.
-- Sau cleanup, build với `/p:UseSharedCompilation=false`.
-- Nếu vẫn fail, ghi command và lỗi chính vào `docs/report/`.
-
-## Build/Test Variants
-
-Build solution:
+**Quy tắc an toàn tuyệt đối:**
+- **CẤM** chạy `git clean -fdx` vì lệnh này sẽ xóa sạch các file cấu hình cục bộ (`appsettings.Development.json`), file migration chưa commit hoặc tài liệu dự án.
+- **CHỈ** dọn dẹp thư mục `bin` và `obj` của đúng project đang gặp sự cố.
 
 ```powershell
-dotnet build /p:UseSharedCompilation=false
+# Giả sử project bị lỗi là src/Web/Web.csproj:
+$targetDir = ".\src\Web"
+
+# Bỏ cờ Read-Only nếu có
+attrib -R "$targetDir\obj\*" /S /D 2>$null
+
+# Xóa triệt để bin và obj
+Remove-Item -Recurse -Force "$targetDir\bin" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$targetDir\obj" -ErrorAction SilentlyContinue
+
+# Build lại với chế độ cô lập
+dotnet build "$targetDir\Web.csproj" /p:UseSharedCompilation=false /p:BuildInParallel=false
 ```
 
-Build project cụ thể:
+---
+
+### Cấp Độ 3: Làm Sạch Cache NuGet & Khôi Phục Solution Toàn Diện
+Áp dụng khi gặp lỗi xung đột gói thư viện, tải dở dang file `.nupkg`, hoặc SDK version mismatch.
 
 ```powershell
-dotnet build .\src\Web\Web.csproj /p:UseSharedCompilation=false
+# 1. Dọn sạch cache NuGet máy cục bộ
+dotnet nuget locals all --clear
+
+# 2. Xóa các file tạm của toàn bộ solution (chỉ bin và obj)
+Get-ChildItem -Path . -Include bin,obj -Recurse -Directory | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
+# 3. Restore lại các package với cờ không dùng cache
+dotnet restore --no-cache
+
+# 4. Build lại toàn bộ solution ở chế độ tuần tự
+dotnet build --no-incremental /p:UseSharedCompilation=false /p:BuildInParallel=false
 ```
 
-Test project cụ thể:
+---
 
-```powershell
-dotnet test .\tests\<TestProject>\<TestProject>.csproj /p:UseSharedCompilation=false
-```
+## 3. Các Cờ Build Cô Lập Cần Ghi Nhớ
 
-## Checklist
+Khi chạy build hoặc test trong môi trường CI/CD hoặc môi trường AI agent tự động, hãy ưu tiên bổ sung các tham số sau để triệt tiêu 100% rủi ro race condition giữa các tiến trình:
 
-- [ ] Đã shutdown build server.
-- [ ] Đã dừng process compiler/build liên quan nếu bị lock.
-- [ ] Chỉ cleanup `bin/obj`.
-- [ ] Đã bỏ read-only attribute cho `obj` bị lỗi nếu cần.
-- [ ] Build/test lại với `UseSharedCompilation=false`.
-- [ ] Nếu fail tiếp, cập nhật report với lỗi chính.
+| Tham số | Ý nghĩa & Tác dụng |
+|---|---|
+| `/p:UseSharedCompilation=false` | Tắt việc giữ tiến trình `VBCSCompiler` ngầm, giải phóng RAM ngay sau khi biên dịch xong. |
+| `/p:BuildInParallel=false` | Biên dịch các project tuần tự, tránh tình trạng 2 project cùng tranh chấp ghi đè 1 file DLL chung. |
+| `/nodeReuse:false` | Không tái sử dụng tiến trình MSBuild node, ngăn ngừa lock file sau khi lệnh kết thúc. |
+| `--no-incremental` | Buộc build lại toàn bộ code mới, tránh cache dở dang của compiler. |
+
+---
+
+## 4. Checklist Tự Kiểm Tra Sau Khi Cứu Hộ
+
+- [ ] Đã chạy `dotnet build-server shutdown`?
+- [ ] Không còn tiến trình `VBCSCompiler.exe` hoặc `testhost.exe` nào chạy ngầm trong Task Manager?
+- [ ] Chỉ xóa thư mục `bin/obj` có chủ đích, không xóa nhầm file mã nguồn hoặc file cấu hình?
+- [ ] Lệnh `dotnet build` chạy thành công với exit code `0`?
+- [ ] Nếu vẫn lỗi: Đã ghi nhận nguyên nhân chính xác (mismatch SDK trong `global.json` hoặc syntax error) vào báo cáo?
+
+## Done when:
+- Các tiến trình kẹt lock đã được giải phóng và giải pháp build/test chạy thành công với exit code 0.
+
+## Next step:
+- Tiếp tục quy trình kiểm thử focused hoặc chạy lệnh build/test bình thường.

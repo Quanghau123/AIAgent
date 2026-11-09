@@ -200,3 +200,9 @@ catch
 | Đọc file lớn full vào memory không cần thiết | Tốn RAM |
 | Trả public URL cho object private | Lộ dữ liệu |
 | Không có strategy xử lý orphan file/metadata | Khó dọn và sai trạng thái |
+
+## Done when:
+- Các thao tác upload, download và xóa file sử dụng Storage Key an toàn, hỗ trợ stream và có cơ chế xử lý file mồ côi.
+
+## Next step:
+- Kiểm tra tính hợp lệ của pre-signed URL hoặc tích hợp vào API endpoint upload file của controller.

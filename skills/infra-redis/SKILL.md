@@ -1,202 +1,165 @@
 ---
 name: infra-redis
-description: "Guide Redis connections, infra-cache and data structures, TTLs, locks, counters, and pub/sub."
+description: "Cẩm nang Redis thực chiến: cấu hình ConnectionMultiplexer an toàn, giải thuật Distributed Lock bằng Lua Script, Sliding Window Rate Limiting và cấu trúc dữ liệu nâng cao."
 ---
 
-# Redis Pattern
+# Production Redis Architecture Playbook
 
-> Nếu repo có `Infrastructure/Facades/RedisStreams` hoặc Redis facade tương tự, đọc thêm `skills/ops-facade-reuse/SKILL.md` trước khi implement; ưu tiên `IRedisStreamService`, worker base, message models, DLQ/ack/retry convention có sẵn thay vì tự thao tác Redis raw.
-
-## Project Binding Section
-
-| Placeholder | Project-specific value |
-|---|---|
-| `<RedisDbContext>` | Abstraction bọc `IDatabase` / `IServer` |
-| `<ConnectionMultiplexer>` | IConnectionMultiplexer |
-| `<RedisSettings>` | Options/config |
-| `<KeyBuilder>` | Redis key helper nếu có |
+Skill này cung cấp các mô hình ứng dụng Redis nâng cao cho .NET/C# sử dụng `StackExchange.Redis`. Mục tiêu cốt lõi: **Khai thác tối đa hiệu năng của Redis, triển khai Khóa Phân Tán an toàn tuyệt đối và ngăn chặn các thảm họa khóa luồng server.**
 
 ---
 
-## Nguyên tắc cốt lõi
+## 1. Cấu Hình `ConnectionMultiplexer` Chuẩn Sản Xuất
 
-- Redis là in-memory data store đa dụng, không chỉ để cache.
-- Nhưng Redis cũng không phải source of truth mặc định cho mọi business data.
-- Chọn Redis vì đúng use case, không chỉ vì “nhanh”.
+`ConnectionMultiplexer` là đối tượng nặng, tốn tài nguyên khởi tạo và được thiết kế để sống xuyên suốt vòng đời ứng dụng (Singleton).
 
----
-
-## Khi nào Redis phù hợp
-
-- distributed cache
-- short-lived session/state
-- rate limit / counter
-- distributed lock
-- lightweight coordination
-- pub/sub tạm thời
-
-## Khi nào DB hoặc queue phù hợp hơn
-
-- dữ liệu transactional lâu dài
-- cần query relational phức tạp
-- cần durable message processing mạnh
-
----
-
-## Connection Pattern
-
-- Dùng một `IConnectionMultiplexer` dùng chung toàn app
-- Tạo abstraction mỏng để lấy `IDatabase` hoặc helper cần thiết nếu project muốn chuẩn hóa
-
-Không nên:
-
-- tạo connection mới cho mỗi operation
-
----
-
-## Key Design
-
-- namespace/prefix rõ
-- include tenant/user/resource dimension nếu cần
-- thống nhất naming policy
-
-Không nên:
-
-- hard-code key format khắp nơi
-- key thiếu scope dẫn tới collision/leak dữ liệu
-
----
-
-## TTL Strategy
-
-- Cache/session/token tạm thời: nên có TTL
-- Counter/lock/pubsub state: TTL tùy semantics
-- Không phải mọi key đều cần sống vô hạn
-
-Rules:
-
-- Lock key nên có expiry để tránh dead lock logic
-- Session-like key không nên không-expire nếu domain không yêu cầu
-
----
-
-## Redis Data Structure Selection
-
-- String: cache payload, simple value, token
-- Hash: grouped fields nhẹ
-- Set/Sorted Set: membership/ranking/window
-- List/Stream: queue-ish/log-ish use case
-
-Không ép mọi use case dùng string JSON nếu structure native hợp lý hơn.
-
----
-
-## Locking
-
-Redis lock có ích khi:
-
-- cần ngăn nhiều node xử lý cùng một logical task
-- cache rebuild hoặc recurring job overlap nguy hiểm
-
-Nhưng:
-
-- lock không thay transaction DB
-- lock phải có expiry
-- nên có ownership/release pattern rõ nếu flow phức tạp
-
----
-
-## Pub/Sub vs Durable Messaging
-
-Redis pub/sub phù hợp cho signal nhẹ, ephemeral event, fanout đơn giản.
-
-Không phù hợp nếu:
-
-- cần guaranteed durable processing
-- consumer offline vẫn phải nhận lại message
-
-Khi cần durability hơn, cân nhắc queue/broker/stream phù hợp hơn.
-
----
-
-## Observability
-
-- log key namespace/operation khi cần debug
-- không log payload nhạy cảm
-- đo hit/miss hoặc lock contention ở hot path nếu cần
-
----
-
-## Nếu project dùng stack cụ thể
-
-### Nếu dùng StackExchange.Redis
-
-- Dùng một `IConnectionMultiplexer` singleton.
-- Có thể tạo `RedisDbContext`/wrapper mỏng để lấy `IDatabase` và `IServer`.
-
-### Nếu chỉ dùng Redis làm backend cho `IDistributedCache`
-
-- Dùng `skills/infra-cache/SKILL.md` làm guide chính cho cache strategy.
-- Chỉ đọc skill này khi bắt đầu cần key/data structure/lock/pubsub ở mức thấp hơn.
-
-### Nếu project dùng Redis cho lock hoặc coordination
-
-- Nên có abstraction riêng cho distributed lock.
-- Không rải `StringSet` với `When.NotExists` lung tung trong business code nếu dùng thường xuyên.
-
----
-
-## Mẫu code
-
-### Mẫu đăng ký connection
-
+### Cấu hình Startup tối ưu:
 ```csharp
-ConnectionMultiplexer connection = ConnectionMultiplexer.Connect(redisSettings.ConnectionConfiguration());
-services.AddSingleton<IConnectionMultiplexer>(connection);
-services.AddScoped<IRedisDbContext, RedisDbContext>();
-```
-
-### Mẫu đọc/ghi key đơn giản
-
-```csharp
-IDatabase redis = redisDbContext.GetDatabase();
-
-await redis.StringSetAsync($"devices:last-seen:{deviceId}", DateTime.UtcNow.ToString("O"), TimeSpan.FromMinutes(10));
-RedisValue value = await redis.StringGetAsync($"devices:last-seen:{deviceId}");
-```
-
-### Mẫu distributed lock mức cơ bản
-
-```csharp
-bool acquired = await redis.StringSetAsync(
-    key: $"locks:jobs:rebuild-dashboard",
-    value: Environment.MachineName,
-    expiry: TimeSpan.FromMinutes(5),
-    when: When.NotExists);
-
-if (!acquired)
+public static IServiceCollection AddProductionRedis(
+    this IServiceCollection services,
+    IConfiguration configuration)
 {
-    return;
-}
+    var connectionString = configuration.GetConnectionString("Redis")
+        ?? throw new InvalidOperationException("Thiếu cấu hình Redis connection string.");
 
-try
-{
-    await jobService.ExecuteAsync(cancellationToken);
-}
-finally
-{
-    await redis.KeyDeleteAsync("locks:jobs:rebuild-dashboard");
+    var options = ConfigurationOptions.Parse(connectionString);
+    options.AbortOnConnectFail = false; // Không làm sập ứng dụng nếu Redis tạm thời chưa sẵn sàng
+    options.ConnectTimeout = 5000;      // 5 giây timeout kết nối
+    options.SyncTimeout = 3000;         // 3 giây timeout cho lệnh đồng bộ
+    options.ConnectRetry = 3;
+
+    var multiplexer = ConnectionMultiplexer.Connect(options);
+    services.AddSingleton<IConnectionMultiplexer>(multiplexer);
+    services.AddScoped(sp => sp.GetRequiredService<IConnectionMultiplexer>().GetDatabase());
+
+    return services;
 }
 ```
 
 ---
 
-## Things to Avoid
+## 2. Distributed Lock An Toàn Tuyệt Đối (Dùng Lua Script)
 
-| Rule | Why |
-| --- | --- |
-| Tạo `ConnectionMultiplexer` cho mỗi call | Rất tốn tài nguyên |
-| Dùng Redis như DB chính mà không có model phù hợp | Dễ drift và khó maintain |
-| Không đặt TTL cho key tạm thời/lock | Dễ rò rỉ state |
-| Dùng pub/sub cho workflow cần durability mạnh | Mất message khi consumer offline |
-| Hard-code key format khắp codebase | Khó maintain và dễ collision |
+### Cảnh báo lỗi chết người trong các implementation thông thường:
+Nếu Client A lấy lock với TTL = 5 giây, nhưng tác vụ chạy mất 7 giây. Sau 5 giây, lock hết hạn và Client B nhảy vào lấy lock. Khi Client A chạy xong, Client A gọi `KeyDeleteAsync(lockKey)` $\rightarrow$ **Client A đã xóa nhầm lock của Client B!**
+
+### Giải pháp chuẩn: Release Lock bằng Lua Script
+Mỗi khi xin lock, Client phải tạo một `LockToken` ngẫu nhiên (Guid). Khi nhả lock, chỉ được xóa nếu giá trị trong Redis khớp đúng với Token của mình.
+
+```csharp
+public sealed class RedisDistributedLock(IDatabase redis)
+{
+    // Script Lua kiểm tra Token trước khi xóa một cách nguyên tử (Atomic)
+    private const string ReleaseLockScript = @"
+        if redis.call('get', KEYS[1]) == ARGV[1] then
+            return redis.call('del', KEYS[1])
+        else
+            return 0
+        end";
+
+    public async Task<bool> ExecuteWithLockAsync(
+        string resourceKey,
+        TimeSpan expiry,
+        Func<Task> action)
+    {
+        var lockKey = $"locks:{resourceKey}";
+        var lockToken = Guid.NewGuid().ToString("N");
+
+        // Xin lock với cờ When.NotExists (NX)
+        bool acquired = await redis.StringSetAsync(
+            lockKey,
+            lockToken,
+            expiry,
+            When.NotExists);
+
+        if (!acquired)
+        {
+            return false; // Tài nguyên đang bị khóa bởi tiến trình khác
+        }
+
+        try
+        {
+            await action();
+            return true;
+        }
+        finally
+        {
+            // Nhả lock an toàn qua Lua Script
+            await redis.ScriptEvaluateAsync(
+                ReleaseLockScript,
+                keys: [new RedisKey(lockKey)],
+                values: [new RedisValue(lockToken)]);
+        }
+    }
+}
+```
+
+---
+
+## 3. Sliding Window Rate Limiter Bằng Sorted Set (ZSET)
+
+Mô hình giới hạn tần suất gọi API (Rate Limiting) mượt mà, loại bỏ nhược điểm của Fixed Window:
+
+```csharp
+public sealed class RedisRateLimiter(IDatabase redis)
+{
+    public async Task<bool> IsRequestAllowedAsync(
+        string clientIdentifier,
+        int maxRequests,
+        TimeSpan window)
+    {
+        var key = $"ratelimit:{clientIdentifier}";
+        var nowTicks = DateTime.UtcNow.Ticks;
+        var windowStartTicks = nowTicks - window.Ticks;
+
+        var transaction = redis.CreateTransaction();
+
+        // 1. Dọn dẹp các request cũ ngoài cửa sổ thời gian
+        _ = transaction.SortedSetRemoveRangeByScoreAsync(key, 0, windowStartTicks);
+
+        // 2. Thêm request hiện tại vào Sorted Set
+        _ = transaction.SortedSetAddAsync(key, nowTicks.ToString(), nowTicks);
+
+        // 3. Đếm số lượng request còn lại trong cửa sổ
+        var countTask = transaction.SortedSetLengthAsync(key);
+
+        // 4. Gia hạn TTL cho key
+        _ = transaction.KeyExpireAsync(key, window);
+
+        await transaction.ExecuteAsync();
+
+        return await countTask <= maxRequests;
+    }
+}
+```
+
+---
+
+## 4. Bảng Tra Cứu Cấu Trúc Dữ Liệu Redis (Data Structure Guide)
+
+| Cấu trúc | Lệnh chính | Trường hợp sử dụng tối ưu |
+|---|---|---|
+| **String** | `GET`, `SET`, `INCR` | Cache payload JSON, Token phiên làm việc, Distributed Lock, Bộ đếm số lượng. |
+| **Hash** | `HGET`, `HSET`, `HGETALL` | Lưu trữ object dạng phẳng (User Profile, Shopping Cart) để update từng trường mà không cần deserialize toàn bộ. |
+| **Sorted Set** | `ZADD`, `ZRANGEBYSCORE` | Bảng xếp hạng (Leaderboard), Sliding Window Rate Limiting, Hàng đợi ưu tiên theo thời gian. |
+| **Stream** | `XADD`, `XREADGROUP`, `XACK` | Hàng đợi tin nhắn bền vững (Durable Messaging), Event Sourcing nhẹ có hỗ trợ Consumer Groups. |
+
+---
+
+## 5. Những Anti-Patterns Cấm Kỵ Với Redis
+
+1. **Tuyệt đối cấm chạy `KEYS *` trên Production**:
+   - Lệnh `KEYS` duyệt toàn bộ cơ sở dữ liệu và khóa cứng Redis server.
+   - Thay vào đó, luôn quản lý key cụ thể hoặc sử dụng `SCAN` nếu bắt buộc phải bảo trì.
+2. **Không lưu trữ Payload quá lớn (> 1MB)**:
+   - Redis là đơn luồng (Single-threaded). Một payload khổng lồ sẽ làm nghẽn toàn bộ các kết nối khác.
+3. **Không dùng Pub/Sub cho các tác vụ tài chính sống còn**:
+   - Redis Pub/Sub theo cơ chế "Fire and Forget" (không lưu trữ tin nhắn). Nếu Subscriber offline đúng lúc message bắn ra, dữ liệu sẽ mất vĩnh viễn. Khi cần độ tin cậy, dùng Redis Streams hoặc RabbitMQ.
+
+---
+
+## Done when:
+- Cấu hình Redis sử dụng Singleton ConnectionMultiplexer, và các thao tác Lock/Rate Limit sử dụng script nguyên tử (Atomic).
+
+## Next step:
+- Tích hợp lớp bảo vệ Redis vào tầng Application/Middleware hoặc kiểm tra tính đúng đắn qua Unit/Integration Test.

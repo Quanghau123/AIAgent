@@ -209,3 +209,9 @@ BulkResponse response = await elasticClient.BulkAsync(b => b
 | Refresh sau mọi write | Giảm throughput mạnh |
 | Index quá nhiều field không có query use case | Tốn storage và khó maintain |
 | Phụ thuộc search result cho transactional rule tức thời | Dễ sai do eventual consistency |
+
+## Done when:
+- Các truy vấn tìm kiếm hoặc chỉ mục Elasticsearch được cấu hình đúng mapping, có alias và tối ưu bulk/filter.
+
+## Next step:
+- Kiểm tra kết quả truy vấn tìm kiếm hoặc thiết lập worker đồng bộ dữ liệu nền từ Database sang Elasticsearch.

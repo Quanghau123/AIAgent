@@ -79,7 +79,7 @@ Nhận request
   -> xác định TASK-ID / module / feature slug / endpoint / artifact
   -> đọc source of truth liên quan, ưu tiên BA doc nhỏ đúng chức năng trong docs/ba nếu có nghiệp vụ
   -> nạp rule/convention/architecture theo scope
-  -> tạo/cập nhật brainstorm, requirement, flow-risk và plan trước khi code nếu task không-trivial
+  -> tạo/cập nhật brainstorm, requirement, risk và plan trước khi code nếu task không-trivial
   -> tìm code/pattern có sẵn để reuse/extend trước khi tạo mới
   -> ghi rõ trong plan/implementation note: file/class nào reuse, kế thừa, extend hoặc lý do phải tạo mới
   -> kiểm tra mapping/query/filter: nếu project dùng AutoMapper/ProjectTo/generic filter thì phải theo convention đó, không manual mapping/filter riêng

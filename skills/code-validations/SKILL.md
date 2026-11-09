@@ -1,182 +1,186 @@
 ---
 name: code-validations
-description: "Guide input and business validation, async lookups, uniqueness, race conditions, and constraint boundaries."
+description: "Cẩm nang kiểm thực dữ liệu (Validation) đa tầng: phân định FluentValidation và Domain Rule, xử lý async validation, chống race condition và bọc lỗi chuẩn mực."
 ---
 
-# Validation Pattern
+# Multi-Tier Validation Playbook
 
-> Khi validator có `.WithMessage(...)` hoặc trả validation/business error, đọc thêm `skills/ops-message-convention/SKILL.md` trước khi code. Không hard-code message string nếu project có `Messages<T>`/message provider.
-
-## Nguyên tắc cốt lõi
-
-- Validation không phải một lớp duy nhất.
-- Tách rõ input validation, business validation, và persistence-level protection.
-- Không phải mọi rule đều nên nhét vào validator class.
+Skill này cung cấp kiến trúc kiểm thực dữ liệu toàn diện trong .NET/C#. Mục tiêu cốt lõi: **Ngăn chặn dữ liệu rác từ cửa ngõ API, bảo vệ tính toàn vẹn nghiệp vụ và xử lý triệt để bài toán tranh chấp dữ liệu (Race Condition).**
 
 ---
 
-## Các lớp validation
+## 1. Kiến Trúc Phòng Thủ 3 Tầng (3-Tier Defense)
 
-### Input / shape validation
+Validation không phải là một file đơn lẻ mà là một hệ thống phòng thủ 3 tầng rõ rệt:
 
-Phù hợp ở request validator:
-
-- required field
-- length/range/format
-- enum parse
-- basic collection rules
-
-### Business validation
-
-Phù hợp ở service/use-case/domain:
-
-- trạng thái nghiệp vụ
-- permission/data scope
-- rule dựa trên nhiều entity hoặc external state
-- decision phụ thuộc current user/time/context
-
-### Persistence protection
-
-Phù hợp ở DB/schema:
-
-- unique constraint
-- FK constraint
-- not null
-- concurrency token
+```text
+┌────────────────────────────────────────────────────────┐
+│ Tầng 1: Input / Contract Validation (FluentValidation) │
+│ - Kiểm tra định dạng: NotEmpty, Length, Email, Range   │
+│ - Fail-fast ngay tại cửa ngõ Controller / Pipeline     │
+└──────────────────────────┬─────────────────────────────┘
+                           │
+┌──────────────────────────▼─────────────────────────────┐
+│ Tầng 2: Business & Domain Validation (Service / Domain)│
+│ - Trạng thái nghiệp vụ: Đơn hàng đã hủy không được sửa │
+│ - Quyền hạn & Phân quyền dữ liệu (Multi-tenant scope)  │
+└──────────────────────────┬─────────────────────────────┘
+                           │
+┌──────────────────────────▼─────────────────────────────┐
+│ Tầng 3: Persistence Guard (Database Constraints)       │
+│ - Unique Index, Foreign Key, Check Constraint          │
+│ - Chặn đứng race condition khi nhiều request cùng gửi  │
+└────────────────────────────────────────────────────────┘
+```
 
 ---
 
-## Validator vs Service
+## 2. Kỹ Thuật FluentValidation Nâng Cao
 
-Không có ranh giới tuyệt đối, nhưng guideline an toàn là:
-
-- validator xử lý input contract và các rule đơn giản, deterministic
-- service xử lý rule cần database/external lookup hoặc có race risk
-
-Có thể dùng async validator cho lookup nhẹ nếu project chấp nhận pattern đó, nhưng:
-
-- không xem async validator là backstop duy nhất cho uniqueness
-- vẫn cần DB constraint cho rule có race condition
-
----
-
-## Uniqueness & Race Condition
-
-Check “đã tồn tại chưa” trong validator/service chỉ là pre-check thân thiện.
-
-Nó không thay thế:
-
-- unique index
-- conflict handling khi 2 request cùng qua pre-check
-
-Rules:
-
-- Nếu rule là uniqueness thật sự, DB vẫn phải bảo vệ.
-- Validation layer nên chuẩn bị message lỗi tốt, còn persistence layer là lớp chặn cuối.
-
----
-
-## Error Message & Contract
-
-- Message nên nhất quán theo project convention
-- Không hard-code text lung tung trong nhiều validator/service
-- Nếu project dùng message provider/localization, bám đúng pattern đó
-- Nếu project dùng `Messages<T>`, `.WithMessage(...)` phải dùng đúng entity/resource sở hữu message, ví dụ `Messages<Product>.Required(x => x.Name)`; không dùng raw text hoặc request type nếu convention dùng entity.
-
----
-
-## Composition & Reuse
-
-- Reuse validator/base rule khi contract chia sẻ nhiều field
-- Không trừu tượng hóa quá sớm nếu chỉ có 1 use case
-- Cross-field rule có thể nằm trong validator nếu vẫn là input semantics
-
----
-
-## Performance & Side Effects
-
-- Tránh gọi nhiều DB query trong validator cho list lớn
-- Tránh external API call trong validator nếu có thể defer vào service flow
-- Validator nên nhẹ và dễ đoán
-
----
-
-## Nếu project dùng stack cụ thể
-
-### Nếu dùng FluentValidation
-
-- Đây là lựa chọn tốt cho request/input validation.
-- Có thể dùng `CascadeMode.Stop` để fail fast.
-- Có thể compose validator bằng `Include(...)` hoặc validator con khi contract chia sẻ rule.
-
-### Nếu project có middleware/filter map validation error
-
-- Controller không nên tự dựng validation response riêng từng nơi.
-
-### Nếu project có message provider/localization
-
-- Validator và service nên dùng cùng convention message đó.
-- Đọc `message-convention` để chọn đúng provider/action/property overload trước khi thêm message mới.
-
----
-
-## Mẫu code
-
-### Mẫu request validator
+### 2.1. Cấu hình Fail-Fast với `CascadeMode.Stop`
+Ngăn việc kiểm tra các rule tốn kém nếu rule cơ bản trước đó đã thất bại:
 
 ```csharp
-public sealed class CreateProductRequestValidator : AbstractValidator<CreateProductRequest>
+public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
 {
-    public CreateProductRequestValidator()
+    public RegisterUserCommandValidator()
     {
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .WithMessage(Messages<Product>.Required(x => x.Name))
-            .MaximumLength(200)
-            .WithMessage(Messages<Product>.OverLength(x => x.Name));
+        // Khi 1 rule thất bại trên 1 thuộc tính, dừng ngay không check tiếp thuộc tính đó
+        ClassLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(x => x.Price)
-            .GreaterThanOrEqualTo(0)
-            .WithMessage(Messages<Product>.Invalid(x => x.Price));
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("Email không được để trống.")
+            .EmailAddress().WithMessage("Email không đúng định dạng.")
+            .MaximumLength(150).WithMessage("Email tối đa 150 ký tự.");
+
+        RuleFor(x => x.Password)
+            .NotEmpty().WithMessage("Mật khẩu không được để trống.")
+            .MinimumLength(8).WithMessage("Mật khẩu tối thiểu 8 ký tự.")
+            .Matches(@"[A-Z]").WithMessage("Mật khẩu phải chứa ít nhất 1 chữ hoa.")
+            .Matches(@"[0-9]").WithMessage("Mật khẩu phải chứa ít nhất 1 chữ số.");
     }
 }
 ```
 
-### Mẫu business validation trong service
+---
+
+### 2.2. Kiểm Tra Async Với Cơ Sở Dữ Liệu (`MustAsync`) & CancellationToken
+Dùng để kiểm tra nhanh sự tồn tại của dữ liệu khóa ngoại (Foreign Key Lookup):
 
 ```csharp
-bool categoryExists = await repositoryWrapper.Repository<Category>()
-    .AnyAsync(x => x.Id == request.CategoryId, cancellationToken);
-
-if (!categoryExists)
+public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderCommand>
 {
-    throw new BadRequestException(Messages<Category>.NotFound());
+    public CreateOrderCommandValidator(ICustomerRepository customerRepo)
+    {
+        RuleFor(x => x.CustomerId)
+            .NotEmpty()
+            .MustAsync(async (customerId, cancellationToken) =>
+            {
+                return await customerRepo.ExistsAsync(customerId, cancellationToken);
+            })
+            .WithMessage("Khách hàng không tồn tại trong hệ thống.");
+
+        // Kiểm tra từng phần tử trong danh sách con
+        RuleForEach(x => x.Items).ChildRules(items =>
+        {
+            items.RuleFor(i => i.Quantity).GreaterThan(0).WithMessage("Số lượng phải lớn hơn 0.");
+            items.RuleFor(i => i.UnitPrice).GreaterThan(0).WithMessage("Đơn giá phải lớn hơn 0.");
+        });
+    }
 }
-```
-
-### Mẫu uniqueness: pre-check + DB protection
-
-```csharp
-bool exists = await repositoryWrapper.Repository<Product>()
-    .AnyAsync(x => x.Code == request.Code, cancellationToken);
-
-if (exists)
-{
-    throw new ConflictException(Messages<Product>.AlreadyExist(x => x.Code));
-}
-
-// DB unique index vẫn là lớp chặn cuối
 ```
 
 ---
 
-## Things to Avoid
+### 2.3. Rule Phụ Thuộc Điều Kiện (`When` / `Unless`)
+```csharp
+RuleFor(x => x.TaxNumber)
+    .NotEmpty()
+    .WithMessage("Mã số thuế là bắt buộc đối với khách hàng doanh nghiệp.")
+    .When(x => x.CustomerType == CustomerType.Corporate);
+```
 
-| Rule | Why |
-| --- | --- |
-| Nhét toàn bộ business rule vào validator | Validator quá nặng và khó maintain |
-| Dùng validator pre-check thay DB unique constraint | Không chống được race |
-| Gọi external API đắt đỏ trong validator mặc định | Chậm request và khó kiểm soát |
-| Hard-code error text khắp nơi | Khó nhất quán/localize |
-| Dùng request DTO làm `Messages<T>` khi project convention dùng entity/resource | Message key sai resource |
-| Bỏ qua validation ở service vì “validator đã check rồi” | Thiếu lớp bảo vệ nghiệp vụ |
+---
+
+## 3. Tử Huyệt Race Condition & Giải Pháp Xử Lý
+
+### Cảnh báo hiểu lầm tai hại:
+Nhiều lập trình viên nghĩ rằng viết `MustAsync(async email => !await _repo.AnyAsync(email))` trong Validator là đã xong bài toán Uniqueness.
+**Thực tế**: Nếu 2 request đăng ký cùng 1 email gửi tới cách nhau 5 mili-giây, cả 2 cùng vượt qua bước `MustAsync` và cùng chèn vào DB $\rightarrow$ Bị trùng lặp dữ liệu nghiêm trọng!
+
+### Quy tắc xử lý chuẩn mực:
+1. `MustAsync` trong Validator chỉ đóng vai trò **Pre-check thân thiện** (User-friendly message).
+2. **Lớp chặn sống còn**: Bắt buộc phải có **Unique Index** ở mức Database schema:
+   `CREATE UNIQUE INDEX ix_users_email ON users(email);`
+3. **Bắt ngoại lệ tại Service/Repository**:
+   Khi DB ném lỗi vi phạm Unique Constraint, bắt lỗi và ánh xạ sang lỗi nghiệp vụ chuẩn:
+
+```csharp
+try
+{
+    await _userRepo.AddAsync(user, cancellationToken);
+    await _unitOfWork.SaveChangesAsync(cancellationToken);
+}
+catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
+{
+    // Ánh xạ lỗi DB thành Business Conflict Exception
+    throw new ConflictException("Email này đã được đăng ký bởi tài khoản khác.");
+}
+```
+
+---
+
+## 4. Tự Động Hóa Validation Qua MediatR Pipeline Behavior
+
+Thay vì gọi `validator.ValidateAsync(...)` thủ công trong từng Controller Action, tự động hóa bằng MediatR Pipeline:
+
+```csharp
+public sealed class ValidationBehavior<TRequest, TResponse>(
+    IEnumerable<IValidator<TRequest>> validators)
+    : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : notnull
+{
+    public async Task<TResponse> Handle(
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken)
+    {
+        if (!validators.Any())
+        {
+            return await next();
+        }
+
+        var context = new ValidationContext<TRequest>(request);
+        var validationResults = await Task.WhenAll(
+            validators.Select(v => v.ValidateAsync(context, cancellationToken)));
+
+        var failures = validationResults
+            .SelectMany(r => r.Errors)
+            .Where(f => f is not null)
+            .ToList();
+
+        if (failures.Count != 0)
+        {
+            throw new CustomValidationException(failures);
+        }
+
+        return await next();
+    }
+}
+```
+
+---
+
+## 5. Checklist Tự Kiểm Tra Validation
+
+- [ ] Validator có bị nhét logic nghiệp vụ phức tạp của Service vào không?
+- [ ] Các rule `MustAsync` có truyền `CancellationToken` xuống Database không?
+- [ ] Các trường dữ liệu mang tính Unique có được bảo vệ bằng Unique Index trong Database không?
+- [ ] Mã lỗi và thông báo lỗi có tuân thủ đúng chuẩn chung của dự án (`Messages<T>`) không?
+- [ ] Các collection có được kiểm tra bằng `RuleForEach` thay vì bỏ qua không?
+
+## Done when:
+- Các lớp kiểm thực dữ liệu được phân chia rành mạch giữa Input, Business và Database Constraint.
+
+## Next step:
+- Kiểm thử các ca biên bằng `TestValidate` trong Unit Test (`code-unit-test`) hoặc chuyển sang phase triển khai.

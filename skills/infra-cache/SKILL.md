@@ -1,226 +1,132 @@
 ---
 name: infra-cache
-description: "Guide memory and distributed caching, invalidation, TTLs, keys, and cache safety."
+description: "Cẩm nang thiết kế bộ nhớ đệm (Caching): chiến lược Cache-Aside, phòng chống Cache Stampede bằng SemaphoreSlim, Jitter TTL và đồng bộ đa tầng."
 ---
 
-# Cache Pattern
+# Production Caching Playbook
 
-> Nếu repo có `Infrastructure/Facades/Cache` hoặc infra-cache facade tương tự, đọc thêm `skills/ops-facade-reuse/SKILL.md` trước khi implement; ưu tiên key helper/settings/cache abstraction có sẵn thay vì hard-code key hoặc tạo helper mới.
-
-## Project Binding Section
-
-| Placeholder | Project-specific value |
-|---|---|
-| `<CacheService>` | Cache abstraction nếu có |
-| `<DistributedCache>` | IDistributedCache / Redis-backed cache |
-| `<MemoryCache>` | IMemoryCache |
-| `<CacheKeyBuilder>` | Cache key helper nếu có |
-| `<CacheSettings>` | Options class cho cache |
+Skill này cung cấp các mô hình kiến trúc bộ nhớ đệm (Cache) tối ưu trong .NET/C#. Mục tiêu cốt lõi: **Giảm tải cho Database, tăng tốc độ phản hồi API, chống sập server do Cache Stampede và đảm bảo tính nhất quán dữ liệu.**
 
 ---
 
-## Nguyên tắc cốt lõi
+## 1. Nguyên Tắc Cốt Lõi
 
-- Cache là optimization layer, không phải source of truth.
-- Chỉ cache khi có access pattern rõ hoặc bottleneck thật.
-- Không phải mọi read path đều cần cache.
-
----
-
-## Chọn loại cache
-
-### Memory cache
-
-Phù hợp khi:
-
-- chỉ cần cache trong một process/node
-- data nhỏ
-- lookup/config ít thay đổi
-
-### Distributed cache
-
-Phù hợp khi:
-
-- nhiều node/app instance
-- cần chia sẻ cache giữa instances
-- muốn survive restart tốt hơn memory cache
-
-Rules:
-
-- Memory cache không phù hợp làm shared invalidation giữa nhiều node.
-- Distributed cache không phải lúc nào cũng đáng giá cho data rất rẻ để tính.
+1. **Cache là lớp tối ưu, không phải Source of Truth**: Dữ liệu trong Cache có thể bị xóa bất cứ lúc nào mà hệ thống vẫn phải hoạt động bình thường.
+2. **Không cache vô tội vạ**: Chỉ cache các dữ liệu có tần suất đọc nhiều, ghi ít (Read-Heavy, Write-Light) hoặc các phép tính toán tốn kém CPU/I/O.
+3. **Luôn có thời gian sống (TTL)**: Mọi cache key bắt buộc phải có TTL để tránh tình trạng rò rỉ bộ nhớ hoặc dữ liệu cũ tồn tại vĩnh viễn.
 
 ---
 
-## Cache-aside là default hợp lý
+## 2. Chiến Lược Cache-Aside Chuẩn (Kèm Jitter TTL)
 
-Flow phổ biến:
+Cache-Aside là mô hình tiêu chuẩn và an toàn nhất cho các ứng dụng web backend:
+1. Kiểm tra Cache trước. Nếu trúng (Cache Hit), trả dữ liệu ngay.
+2. Nếu trượt (Cache Miss), truy vấn từ Database.
+3. Ghi kết quả vào Cache kèm **Jitter TTL** (thời gian sống có độ lệch ngẫu nhiên) rồi trả về cho client.
 
-1. đọc infra-cache
-2. miss thì đọc source of truth
-3. ghi cache
-4. trả data
-
-Không phải mọi project phải dùng write-through/write-behind. Cache-aside thường dễ hiểu và dễ debug hơn cho backend CRUD/read-heavy.
-
----
-
-## Khi nào nên cache
-
-- read-heavy, write-light
-- lookup/reference data
-- expensive query hoặc expensive external call
-- dashboard/summary chấp nhận stale ngắn
-
-## Khi nào không nên cache
-
-- data thay đổi liên tục và stale rất nhạy cảm
-- query rất rẻ
-- cache invalidation phức tạp hơn lợi ích nhận được
-
----
-
-## TTL & Invalidation
-
-Không có một TTL đúng cho mọi loại data.
-
-- config/reference ổn định: TTL dài hơn
-- dashboard/tổng hợp: TTL ngắn
-- sensitive state: có thể không cache hoặc phải invalidate rất rõ
-
-Invalidation có thể dùng:
-
-- xóa key khi write thành công
-- versioned key
-- namespace/prefix invalidation
-- short TTL để giảm rủi ro stale
-
-Rules:
-
-- Nếu write path không invalidate được đáng tin, phải chấp nhận stale hoặc không cache.
-- Không set TTL tùy tiện mà không biết freshness requirement.
-
----
-
-## Cache Key Design
-
-- Key phải deterministic
-- Có namespace/prefix rõ
-- Include dimension quan trọng: tenant, locale, user scope, query shape nếu cần
-
-Không nên:
-
-- key quá mơ hồ
-- bỏ quên tenant/user scope làm leak dữ liệu
-- serialize raw object bừa bãi vào key
-
----
-
-## Stampede / Thundering Herd
-
-Khi key hot hết hạn cùng lúc, có thể xảy ra stampede.
-
-Các hướng giảm rủi ro:
-
-- jitter TTL
-- single-flight / per-key lock
-- background refresh
-- stale-while-revalidate nếu bài toán chấp nhận stale
-
-Không phải project nào cũng cần triển khai đầy đủ; chỉ thêm khi hot path thật sự gặp vấn đề.
-
----
-
-## Serialization & Payload Size
-
-- Cache payload nên vừa đủ
-- Không cache graph quá lớn nếu chỉ cần vài field
-- Version payload/schema nếu contract dễ thay đổi
-
----
-
-## Observability
-
-- Nên có cách đo hit/miss cho cache quan trọng
-- Log invalidate quan trọng nếu cần trace
-- Không log payload nhạy cảm
-
----
-
-## Nếu project dùng stack cụ thể
-
-### Nếu dùng `IMemoryCache`
-
-- Hợp cho single-node cache hoặc object nhẹ theo process.
-- Không dùng để giả lập shared cache giữa nhiều pod/node.
-
-### Nếu dùng `IDistributedCache`
-
-- Hợp khi project đã có Redis/distributed store phía sau.
-- API đơn giản, dễ dùng cho cache-aside.
-- Nếu cần cấu trúc Redis nâng cao, lock, counter, sorted set thì nên đọc thêm `skills/infra-redis/SKILL.md`.
-
-### Nếu project có cache wrapper riêng
-
-- Wrapper hợp lý khi cần chuẩn hóa key prefix, serialization, metrics, fallback provider.
-- Không cần ép wrapper generic nếu project nhỏ và `IMemoryCache`/`IDistributedCache` đã đủ rõ.
-
----
-
-## Mẫu code
-
-### Mẫu cache-aside với `IDistributedCache`
+### Tại sao cần Jitter TTL?
+Nếu 10,000 sản phẩm cùng được set TTL đúng 10 phút, sau 10 phút toàn bộ 10,000 key sẽ đồng loạt hết hạn tại cùng một giây. Hàng nghìn request tiếp theo sẽ dội thẳng vào Database, gây sập hệ thống (Thundering Herd).
 
 ```csharp
-public async Task<ProductResponse?> GetAsync(Guid id, CancellationToken cancellationToken = default)
+public static class CacheTtlHelper
 {
-    string cacheKey = $"products:detail:{id}";
-
-    ProductResponse? cached = await cacheService.GetAsync<ProductResponse>(cacheKey);
-    if (cached is not null)
+    // Thêm độ lệch ngẫu nhiên từ 10% đến 20% vào TTL gốc
+    public static TimeSpan WithJitter(TimeSpan baseTtl, int maxJitterSeconds = 30)
     {
-        return cached;
+        var jitter = Random.Shared.Next(0, maxJitterSeconds);
+        return baseTtl.Add(TimeSpan.FromSeconds(jitter));
     }
-
-    ProductResponse? response = await repositoryWrapper.Repository<Product>()
-        .Find(x => x.Id == id, isAsNoTracking: true)
-        .ProjectTo<ProductResponse>(mapper.ConfigurationProvider)
-        .FirstOrDefaultAsync(cancellationToken);
-
-    if (response is not null)
-    {
-        await cacheService.SetAsync(cacheKey, response, TimeSpan.FromMinutes(10));
-    }
-
-    return response;
-}
-```
-
-### Mẫu invalidate sau write
-
-```csharp
-await repositoryWrapper.Repository<Product>().UpdateAsync(entity, cancellationToken);
-await cacheService.RemoveAsync($"products:detail:{entity.Id}");
-```
-
-### Mẫu key builder
-
-```csharp
-public static class CacheKeys
-{
-    public static string ProductDetail(Guid id) => $"products:detail:{id}";
-    public static string ProductSearch(string tenant, int page, int size) => $"products:search:{tenant}:{page}:{size}";
 }
 ```
 
 ---
 
-## Things to Avoid
+## 3. Chống Cache Stampede Bằng Single-Flight (`SemaphoreSlim`)
 
-| Rule | Why |
-| --- | --- |
-| Cache trước khi biết bottleneck | Tăng complexity vô ích |
-| Dùng cache như source of truth | Dễ sai dữ liệu |
-| Key không có tenant/user scope khi cần | Rò rỉ dữ liệu |
-| Cache object graph quá lớn | Tốn memory/bandwidth |
-| Không có invalidation hoặc TTL rõ | Dễ stale khó debug |
+Khi một cache key phổ biến bị hết hạn, hàng trăm request đồng thời ập vào để lấy dữ liệu đó. Dùng `SemaphoreSlim` để chỉ cho phép **1 request duy nhất** được quyền truy vấn Database và cập nhật Cache; các request khác xếp hàng chờ nhận kết quả.
+
+```csharp
+public sealed class CacheManager(
+    IDistributedCache distributedCache,
+    ILogger<CacheManager> logger)
+{
+    // Lưu các Semaphore riêng cho từng key để không block chéo nhau
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> Locks = new();
+
+    public async Task<T> GetOrCreateAsync<T>(
+        string key,
+        Func<CancellationToken, Task<T>> factory,
+        TimeSpan ttl,
+        CancellationToken ct = default)
+    {
+        // 1. Thử đọc từ Cache lần đầu
+        var cachedBytes = await distributedCache.GetAsync(key, ct);
+        if (cachedBytes is not null)
+        {
+            return JsonSerializer.Deserialize<T>(cachedBytes)!;
+        }
+
+        // 2. Lấy hoặc tạo Semaphore cho key hiện tại
+        var keyLock = Locks.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+        await keyLock.WaitAsync(ct);
+
+        try
+        {
+            // 3. Double-check: Kiểm tra lại lần nữa phòng trường hợp thread trước vừa ghi xong
+            cachedBytes = await distributedCache.GetAsync(key, ct);
+            if (cachedBytes is not null)
+            {
+                return JsonSerializer.Deserialize<T>(cachedBytes)!;
+            }
+
+            // 4. Chỉ 1 thread duy nhất gọi Database
+            logger.LogInformation("Cache miss cho key {Key}, truy vấn database...", key);
+            var result = await factory(ct);
+
+            // 5. Ghi vào Cache với Jitter TTL
+            var finalTtl = CacheTtlHelper.WithJitter(ttl);
+            var serialized = JsonSerializer.SerializeToUtf8Bytes(result);
+            await distributedCache.SetAsync(key, serialized, new DistributedCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = finalTtl
+            }, ct);
+
+            return result;
+        }
+        finally
+        {
+            keyLock.Release();
+        }
+    }
+}
+```
+
+---
+
+## 4. Chiến Lược Hủy Bỏ Cache (Cache Invalidation)
+
+Không rải rác các lệnh xóa cache khắp các controller hoặc handler. Áp dụng quy tắc sau:
+
+1. **Xóa theo Event (Event-Driven Invalidation)**:
+   - Khi `ProductUpdatedEvent` được bắn ra, Event Handler tương ứng sẽ gọi hàm xóa cache `products:detail:{id}`.
+2. **Quy tắc đặt Cache Key có thứ bậc**:
+   - `tenant:{tenantId}:module:{moduleName}:resource:{id}`
+   - Ví dụ: `tenant:10:catalog:products:detail:99`
+3. **Tránh quét Pattern `KEYS *`**:
+   - Trong Redis, lệnh `KEYS *` sẽ khóa cứng server đơn luồng. Chỉ xóa trực tiếp key đã biết hoặc dùng Sorted Set / Tag nếu cần xóa nhóm.
+
+---
+
+## 5. Checklist Tự Kiểm Tra Khi Triển Khai Cache
+
+- [ ] Cache Key có chứa đủ namespace và context người dùng (TenantId/UserId) để chống lộ dữ liệu chéo không?
+- [ ] Mọi dữ liệu ghi vào Cache đều có thiết lập TTL và Jitter không?
+- [ ] Các điểm truy cập nóng (Hot Paths) có cơ chế chống Cache Stampede không?
+- [ ] Có phương án dự phòng (Fallback) khi Redis/Cache server tạm thời mất kết nối không?
+- [ ] Dữ liệu nhạy cảm (Mật khẩu, Token bí mật) có bị vô tình lưu vào Cache không?
+
+## Done when:
+- Cơ chế Caching triển khai đúng mô hình Cache-Aside, có TTL hợp lý và cơ chế bảo vệ Database khỏi Cache Stampede.
+
+## Next step:
+- Kiểm tra hiệu năng qua Benchmark / Load Test hoặc chuyển sang cấu hình Redis cụ thể (`infra-redis`).

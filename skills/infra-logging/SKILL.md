@@ -1,151 +1,148 @@
 ---
 name: infra-logging
-description: "Guide structured logging, correlation, sensitive-data hygiene, metrics, and tracing."
+description: "Cẩm nang Structured Logging cấp cao: kỹ thuật Context Enrichment, Correlation ID Middleware, Source Generator [LoggerMessage] và che giấu dữ liệu nhạy cảm."
 ---
 
-# Logging Pattern
+# Production Structured Logging Playbook
 
-## Nguyên tắc cốt lõi
-
-- Logging phục vụ debug, vận hành, và audit kỹ thuật; không thay thế metrics hay tracing.
-- Ưu tiên structured logging.
-- Log phải bám intent nghiệp vụ hoặc technical boundary quan trọng, không log cho có.
+Skill này cung cấp quy chuẩn ghi log có cấu trúc (Structured Logging) trong .NET/C#. Mục tiêu cốt lõi: **Biến log thành nguồn dữ liệu có thể truy vấn nhanh chóng, theo dõi luồng request xuyên suốt và bảo vệ an toàn thông tin nhạy cảm.**
 
 ---
 
-## Chọn level phù hợp
+## 1. Nguyên Tắc Cốt Lõi
 
-- `Debug`: chi tiết kỹ thuật, chỉ bật khi cần
-- `Information`: state transition/operation bình thường quan trọng
-- `Warning`: bất thường nhưng flow còn tiếp tục được
-- `Error`: operation thất bại
-- `Fatal/Critical`: app/component không thể tiếp tục
-
-Không phải mọi exception đều phải log ở mọi layer. Tránh double-log cùng một lỗi nếu outer layer đã log đủ context.
+1. **Tuyệt đối không dùng String Interpolation**: Luôn dùng Message Template với tham số có tên (`{OrderId}`).
+2. **Theo vết bằng Correlation ID**: Mọi request đi vào hệ thống phải được cấp một Trace/Correlation ID và gắn chặt vào mọi dòng log của request đó.
+3. **Không ghi log kép (Double-Logging)**: Tầng Service ném lỗi thì không cần ghi log nếu tầng Global Exception Middleware đã ghi nhận đầy đủ.
+4. **Vệ sinh dữ liệu nhạy cảm (PII Hygiene)**: Không bao giờ để lộ mật khẩu, JWT token, số thẻ ngân hàng trong log.
 
 ---
 
-## Structured Logging
+## 2. So Sánh: Structured Log vs String Interpolation
 
-Ưu tiên:
-
+### Sai lầm (String Interpolation làm mất khả năng tìm kiếm):
 ```csharp
-logger.LogInformation("Processed order {OrderId} for tenant {TenantId}", orderId, tenantId);
+// ❌ SAI: ElasticSearch / Seq chỉ thấy chuỗi tĩnh, không thể lọc theo OrderId = 123
+logger.LogInformation($"Xử lý đơn hàng {orderId} cho khách hàng {customerId}");
 ```
 
-Tránh:
-
+### Đúng chuẩn Structured Logging:
 ```csharp
-logger.LogInformation($"Processed order {orderId} for tenant {tenantId}");
+// ✅ ĐÚNG: ElasticSearch tách OrderId và CustomerId thành các trường dữ liệu riêng biệt
+logger.LogInformation("Xử lý đơn hàng {OrderId} cho khách hàng {CustomerId}", orderId, customerId);
 ```
 
 ---
 
-## Correlation & Context
+## 3. Correlation ID Middleware & Log Context Enrichment
 
-- HTTP request nên có correlation/trace id
-- Background job/message nên có job id / message id nếu có
-- Enrich log với app/environment/node/module khi cần
-
----
-
-## Sensitive Data Hygiene
-
-Không log:
-
-- password
-- token/secret/access key
-- raw PII nếu không thật sự cần
-- full payload nhạy cảm
-
-Nếu cần trace request body, cân nhắc mask/redact trước.
-
----
-
-## Logging cho DB / External I/O
-
-- Log boundary: bắt đầu/kết thúc operation lớn, latency, failed dependency
-- Không spam log cho từng query bình thường ở production
-- Query/log chi tiết nên bật theo môi trường hoặc diagnostic mode
-
----
-
-## Logging trong Background / Integration
-
-- Log connect/disconnect/retry quan trọng
-- Log batch size, item count, duration cho job lớn
-- Với consumer loop, đừng log thành công cho từng item nếu volume quá cao trừ khi cần audit riêng
-
----
-
-## Logging vs Metrics vs Tracing
-
-- Dùng log cho chi tiết sự kiện và lỗi
-- Dùng metric cho count/rate/latency aggregate
-- Dùng tracing cho distributed flow
-
-Không giải quyết mọi vấn đề observability chỉ bằng thêm log.
-
----
-
-## Nếu project dùng stack cụ thể
-
-### Nếu dùng Serilog
-
-- Tận dụng structured properties, enrichers, sink theo môi trường.
-- Có thể route console + Elasticsearch/OpenSearch/file sink tùy deployment.
-
-### Nếu dùng `ILogger<T>`
-
-- Đây vẫn là abstraction nên dùng trong code application/service.
-- Không ép business code phụ thuộc trực tiếp logger framework cụ thể.
-
-### Nếu project có OpenTelemetry / APM
-
-- Log nên phối hợp với tracing/correlation thay vì tự phát minh request id riêng nếu stack đã có.
-
----
-
-## Mẫu code
-
-### Mẫu structured log trong service
+Gắn `CorrelationId` vào phạm vi (`LogContext`) của mỗi HTTP request:
 
 ```csharp
-logger.LogInformation(
-    "Rebuilding dashboard for tenant {TenantId} with {WidgetCount} widgets",
-    tenantId,
-    widgetCount);
-```
-
-### Mẫu log error có context
-
-```csharp
-try
+public sealed class CorrelationIdMiddleware(RequestDelegate next)
 {
-    await externalGateway.SyncAsync(request, cancellationToken);
-}
-catch (Exception ex)
-{
-    logger.LogError(ex, "Failed to sync order {OrderId} to external gateway", orderId);
-    throw;
+    private const string CorrelationHeader = "X-Correlation-ID";
+
+    public async Task InvokeAsync(HttpContext context, ILogger<CorrelationIdMiddleware> logger)
+    {
+        // 1. Lấy từ Header hoặc sinh mới nếu client chưa gửi
+        var correlationId = context.Request.Headers[CorrelationHeader].FirstOrDefault()
+            ?? Guid.NewGuid().ToString("N");
+
+        context.Response.Headers[CorrelationHeader] = correlationId;
+
+        // 2. Đẩy CorrelationId vào LogContext của Serilog
+        using (LogContext.PushProperty("CorrelationId", correlationId))
+        using (LogContext.PushProperty("UserIp", context.Connection.RemoteIpAddress?.ToString()))
+        {
+            await next(context);
+        }
+    }
 }
 ```
 
-### Mẫu avoid double logging
+---
+
+## 4. Tối Ưu Hiệu Năng Với `[LoggerMessage]` Source Generator (.NET 8+)
+
+Đối với các đường dẫn thực thi nóng (Hot Paths) với hàng triệu lượt log mỗi phút, dùng Source Generator để triệt tiêu việc cấp phát bộ nhớ (Zero Allocation) và boxing:
 
 ```csharp
-// Inner layer: chỉ log nếu có thêm context kỹ thuật thật sự cần
-// Outer middleware/filter: log và map response tập trung
+public static partial class LogExtensions
+{
+    [LoggerMessage(
+        EventId = 1001,
+        Level = LogLevel.Information,
+        Message = "Đơn hàng {OrderId} đã thanh toán thành công với số tiền {Amount} {Currency}")]
+    public static partial void LogOrderPaid(
+        this ILogger logger,
+        Guid orderId,
+        decimal amount,
+        string currency);
+
+    [LoggerMessage(
+        EventId = 5001,
+        Level = LogLevel.Error,
+        Message = "Giao dịch {TransactionId} thất bại do lỗi cổng thanh toán: {ErrorMessage}")]
+    public static partial void LogPaymentFailed(
+        this ILogger logger,
+        Exception ex,
+        string transactionId,
+        string errorMessage);
+}
+```
+
+Cách sử dụng trong Service cực kỳ ngắn gọn và nhanh:
+```csharp
+logger.LogOrderPaid(order.Id, order.TotalAmount, "VND");
 ```
 
 ---
 
-## Things to Avoid
+## 5. Che Giấu Dữ Liệu Nhạy Cảm (PII Masking)
 
-| Rule | Why |
-| --- | --- |
-| String interpolation cho structured log | Mất structure/queryability |
-| Log cùng một exception ở nhiều layer không thêm context mới | Nhiễu log |
-| Log secret/token/PII bừa bãi | Rủi ro bảo mật |
-| Debug log quá dày ở production hot path | Tốn chi phí và khó đọc |
-| Dùng log thay metric/tracing cho latency trend | Khó vận hành |
+Trước khi log các đối tượng Request DTO phức tạp, phải loại bỏ hoặc che mờ các trường nhạy cảm:
+
+```csharp
+public static class SensitiveDataMasker
+{
+    // Che mờ chuỗi chỉ để lại 4 ký tự cuối
+    public static string MaskCreditCard(string? cardNumber)
+    {
+        if (string.IsNullOrWhiteSpace(cardNumber) || cardNumber.Length < 4)
+            return "***";
+
+        return string.Concat("****-****-****-", cardNumber.AsSpan(cardNumber.Length - 4));
+    }
+
+    public static string MaskEmail(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+            return "***";
+
+        var parts = email.Split('@');
+        var name = parts[0];
+        var maskedName = name.Length > 2
+            ? string.Concat(name.AsSpan(0, 2), "***")
+            : "***";
+
+        return $"{maskedName}@{parts[1]}";
+    }
+}
+```
+
+---
+
+## 6. Checklist Tự Kiểm Tra Trước Khi Hoàn Tất
+
+- [ ] Toàn bộ câu lệnh log có dùng message template `{Param}` thay vì dấu `$` không?
+- [ ] Các thông tin ngữ cảnh (OrderId, UserId, CorrelationId) có được truyền dưới dạng biến có tên không?
+- [ ] Không có mật khẩu, token, hoặc thẻ tín dụng dạng thô xuất hiện trong câu lệnh log?
+- [ ] Các lỗi trong khối `catch` có được truyền đối tượng `Exception` vào tham số đầu tiên của `LogError` không?
+- [ ] Ứng dụng không bị spam log trùng lặp ở cả tầng Service lẫn Middleware?
+
+## Done when:
+- Các thao tác logging đã được chuẩn hóa theo dạng structured log, có ngữ cảnh và bảo mật thông tin nhạy cảm.
+
+## Next step:
+- Kiểm tra trực quan trên console hoặc hệ thống log tập trung (Seq / Kibana).

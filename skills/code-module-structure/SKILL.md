@@ -1,131 +1,119 @@
 ---
 name: code-module-structure
-description: Chuẩn hóa cách tạo/tách module, thư mục và file theo bounded context/layer hiện có. Load khi scaffold feature mới, tách module, di chuyển service/request/response/entity/controller, hoặc thấy code bị gom chung vào module tên quá rộng.
+description: "Cẩm nang tổ chức cấu trúc Module và Bounded Context: quy tắc phân tầng Clean Architecture, bố trí thư mục chuẩn mực và ngăn chặn module rác."
 ---
 
-# Module Structure
+# Architecture & Module Structure Playbook
 
-Skill này giữ code theo bounded context rõ ràng. Không gom nhiều nghiệp vụ có lifecycle khác nhau vào module tổng kiểu `Integration`, `Common`, `Management`, `Sync`, `CoreFeature` chỉ vì chúng cùng liên quan một flow.
+Skill này cung cấp quy chuẩn phân chia thư mục, tổ chức Bounded Context và kiểm soát chiều phụ thuộc trong các dự án .NET/C#. Mục tiêu cốt lõi: **Giữ mã nguồn mạch lạc, dễ mở rộng và ngăn chặn các thư mục "thùng rác" kiểu Common/Shared.**
 
-## Project Binding Section
+---
 
-Luôn ưu tiên cấu trúc thật của repo đích. Pattern tham chiếu chung:
+## 1. Quy Tắc Phụ Thuộc Bất Biến (The Dependency Rule)
+
+Trong kiến trúc Clean Architecture hoặc Onion Architecture, chiều mũi tên phụ thuộc chỉ được phép đi **TỪ NGOÀI VÀO TRONG**:
+
+```text
+  [ Web / API Controllers ]  ───┐
+                                 ├──► [ Application Layer ] ───► [ Domain / Core ]
+  [ Infrastructure / Facades ] ──┘
+```
+
+- **Domain / Core (Tâm)**:
+  - Chỉ chứa Entities, Value Objects, Domain Exceptions, Repository Interfaces.
+  - **Tuyệt đối không tham chiếu** tới Entity Framework Core, ASP.NET Core hay thư viện ngoài.
+- **Application Layer**:
+  - Chứa Use Cases, Command/Query Handlers, DTOs, FluentValidators, Service Interfaces.
+  - Phụ thuộc vào Domain, không phụ thuộc vào Web hay Database Driver cụ thể.
+- **Infrastructure Layer**:
+  - Triển khai cụ thể DbContext, Repositories, External Clients (S3, Redis, Mailer).
+- **Web / API Layer**:
+  - Controllers, Middlewares, Program.cs (Composition Root).
+
+---
+
+## 2. Tổ Chức Module Theo Bounded Context Chuẩn
+
+Mỗi Module phải đại diện cho một danh từ nghiệp vụ cụ thể (Noun). Cấu trúc một Module hoàn chỉnh:
 
 ```text
 src/
   Core/
+    Entities/
+      <Entity>.cs
+    Interfaces/
+      I<Entity>Repository.cs
   Infrastructure/
-    Facades/
     Modules/
       <ModuleName>/
-        Entities/
-        Requests/
-        Responses/
-        Services/
-        Validations/
-        Mappings/
-        Settings/
-        BackgroundJobs/
-        Seeders/
+        Requests/           # DTO đầu vào (Commands / Queries)
+          Create<Entity>Request.cs
+        Responses/          # DTO đầu ra
+          <Entity>Response.cs
+        Services/           # Application Services / Use Cases
+          <Entity>Service.cs
+        Validations/        # FluentValidation classes
+          Create<Entity>RequestValidator.cs
+        Mappings/           # AutoMapper Profiles
+          <Entity>MappingProfile.cs
+        BackgroundJobs/     # Workers định kỳ của riêng module
+          <Entity>CleanupWorker.cs
   Web/
     Controllers/
       <ModuleName>/
-        <Resources>Controller.cs
+        <EntityPlural>Controller.cs
 ```
 
-Không phải module nào cũng cần mọi thư mục. Chỉ tạo thư mục khi có file thật.
+---
 
-## Bounded Context Trước, Integration Name Sau
+## 3. Chống Bệnh "Module Thùng Rác" (Generic Junk Modules)
 
-Đặt tên module theo noun nghiệp vụ chính, không theo tên hệ thống ngoài nếu module chứa nhiều nghiệp vụ.
+### Những cái tên cấm kỵ:
+Tuyệt đối không gom các nghiệp vụ có vòng đời khác nhau vào các module có tên mơ hồ như:
+- `Common` / `General`
+- `Integration` (chứa từ Payment, Email đến SMS)
+- `Management` / `Sync`
 
-Ví dụ generic:
-
-| Nhu cầu | Module đúng hơn | Tránh |
+### Cách tách đúng theo Bounded Context:
+| Nghiệp vụ | Module sai lầm | Module chuẩn xác |
 |---|---|---|
-| User, role, auth profile | `Users` hoặc module auth hiện có | `CommonUsers` |
-| Product/catalog data | `Products`, `Catalogs` hoặc module domain hiện có | `CommonData` |
-| Order/booking/reservation | `Orders`, `Bookings`, `Reservations` theo domain thật | `Management` |
-| Payment/refund | `Payments`, `Refunds` | `Integration` chứa mọi thứ |
-| Notification/email/push | `Notifications` hoặc channel module hiện có | `Common` |
-| External system transport | `<Target>Clients`, `<Domain>Gateways`, `<Domain>ServiceBuses` | `Integration` chứa mọi adapter |
-| Sync job cho một domain | Module domain đó hoặc `<Domain>Sync` nếu có lifecycle riêng | `Sync` chứa mọi sync |
+| Người dùng, Quyền, Token | `Common` / `CoreFeature` | `Identity` hoặc `Users` |
+| Sản phẩm, Danh mục, Biến thể | `CommonData` | `Catalog` hoặc `Products` |
+| Thanh toán VNPAY, MoMo | `Integration` | `Payments` |
+| Gửi Email, SMS, Webhook | `Common` | `Notifications` |
+| Đồng bộ kho từ ERP | `Sync` | `InventorySync` hoặc `Warehouses` |
 
-Nếu một feature có cả domain data và transport ra ngoài, tách rõ:
+---
 
-- Domain module: module sở hữu entity/rule nghiệp vụ.
-- Transport module: client/gateway/service bus nếu transport có lifecycle/config/retry riêng.
+## 4. Khi Nào Cần Tách Một Module Mới?
 
-## Câu Hỏi Bắt Buộc Trước Khi Tạo Module
+Tách thành một module độc lập khi thỏa mãn ít nhất một trong các điều kiện sau:
+1. **Vòng đời độc lập**: Nghiệp vụ đó có thể thay đổi hoặc mở rộng mà không ảnh hưởng tới các module khác.
+2. **Sở hữu Database Entity riêng**: Module có bảng và mô hình dữ liệu riêng biệt.
+3. **Có quy tắc phân quyền riêng**: Ví dụ module `Billing` có quyền truy cập tách biệt hoàn toàn với `PublicCatalog`.
 
-1. Module này đại diện cho noun nghiệp vụ nào?
-2. Entity/service/API của nó có lifecycle riêng không?
-3. Có module hiện có nào đã sở hữu noun này chưa?
-4. Đây là domain logic hay transport/integration boundary?
-5. Nếu đặt tên module tổng, sau này có phải tách lại thành nhiều module nhỏ không?
+---
 
-Nếu câu 5 là `Có`, phải tách ngay từ đầu.
+## 5. Quy Tắc Sinh Migration (Migration Safety Rule)
 
-## Khi Tạo Module Mới
+- **AI Agent không bao giờ tự ý tạo hoặc chạy migration**:
+  - Không tự gõ `dotnet ef migrations add` hay `dotnet ef database update` nếu người dùng chưa yêu cầu rõ ràng.
+- **Bàn giao qua Migration Note**:
+  - Khi sửa Entity hoặc cấu hình Fluent API, Agent chỉ cập nhật mã nguồn C#.
+  - Agent ghi rõ vào báo cáo: *"Đã thay đổi Schema của bảng X. Người dùng vui lòng chạy lệnh migration để sinh file."*
 
-1. Inspect module/controller/service hiện có để tìm pattern tương tự.
-2. Chọn tên module cụ thể theo bounded context, theo naming convention repo.
-3. Đặt entity/request/response/service/validation vào module sở hữu domain.
-4. Controller/API đặt theo convention layer hiện có.
-5. Shared helper thật sự dùng nhiều module mới đặt trong abstraction/helper chung hiện có.
-6. Nếu feature chạm nhiều module, tạo file ở từng module tương ứng thay vì gom vào một module tổng.
+---
 
-## File Placement
+## 6. Checklist Tự Kiểm Tra Cấu Trúc Module
 
-| Loại file | Vị trí tham chiếu |
-|---|---|
-| Entity/model + ORM configuration | Module domain sở hữu entity/model |
-| Create/update/search request | Folder request/input theo convention module |
-| API/service response | Folder response/output theo convention module |
-| Service/use case | Folder service/application theo convention module |
-| Validator | Folder validations/validators theo convention repo |
-| Mapping profile | Folder mappings nếu repo dùng mapper |
-| Options/settings/startup binding | Folder settings/configuration nếu repo có |
-| Background job/worker | Folder jobs/background workers theo module sở hữu behavior |
-| Seeder | Folder seeders nếu repo có |
-| Controller/endpoint | API/Web/controller layer theo convention repo |
+- [ ] Tên module có phải là danh từ nghiệp vụ cụ thể không?
+- [ ] Tầng Domain/Core có bị dính tham chiếu tới Infrastructure hoặc Web không?
+- [ ] Controller có mỏng (Thin Controller) và ủy quyền xử lý cho Service không?
+- [ ] Thư mục trong module có chứa file thực sự (không tạo thư mục rỗng)?
+- [ ] Có bị tạo các thư mục rác kiểu `Common` hay `Shared` không?
 
-## Tách Module Khi Nào
+## Done when:
+- Các file được đặt đúng tầng kiến trúc và module đại diện cho đúng Bounded Context nghiệp vụ.
 
-Tách module riêng khi có ít nhất một dấu hiệu:
-
-- Có entity/service/API lifecycle riêng.
-- Có request/response/rule nghiệp vụ riêng.
-- Có integration boundary riêng.
-- Có background job hoặc state transition riêng.
-- Tên module tổng đang chứa nhiều bounded context không liên quan.
-- Một controller/service bắt đầu thao tác nhiều noun nghiệp vụ không cùng lifecycle.
-
-Không tách module chỉ vì thêm một helper nhỏ hoặc DTO dùng nội bộ.
-
-## Migration Rule
-
-- Agent không tự tạo migration file.
-- Agent chỉ sửa entity/config/schema code khi task yêu cầu và ghi rõ trong report/test guide rằng user cần tự chạy lệnh migration để sinh migration file.
-- Không đặt migration generated files vào module thủ công.
-
-## Things To Avoid
-
-- Không gom nhiều bounded context vào một module tổng chỉ vì cùng liên quan một flow hoặc hệ thống ngoài.
-- Không tạo module tên `Integration`, `Common`, `General`, `Management`, `Sync` nếu bên trong có nhiều bounded context.
-- Không đặt controller/API endpoint sai layer.
-- Không để request/response/API contract sai convention repo.
-- Không tạo thư mục rỗng.
-- Không copy code shared giữa module; rút về helper/facade/abstraction khi có reuse thật.
-
-## Checklist
-
-- [ ] Đã kiểm tra module hiện có.
-- [ ] Module name là noun nghiệp vụ cụ thể.
-- [ ] Không dùng tên tổng để chứa nhiều bounded context.
-- [ ] File đặt đúng layer/convention repo.
-- [ ] Không tạo thư mục rỗng.
-- [ ] Controller/endpoint mỏng nếu repo có service/use-case layer.
-- [ ] Request/response/validation không gom chung sai context.
-- [ ] Nếu thay đổi schema, report ghi user tự sinh migration.
-- [ ] Nếu tách module hoặc đổi behavior, cập nhật `docs/new_flows` và report.
+## Next step:
+- Tiến hành hiện thực hóa các class trong module hoặc cập nhật tài liệu routing liên quan.
