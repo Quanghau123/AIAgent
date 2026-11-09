@@ -1,6 +1,7 @@
 ---
 name: solution-design
-description: Phân tích thiết kế trước khi code: impact, pattern hiện có, transaction, integration, cache, background job, storage, search, retry/idempotency, trade-off và task breakdown. Load trước implement task phức tạp hoặc khi user hỏi chọn giải pháp.
+description: >
+  Phân tích thiết kế trước khi code: impact, pattern hiện có, transaction, integration, cache, background job, storage, search, retry/idempotency, trade-off và task breakdown. Load trước implement task phức tạp hoặc khi user hỏi chọn giải pháp.
 ---
 
 # Solution Design
@@ -85,3 +86,13 @@ Design Summary
 - Không implement trong bước design nếu user chỉ yêu cầu phân tích.
 - Không chọn công nghệ/pattern mới khi project đã có pattern đáp ứng tốt.
 - Không bỏ qua backward compatibility hoặc migration impact.
+
+## Done when:
+
+- Phân tích thiết kế, impact và phương án được làm rõ hoặc lưu vào brainstorm/design summary.
+
+## Next step:
+
+- Chuyển sang `plan-output`, `task-breakdown` hoặc implement sau khi user duyệt.
+
+
