@@ -1,93 +1,178 @@
-# AIAgent
+# AIAgent - Bộ Kỹ Năng Kỹ Thuật & Workflow Đa Nền Tảng
 
-AIAgent is a portable collection of engineering skills, rules, agent templates, and project-copy tooling for Codex and Claude Code. Both hosts load the same `skills/` core; host manifests only describe that core.
+AIAgent là bộ giải pháp toàn diện bao gồm kỹ năng kỹ thuật, quy tắc kiến trúc, agent chuyên trách và công cụ phân phối luồng công việc cho **Codex** và **Claude Code**. Cả hai nền tảng cùng nạp chung một lõi tri thức tại `skills/`; các adapter của từng nền tảng chỉ đóng vai trò khai báo giao tiếp mỏng.
 
-## What it contains
+---
 
-- `skills/`, `rules/`, `agents/`, and `commands/`: the shared public core.
-- `templates/project/`: a generic, editable copy for a target repository.
-- `scripts/aiagent_project.py`: safe bootstrap and read-only comparison commands.
-- `.codex-plugin/` and `.claude-plugin/`: thin host adapters.
+## 1. Giới Thiệu Tổng Quan
 
-AIAgent is independent from TDQ Workflow. TDQ may be installed separately as a workflow sidecar.
+AIAgent được thiết kế nhằm chuẩn hóa quy trình kỹ nghệ phần mềm chuyên nghiệp cho hệ sinh thái .NET và hệ thống phân tán. Hệ thống tập trung vào tính thực chiến, khả năng chống lỗi cao và tối ưu hóa chi phí token.
 
-## Install
+Hệ thống hoạt động độc lập với TDQ Workflow. TDQ có thể được cài đặt song hành như một công cụ hỗ trợ quy trình nếu cần.
 
-### Claude Code
+---
 
-After publishing this repository to GitHub, install a pinned release through its marketplace:
+## 2. Hệ Thống Có Gì? (Thành Phần Cốt Lõi)
+
+Kho tài nguyên của AIAgent được cấu trúc thành các khối module độc lập và di động:
+
+- **34 Kỹ Năng Kỹ Thuật (`skills/`)**:
+  - *Operating Procedure (5)*: Khảo sát dự án (`ops-project-discovery`), tái sử dụng hạ tầng (`ops-facade-reuse`), thiết kế giải pháp (`ops-solution-design`), quy ước thông điệp (`ops-message-convention`), checklist kiểm duyệt (`ops-code-review-checklist`).
+  - *Coding Techniques (9)*: Thiết kế API (`code-api-design`), cấu trúc module (`code-module-structure`), Dependency Injection (`code-dependency-injection`), Repository & Unit of Work (`code-repository`), EF Core (`code-ef-core`), Validation (`code-validations`), xử lý đồng thời (`code-concurrency-patterns`), AutoMapper (`code-automapper`), Unit Test (`code-unit-test`).
+  - *Infrastructure & Multi-Node (9)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`).
+  - *Flow & Artifacts (11)*: Thu thập yêu cầu, phân rã task, phân tích luồng cũ, xuất đặc tả, kế hoạch, hướng dẫn kiểm thử và báo cáo bàn giao.
+- **5 Agent Chuyên Trách (`agents/`)**:
+  - `orchestrator-agent`: Điều phối và định tuyến tổng thể workflow.
+  - `ba-analyst`: Thu thập, chất vấn và làm rõ yêu cầu nghiệp vụ.
+  - `plan-agent`: Thiết kế giải pháp kiến trúc và lập kế hoạch thực thi theo phase.
+  - `implement-agent`: Viết mã nguồn kèm unit test bám sát kế hoạch.
+  - `old-flow-analyst`: Dò vết chuỗi gọi hàm và phân tích luồng thực thi kế thừa.
+- **3 Lệnh Slash Command Trực Tiếp (`commands/`)**:
+  - `/aiagent-flow`: Kích hoạt định tuyến theo cây quyết định động 6 nhánh.
+  - `/aiagent-review`: Khởi chạy review code 5 chiều ở chế độ Read-Only.
+  - `/aiagent-bootstrap`: Tự động khởi tạo bộ quy tắc vào dự án mục tiêu.
+- **Quy Chuẩn Kiến Trúc & Định Tuyến (`rules/`)**:
+  - `rules/architecture.md`: Khung kiến trúc phân tầng kèm Project Binding Section.
+  - `rules/coding_conventions.md`: Quy chuẩn đặt tên, xử lý bất đồng bộ và an toàn bộ nhớ.
+  - `rules/skills-routing.md`: Bảng chỉ mục nạp kỹ năng tiết kiệm token.
+- **Công Cụ Quản Lý Bản Sao Dự Án (`scripts/`)**:
+  - `scripts/aiagent_project.py`: Script CLI hỗ trợ khởi tạo và đối soát an toàn.
+  - `templates/project/`: Bản mẫu cấu hình tối thiểu dành riêng cho dự án con.
+
+---
+
+## 3. Sơ Đồ Luồng Hoạt Động (System Flow)
+
+### 3.1. Cây Quyết Định Động 6 Nhánh (Dynamic Routing Tree)
+
+Hệ thống từ bỏ quy trình thác nước cồng kềnh để vận hành linh hoạt theo bản chất yêu cầu:
+
+```text
+                           ┌──────────────────────────────────────────────┐
+                           │          BƯỚC 0: INTAKE & ROUTING            │
+                           │   Phân loại chính xác bản chất yêu cầu       │
+                           └──────────────────────┬───────────────────────┘
+                                                  │
+         ┌──────────────────┬─────────────────────┼─────────────────────┬──────────────────┐
+         │                  │                     │                     │                  │
+    ┌────▼─────────────┐ ┌──▼───────────────┐ ┌───▼───────────────┐ ┌───▼──────────────┐ ┌─▼────────────────┐
+    │     NHÁNH 1      │ │     NHÁNH 2      │ │     NHÁNH 3       │ │     NHÁNH 4      │ │  NHÁNH 5 & 6       │
+    │  TÍNH NĂNG MỚI   │ │ MỞ RỘNG (DELTA)  │ │ SỬA LỖI (BUGFIX)  │ │ REFACTOR & CLEAN │ │ REVIEW & KHẢO SÁT  │
+    └────┬─────────────┘ └──┬───────────────┘ └───┬───────────────┘ └───┬──────────────┘ └─┬──────────────────┘
+         │                  │                     │                     │                  │
+         ▼                  ▼                     ▼                     ▼                  ▼
+    • Elicitation BA   • Blast Radius Scan   • Repro Failing Test  • Safety Net Tests  • Read-Only Audit
+    • Solution Design  • Delta Spec (Đổi)    • Root Cause (RCA)    • Invariant Protect • 5-Dimension Check
+    • Full Spec & Plan • Mini Plan (1-2)     • Surgical Fix        • Step Refactoring  • Severity Ranking
+    • Gate Review      • Implement & Test    • Zero Regression     • Report Cấu Trúc   • RCA / Feasibility
+    • Code & Delivery  • Sync Delivery Doc   • 3-line RCA Note     • Clean Architecture• (Không sinh doc ảo)
+```
+
+### 3.2. Cơ Chế Xử Lý Đồng Thời & Đồng Bộ Đa Cụm (Multi-Node Safety)
+
+```text
+ [Client / POS Offline]                     [Cloud Cluster / Hangfire]
+         │                                               │
+         ▼                                               ▼
+┌───────────────────────────────┐               ┌─────────────────────────────────┐
+│  CAP Quota Partitioning       │               │  Dual-Bound Lock Protection     │
+│  - Giao hạn ngạch độc lập     │               │  - Linked Cts (30s từng item)   │
+│  - Trừ Atomic CAS tại chỗ     │               │  - Run Budget (thoát trước lock)│
+└──────────────┬────────────────┘               └────────────────┬────────────────┘
+               │                                                 │
+               ▼                                                 ▼
+┌───────────────────────────────┐               ┌─────────────────────────────────┐
+│  Air-Gapped Stream (.jsonl.gz)│               │  True Bulk Network Transport    │
+│  - Raw UTF-8 bytes SHA-256    │──────────────>│  - 1 payload NDJSON thay N+1    │
+│  - Constant-time HMAC verify  │               │  - Dưới 250ms cho cả batch      │
+└───────────────────────────────┘               └────────────────┬────────────────┘
+                                                                 │
+                                                                 ▼
+                                                ┌─────────────────────────────────┐
+                                                │  Causal Dependency Staging      │
+                                                │  - Giữ Redeem chờ Earn đến      │
+                                                │  - Triệt tiêu thu hồi quà oan   │
+                                                └─────────────────────────────────┘
+```
+
+---
+
+## 4. Hướng Dẫn Cài Đặt (Installation Guide)
+
+### 4.1. Cài đặt trên Claude Code
+
+Cài đặt thông qua marketplace với phiên bản phát hành cố định:
 
 ```text
 /plugin install aiagent --marketplace Quanghau123/AIAgent
 ```
 
-Replace the marketplace reference only when you publish under a different GitHub owner or repository name.
-
-For development from a checkout:
+Dùng trực tiếp từ thư mục mã nguồn khi đang phát triển:
 
 ```text
 claude --plugin-dir .
 ```
 
-### Codex
+### 4.2. Cài đặt trên Codex
 
-Add this repository to the Codex plugin marketplace, then install the `aiagent` plugin using the release version selected by your organization. The Codex adapter exposes the shared `skills/` directory and does not duplicate the core.
+Thêm repository này vào danh mục marketplace của Codex, sau đó cài đặt plugin `aiagent` theo phiên bản phát hành được tổ chức quy định. Adapter Codex trỏ trực tiếp đến `skills/` dùng chung và không tạo bản sao thừa.
 
-## Slash commands (Claude Code)
+### 4.3. Quản lý phiên bản cố định (Version pin)
 
-When installed as a Claude Code plugin, the following slash commands are directly available:
+Luôn ghim mã release tag hoặc commit hash cố định (`version pin`) trong cấu hình của dự án. Kiểm thử phiên bản mới trên môi trường thử nghiệm trước khi nâng phiên bản chính thức.
 
-- `/aiagent-flow [request]`: Route and execute tasks through the 6-branch dynamic decision tree (`FLOW.md`).
-- `/aiagent-review [scope]`: Run a comprehensive 5-dimension code review (Architecture, Concurrency, Security, Performance, Conventions) using `ops-code-review-checklist`.
-- `/aiagent-bootstrap <target-dir>`: Safely bootstrap AIAgent rules and templates into a target project.
+---
 
-## Version pin and upgrade
+## 5. Hướng Dẫn Sử Dụng (Usage Guide)
 
-Pin a release tag or immutable revision in each project's host configuration. Test a newer version in a sandbox project before changing the pin.
+### 5.1. Sử dụng Slash Commands (Trên Claude Code)
 
-Bootstrap creates an editable local project copy and records its source version and managed file list:
+Khi plugin đã được kích hoạt, bạn có thể gõ trực tiếp các lệnh sau trên cửa sổ chat:
 
-```text
+- `/aiagent-flow [yêu cầu]`: Tự động phân tích và đưa yêu cầu vào đúng nhánh xử lý trong 6 nhánh của `FLOW.md`.
+- `/aiagent-review [phạm vi]`: Thực hiện rà soát chất lượng mã nguồn 5 chiều trên working diff hoặc pull request.
+- `/aiagent-bootstrap <thư-mục-dự-án>`: Khởi tạo an toàn cấu trúc quy tắc vào dự án đích.
+
+### 5.2. Khởi tạo bản sao cho dự án con (Project Bootstrap)
+
+Để tích hợp AIAgent vào một repository mới mà không làm xáo trộn mã nguồn hiện có:
+
+```bash
 python scripts/aiagent_project.py bootstrap <target-project>
 ```
 
-The command refuses to overwrite any existing project-copy file or metadata.
+Lệnh này sao chép an toàn các file cấu hình mẫu và ghi nhận phiên bản gốc. Lệnh sẽ từ chối ghi đè nếu phát hiện file đã tồn tại.
 
-Before adopting a newer plugin version, run a read-only diff:
+### 5.3. So sánh và kiểm tra khác biệt (Diff Check)
 
-```text
+Trước khi nâng cấp phiên bản plugin, kiểm tra các thay đổi giữa bản sao dự án và bản mẫu mới bằng lệnh `diff`:
+
+```bash
 python scripts/aiagent_project.py diff <target-project>
 ```
 
-Exit status `0` means no differences, `1` means manual review is needed, and `2` means the command could not safely inspect the project copy. The diff command never writes the target project.
+Mã trả về: `0` là hoàn toàn đồng nhất, `1` là có thay đổi cần đối soát thủ công, `2` là không thể kiểm tra an toàn. Lệnh diff hoạt động ở chế độ chỉ đọc.
 
-## Manual merge and rollback
+### 5.4. Gộp thủ công và hoàn tác (Rollback)
 
-Review every reported difference, merge only the upstream changes that fit the target repository, and keep its project-specific rules in the local copy. Do not copy the plugin installation into the project or edit the installed core.
+- Xem xét kỹ các khác biệt được báo cáo, chỉ gộp các thay đổi phù hợp vào dự án.
+- Để thực hiện `rollback`, chỉ cần khôi phục lại giá trị `version pin` trước đó trong cấu hình và giữ nguyên bản sao dự án hiện tại.
 
-To rollback, restore the previous version pin and keep the existing project copy. If a newer bootstrap template is needed, compare it first, then merge selected changes manually.
+---
 
-## Developer references
+## 6. Thư Viện Vận Hành & Chính Sách Bảo Mật
 
-Reusable troubleshooting and operational notes are available in the [developer reference library](docs/references/README.md). Runbooks are guidance, not agent automation: follow their pre-check, confirmation, recovery and verification steps for state-changing operations.
+- **Thư viện tham khảo kỹ thuật**: Các hướng dẫn xử lý sự cố Git, .NET, EF Core và PostgreSQL được lưu trữ tại [developer reference library](docs/references/README.md).
+- **Chính sách dữ liệu công khai**: Kho lưu trữ này tuân thủ nghiêm ngặt [public data policy](docs/PUBLIC_DATA_POLICY.md), không chứa secret, thông tin nội bộ hay đường dẫn máy cục bộ.
+- **Kiểm thử tự động**:
 
-## Public-data policy
-
-This public package must contain only generic assets. Before release, follow [the public-data policy](docs/PUBLIC_DATA_POLICY.md): exclude credentials, customer data, business rules, local paths, generated runtime state, and cache directories. Review the staged release file list before publishing; exclude any asset that cannot be classified as generic.
-
-## Development checks
-
-```text
+```bash
 python -m unittest discover -s tests -p "test_*.py"
 claude plugin validate .
 ```
 
-`ruff` is optional when available:
+---
 
-```text
-ruff check scripts tests
-```
+## Giấy Phép (License)
 
-## License
-
-[MIT](LICENSE)
+Phát hành theo giấy phép [MIT](LICENSE).
