@@ -1,12 +1,43 @@
 ---
-description: Nguyên lý đồng bộ dữ liệu đa cụm, Outbox batching và bảo toàn audit snapshot
+name: infra-distributed-sync
+description: Nguyên lý đồng bộ dữ liệu đa cụm, Outbox batching, bài học chống lệch pha, retry và bảo toàn audit
 ---
 
 # Infra Distributed Sync
 
-Skill này hướng dẫn thiết kế và vận hành đồng bộ dữ liệu giữa các cụm phân tán (Cloud $\leftrightarrow$ On-Premise / Edge).
+Skill này hướng dẫn thiết kế và vận hành đồng bộ dữ liệu giữa các cụm phân tán (Cloud $\leftrightarrow$ On-Premise / Edge). Mục tiêu cốt lõi: **Bảo vệ toàn vẹn dữ liệu, chống bão đồng bộ, và giải quyết triệt để các cạm bẫy thực chiến khi mạng chập chờn hoặc chạy offline.**
 
-## 1. Bảo Toàn Immutable Audit Snapshot Giữa Các Cụm
+---
+
+## 1. Bài Học Thực Chiến & Cạm Bẫy Chí Mạng (Production Lessons)
+
+Thực tế vận hành tại các sự kiện lớn (như TWOH26) chỉ ra hai cạm bẫy gây hỏng dữ liệu nghiêm trọng nhất nếu chỉ dùng Last-Writer-Wins (LWW) hoặc Ledger Replay ngây thơ:
+
+### 1.1. Cạm bẫy LWW trên Bộ Đếm (Counters) $\rightarrow$ Âm kho & Bùa phép "Nạp khống"
+- **Sai lầm**: Đưa các trường đếm (`TotalQuantity`, `Points`) vào payload đồng bộ dạng LWW hoặc cố tình replay ledger khi hai cụm cùng chạy offline.
+- **Hậu quả thực tế**: Hai cụm cùng đổi cạn quà trên kệ $\rightarrow$ Khi kết nối lại, kho bị đổi vượt (over-redemption) và âm thực tế. Hệ thống buộc phải tự chế bản ghi `SystemReplenish` nạp khống ảo để phương trình toán học cân bằng.
+- **Giải pháp chuẩn**: **Phân bổ hạn ngạch (Inventory Quota Partitioning)**. Cấp hạn mức độc lập cho từng cụm (`AssignedQuota`). Mỗi cụm chỉ trừ trong quota của mình, không bao giờ chia sẻ chung một bộ đếm khi mất mạng.
+
+### 1.2. Cạm bẫy Gói tin đến lệch pha (Out-Of-Order Causal Ordering) $\rightarrow$ Thu hồi quà oan
+- **Sai lầm**: Gói đổi quà (Redeem) đến trước gói tích điểm (Earn). Cụm nhận thấy điểm âm liền vội vàng kích hoạt thu hồi quà (`GiftRecallBySync`). Sau đó gói tích điểm mới tới thì quà đã bị thu hồi vô cớ, tạo ra tồn kho ma và điểm ảo.
+- **Giải pháp chuẩn**: **Hàng đợi phụ thuộc nhân quả (Causal Dependency Staging)**:
+  - Gói phụ thuộc phải đính kèm `PrecedingTransactionId` hoặc `RequiredVersion`.
+  - Nếu bản ghi tiền đề chưa tồn tại ở DB nhận, **tuyệt đối không kích hoạt giải quyết xung đột hay thu hồi quà ngay**. Đẩy gói tin vào hàng đợi chờ (`sync_inbox_pending`) với trạng thái `WaitingDependency` và lên lịch retry sau.
+
+---
+
+## 2. Luật Chống Dội Ngược (Anti-Echo Law) & Tránh Vỡ Change Tracker
+
+1. **Anti-Echo Law**:
+   - Tầng tiếp nhận (Inbox Resolver) ghi dữ liệu trực tiếp qua Unit of Work (`IRepositoryWrapper`).
+   - **Tuyệt đối không gọi qua Application Services nghiệp vụ thông thường**, vì Application Service sẽ tự động sinh tiếp Outbox packet ngược lại, tạo thành vòng lặp bão đồng bộ vô tận giữa các node.
+2. **EF Core Identity Map Crash trên Replay**:
+   - Khi nhận gói tin phát lại (replay), Identity Map của `DbContext` sẽ ném ngoại lệ ngay trong bộ nhớ trước khi câu lệnh SQL chạm tới Database Unique Constraint.
+   - Luôn thực hiện kiểm tra tồn tại (`AnyAsync` hoặc lookup) trước khi mở Transaction và chèn bản ghi.
+
+---
+
+## 3. Bảo Toàn Immutable Audit Snapshot Giữa Các Cụm
 
 Khi đồng bộ các giao dịch tài chính hoặc kho giữa các cụm độc lập:
 - Không bao giờ tính toán lại số dư sau thao tác tại cụm nhận.
@@ -27,7 +58,25 @@ public class TransactionSyncPayload
 
 ---
 
-## 2. Outbox Batching Và Chống Bão Đồng Bộ (Outbox Explosion)
+## 4. Chuẩn Vận Chuyển Air-Gapped (Đồng Bộ Qua File / USB)
+
+Khi hai cụm hoàn toàn không có internet và phải chuyển gói đồng bộ bằng file vật lý:
+
+1. **Định dạng Streaming `.jsonl.gz`**:
+   - **Dòng 1 (Header)**: Chứa metadata `{ "schemaVersion": 1, "originClusterId": "...", "targetClusterId": "..." }`.
+   - **Dòng 2..n+1 (Envelopes)**: Mỗi dòng là đúng một JSON envelope thô (enum định dạng số nguyên).
+   - **Dòng n+2 (Trailer)**: Chứa tổng số dòng, checksum và chữ ký `{ "messageCount": n, "checksum": "...", "signature": "..." }`.
+2. **Quy tắc tính Checksum an toàn với jsonb**:
+   - Băm SHA-256 trên **chuỗi byte UTF-8 của dải dòng envelope thô** (từ dòng 2 đến n+1), mỗi dòng kết thúc bằng `\n`.
+   - **Tuyệt đối không parse lại `Body` jsonb để tính hash**, vì PostgreSQL/jsonb tự động sắp xếp lại thứ tự thuộc tính làm sai lệch mã băm.
+3. **Xác thực bảo mật**:
+   - Ký trailer bằng HMAC-SHA256 với secret của cụm phát.
+   - Cụm nhận kiểm tra bằng `CryptographicOperations.FixedTimeEquals` để chống tấn công Timing Attack.
+   - Nếu Checksum hoặc Signature sai: **Từ chối toàn bộ file ngay lập tức (HTTP 400)**, không ghi bất kỳ dòng nào vào cơ sở dữ liệu.
+
+---
+
+## 5. Outbox Batching Và Chống Bão Đồng Bộ (Outbox Explosion)
 
 Khi một giao dịch tác động lên nhiều entity con, gom nhóm message Outbox trước khi gửi đi để tránh làm sập đầu nhận.
 
@@ -38,7 +87,7 @@ Nguyên tắc xử lý:
 
 ---
 
-## 3. Idempotent Consumer & Xử Lý Out-Of-Order
+## 6. Idempotent Consumer & Xử Lý Out-Of-Order
 
 Mạng phân tán có thể chuyển phát tin nhắn trùng lặp hoặc sai thứ tự thời gian.
 
@@ -46,7 +95,7 @@ Cấu trúc kiểm tra tính bất biến:
 ```csharp
 public async Task ProcessSyncMessageAsync(TransactionSyncPayload payload, CancellationToken ct)
 {
-    // Kiểm tra đã xử lý qua bảng SyncHistory hoặc IdempotencyKey
+    // 1. Kiểm tra đã xử lý qua bảng SyncHistory hoặc IdempotencyKey
     bool alreadyProcessed = await repository.ExistsAsync<SyncHistory>(
         x => x.OriginClusterId == payload.OriginClusterId && x.TransactionId == payload.TransactionId,
         ct);
@@ -59,7 +108,7 @@ public async Task ProcessSyncMessageAsync(TransactionSyncPayload payload, Cancel
 
     await using var tx = await repository.BeginTransactionAsync(ct);
     
-    // Áp dụng dữ liệu và ghi nhận SyncHistory trong cùng transaction
+    // 2. Ghi nhận dữ liệu và SyncHistory trong cùng transaction
     await ApplySyncDataAsync(payload, ct);
     await repository.AddAsync(new SyncHistory
     {
@@ -74,7 +123,7 @@ public async Task ProcessSyncMessageAsync(TransactionSyncPayload payload, Cancel
 
 ---
 
-## 4. Cơ Chế Retry Khi Gặp Lỗi Đối Tác
+## 7. Cơ Chế Retry Khi Gặp Lỗi Đối Tác
 
 Không đánh dấu thất bại vĩnh viễn với các lỗi tạm thời hoặc lỗi phụ thuộc dữ liệu (kể cả HTTP 400 từ đối tác).
 
@@ -88,6 +137,8 @@ Chiến lược retry:
 ## Done when:
 - Dữ liệu đồng bộ giữa các cụm bảo tồn 100% snapshot gốc mà không làm sai lệch audit.
 - Tầng tiếp nhận có cơ chế chống trùng lặp Idempotency và chạy an toàn trong transaction.
+- Triệt tiêu hoàn toàn rủi ro bán vượt kho nhờ cơ chế hạn ngạch và loại bỏ bẫy thu hồi quà oan bằng hàng đợi phụ thuộc.
+- File sync air-gapped tuân thủ stream `.jsonl.gz`, tính hash raw bytes và xác thực constant-time.
 
 ## Next step:
 - Kiểm tra kịch bản mất kết nối mạng giữa hai cụm và phục hồi đồng bộ tự động.

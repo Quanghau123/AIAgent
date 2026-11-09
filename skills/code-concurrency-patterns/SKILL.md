@@ -1,10 +1,13 @@
 ---
-description: Chiến lược xử lý đồng thời, Atomic CAS, hàng đợi cục bộ và phân tán
+name: code-concurrency-patterns
+description: Chiến lược xử lý đồng thời, Atomic CAS, hàng đợi cục bộ và phân bổ hạn ngạch đa cụm
 ---
 
 # Code Concurrency Patterns
 
-Skill này cung cấp các pattern xử lý tranh chấp tài nguyên và đồng thời (concurrency) cao trong kiến trúc .NET và cơ sở dữ liệu.
+Skill này cung cấp các pattern xử lý tranh chấp tài nguyên và đồng thời (concurrency) cao trong kiến trúc .NET, cơ sở dữ liệu và hệ thống phân tán.
+
+---
 
 ## 1. Ma Trận Quyết Định Giải Pháp Đồng Thời
 
@@ -16,6 +19,7 @@ Chọn phương án dựa trên bản chất tài nguyên, quy mô và độ tr�
 | **In-Memory Queue** | Cục bộ 1 instance | Không đáng kể | Chỉ bảo vệ trong phạm vi 1 process | Rate limit cục bộ, cache stampede |
 | **Hybrid Admission** | RAM instance $\rightarrow$ Redis | Trung bình | Cần quản lý vòng đời lease trong RAM | Giảm tải cho Distributed Lock |
 | **Distributed Lock** | Đa instance qua Redis | Cao (nhiều roundtrip) | Lock starvation, network partition, timeout | Đổi quà có giỏ hàng, transaction dài |
+| **Quota Partitioning** | Đa cụm Offline / Cloud | Cực thấp tại chỗ | Hết quota sớm ở 1 cụm dù cụm khác còn | Sự kiện onsite, air-gapped, mạng chập chờn |
 
 ---
 
@@ -44,9 +48,24 @@ Nguyên tắc bắt buộc:
 
 ---
 
-## 3. Hybrid Admission Queue (Xếp Hàng Nội Bộ Trước RedLock)
+## 3. Phân Bổ Hạn Ngạch Độc Lập Cho Hệ Thống Đa Cụm (Quota Partitioning)
 
-Khi nhiều luồng trên cùng một instance tranh chấp một khóa phân tán, xếp hàng nội bộ trong RAM trước khi gọi ra Redis.
+### Bài học thực tế:
+Theo định lý CAP, khi hai cụm mạng bị chia cắt, không thể dùng chung một bộ đếm tồn kho. Nếu cả hai cùng bán cạn kho trong lúc mất mạng, bán vượt (over-redemption) chắc chắn xảy ra. Việc cố tình gộp kho sau sự kiện chỉ dẫn đến nạp khống ảo hoặc thu hồi sai.
+
+### Cơ chế phân bổ:
+1. **Chia nhỏ hạn ngạch trước sự kiện**:
+   - Kho tổng có 1.000 phần quà $\rightarrow$ Cụm Cloud cấp quota 600, Cụm Onsite sự kiện cấp quota 400 (`AssignedQuota = 400`).
+2. **Thực thi Atomic CAS cục bộ**:
+   - Mỗi cụm chỉ trừ vào hạn ngạch độc lập của chính mình (`LocalRemainingQuota`).
+   - Khi hết quota cục bộ, quầy onsite báo hết hàng tại quầy.
+3. **Kết quả**: Triệt tiêu 100% rủi ro âm kho và không bao giờ phải chạy script sửa dữ liệu sau sự kiện.
+
+---
+
+## 4. Hybrid Admission Queue (Xếp Hàng Nội Bộ Trước RedLock)
+
+Khi nhiều luồng trên cùng một instance tranh chấp một khóa phân tán, xếp hàng nội bộ trong RAM trước khi gọi ra Redis để giảm bão kết nối.
 
 ```csharp
 public sealed class ConcurrencyHandler : IConcurrencyHandler
@@ -131,9 +150,9 @@ public sealed class ConcurrencyHandler : IConcurrencyHandler
 
 ---
 
-## 4. Multi-Key Deterministic Sorting Tránh Deadlock
+## 5. Multi-Key Deterministic Sorting Tránh Deadlock
 
-Khi một thao tác cần chiếm nhiều khóa phân tán cùng lúc, bắt buộc phải sắp xếp danh sách khóa theo thứ tự bảng chữ cái.
+Khi một thao tác cần chiếm nhiều khóa phân tán cùng lúc (ví dụ đổi giỏ hàng gồm nhiều loại quà), bắt buộc phải sắp xếp danh sách khóa theo thứ tự bảng chữ cái trước khi chiếm khóa.
 
 ```csharp
 List<string> sortedKeys = keys.Distinct().OrderBy(k => k, StringComparer.Ordinal).ToList();
@@ -148,7 +167,8 @@ Nguyên tắc:
 
 ## Done when:
 - Chiến lược đồng thời được chọn đúng ma trận trade-off.
-- Mọi thao tác tranh chấp tồn kho dùng atomic CAS hoặc có Local Admission Queue trước RedLock.
+- Mọi thao tác tranh chấp tồn kho dùng atomic CAS, phân bổ hạn ngạch hoặc có Local Admission Queue trước RedLock.
+- Tuyệt đối không dùng LWW hay chia sẻ bộ đếm giữa các cụm khi mạng bị phân mảnh.
 
 ## Next step:
 - Kiểm tra tính chịu tải của truy vấn bên trong critical section bằng test tải đồng thời.

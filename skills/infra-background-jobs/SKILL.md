@@ -1,11 +1,11 @@
 ---
 name: infra-background-jobs
-description: "Cẩm nang xây dựng Background Jobs và Workers chuẩn sản xuất: quản lý scope an toàn, sử dụng PeriodicTimer, chống lặp qua Idempotency và xử lý graceful shutdown."
+description: "Cẩm nang xây dựng Background Jobs và Workers chuẩn sản xuất: quản lý scope an toàn, sử dụng PeriodicTimer, Channel queue, Dual-Bound lock protection và phân định vai trò Node."
 ---
 
 # Production Background Jobs & Workers Playbook
 
-Skill này cung cấp các kiến trúc chuẩn để thực thi tác vụ chạy ngầm trong .NET/C#. Mục tiêu cốt lõi: **Xử lý bất đồng bộ mượt mà, quản lý Service Scope chuẩn xác, không rò rỉ bộ nhớ và không làm mất dữ liệu khi server restart.**
+Skill này cung cấp các kiến trúc chuẩn để thực thi tác vụ chạy ngầm trong .NET/C#. Mục tiêu cốt lõi: **Xử lý bất đồng bộ mượt mà, quản lý Service Scope chuẩn xác, không rò rỉ bộ nhớ, phòng chống nghẽn tắc hàng đợi và vận hành an toàn trên hệ thống Multi-Node.**
 
 ---
 
@@ -174,7 +174,91 @@ public sealed class SyncProductCatalogJob(
 
 ---
 
-## 4. Chống Queue Starvation Khi Polling Batch
+## 4. Bài Học Thực Chiến: True Bulk Over Sequential N+1 Loops
+
+### Tử huyệt từ Production:
+Khi xử lý lô Outbox, lặp tuần tự gọi network là nguyên nhân cốt lõi gây nghẽn tắc hàng đợi. Mỗi dòng tốn thêm roundtrip DB và API đối tác. Khi downstream bị chậm, lô 300 dòng ngốn hàng chục phút và làm trôi Distributed Lock (30 phút), dẫn đến các node khác chạy chồng lên nhau.
+
+### Quy tắc xử lý chuẩn:
+1. **Ưu tiên True Bulk ở tầng mạng**:
+   - Gom toàn bộ 300 bản ghi thành **1 HTTP request duy nhất** sử dụng Bulk API (như `_bulk` NDJSON trong Elasticsearch hoặc `BulkUpdate` trong DB).
+   - Thời gian thực thi giảm từ hàng trăm giây xuống dưới 1 giây.
+2. **Dual-Bound Protection (Lớp bảo vệ thứ cấp khi bắt buộc phải lặp tuần tự)**:
+   Nếu bắt buộc phải lặp từng phần tử do API đối tác không hỗ trợ bulk, bắt buộc áp dụng 2 chốt chặn:
+
+```csharp
+TimeSpan requestTimeout = TimeSpan.FromSeconds(30); // Cắt riêng trần cho từng item
+TimeSpan runBudget = TimeSpan.FromSeconds(600);      // Ngân sách tối đa của cả lượt chạy
+long startedTimestamp = Stopwatch.GetTimestamp();
+
+foreach (var item in batchItems)
+{
+    // Chốt 1: Kiểm tra ngân sách ở ĐẦU vòng lặp để item đang chạy luôn hoàn tất
+    // và lệnh SaveChangesAsync cuối lô luôn được thực thi trước khi mất Lock phân tán
+    if (Stopwatch.GetElapsedTime(startedTimestamp) >= runBudget)
+    {
+        logger.LogWarning("Đã hết ngân sách thời gian lượt chạy ({Budget}s), nhường lượt sau", runBudget.TotalSeconds);
+        break;
+    }
+
+    // Chốt 2: Timeout từng item bằng Linked CancellationTokenSource riêng
+    using var itemCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+    itemCts.CancelAfter(requestTimeout);
+
+    try
+    {
+        await ProcessSingleItemAsync(item, itemCts.Token);
+        item.MarkSuccess();
+    }
+    catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+    {
+        if (itemCts.IsCancellationRequested)
+        {
+            // Downstream bị treo quá 30s: Đánh dấu retry cho item này và NGẮT LƯỢT NGAY
+            item.MarkFailed($"Timeout sau {requestTimeout.TotalSeconds}s");
+            break;
+        }
+        item.MarkFailed(ex.Message);
+    }
+}
+
+await dbContext.SaveChangesAsync(cancellationToken);
+```
+
+---
+
+## 5. Kiến Trúc Multi-Node & Phân Chia Vai Trò Nút Chạy
+
+Khi triển khai nhiều node server sau Load Balancer:
+
+### 5.1. Phân định vai trò bằng Enum (Numbered from 1):
+```csharp
+public enum RuntimeNodeRole
+{
+    Api = 1,
+    JobWorker = 2,
+    MqttWorker = 3,
+    RefreshTokenWorker = 4,
+    DatabaseInitializer = 5
+}
+```
+*Lưu ý: Bắt buộc đánh số từ 1, không để giá trị 0 làm member hợp lệ để tránh cấu hình lỗi tự bind ngầm.*
+
+### 5.2. Tách biệt Client/Storage Registration và Server Registration:
+- Mọi node đều đăng ký Client/Storage của Job Scheduler (để bất kỳ node API nào cũng có thể enqueue job).
+- Chỉ node mang vai trò `JobWorker` mới gọi kích hoạt Processing Server (`AddHangfireServer()`).
+
+### 5.3. Cảnh báo SPOF và Định hướng High Availability (HA):
+- **Cạm bẫy cấu hình tĩnh (`.env`)**: Gán cứng vai trò `JobWorker` cho 1 máy chủ duy nhất sẽ biến máy đó thành **Single Point of Failure (SPOF)**. Khi máy đó sập, toàn bộ background processing ngừng trệ.
+- **Giải pháp HA bền vững**: Triển khai cơ chế **Bầu trưởng nhóm động (Dynamic Leader Election)** qua Redis Distributed Lock có heartbeat hoặc Database Advisory Lock. Mọi node đều có mã nguồn worker, khi Leader chết, node khác tự động thăng cấp thành Leader.
+
+### 5.4. Phân lập Cụm Online vs Offline (Edge):
+- Cụm Offline (quầy sự kiện) vẫn cần `JobWorker` để chạy các job index nội bộ (như Elasticsearch Outbox).
+- Khi ở chế độ `Offline`, các job gọi đối tác bên ngoài (ERP, CRM) phải được dọn dẹp bằng `RecurringJob.RemoveIfExists(...)` để tránh gửi đúp dữ liệu hoặc cộng thưởng hai lần.
+
+---
+
+## 6. Chống Queue Starvation Khi Polling Batch
 
 Khi background worker quét bảng database để xử lý batch các bản ghi Pending, việc chỉ sắp xếp theo `.OrderBy(x => x.CreatedAt)` là lỗi nghiêm trọng.
 Nếu một bản ghi bị lỗi lặp đi lặp lại, nó luôn có `CreatedAt` cũ nhất nên luôn nằm đầu batch.
@@ -196,7 +280,7 @@ var pendingItems = await context.OutboxMessages
 
 ---
 
-## 5. Xử Lý Poison Message & Bẫy Thất Bại
+## 7. Xử Lý Poison Message & Bẫy Thất Bại
 
 Khi một message bị lỗi:
 1. **Exponential Backoff:** Giãn cách thời gian thử lại (`NextAttemptAt = DateTime.UtcNow.AddMinutes(Math.Pow(2, retryCount))`).
@@ -206,16 +290,23 @@ Khi một message bị lỗi:
 
 ---
 
-## 6. Checklist Tự Kiểm Tra Trước Khi Triển Khai
+## 8. Checklist Tự Kiểm Tra Trước Khi Triển Khai
 
 - [ ] Worker có inject nhầm Scoped Service vào Constructor không?
 - [ ] Vòng lặp `while` có kiểm tra `stoppingToken.IsCancellationRequested` không?
 - [ ] Khối `try-catch` có bao bọc logic thực thi bên trong vòng lặp để tránh chết Worker không?
 - [ ] Tác vụ định kỳ có cơ chế chống chạy đè lên nhau (Mutex hoặc Distributed Lock) không?
+- [ ] Xử lý lô có ưu tiên Bulk network API thay vì vòng lặp N+1 không?
+- [ ] Khi lặp tuần tự, có áp dụng Dual-Bound Protection (Linked CancellationTokenSource + Run Budget) không?
 - [ ] Khi server nhận lệnh tắt (`SIGTERM`), worker có kết thúc êm đẹp không?
+
+---
 
 ## Done when:
 - Mã nguồn Worker hoặc Background Job tuân thủ đầy đủ quản lý Service Scope và graceful shutdown.
+- Các background worker tuân thủ nguyên tắc True Bulk ở tầng mạng, loại bỏ nguy cơ nghẽn tắc tuần tự N+1.
+- Áp dụng đầy đủ Dual-Bound Protection khi lặp tuần tự để bảo vệ Distributed Lock của hệ thống.
+- Kiến trúc Multi-Node phân tách rành mạch vai trò và có chiến lược loại bỏ điểm chết đơn lẻ (SPOF).
 
 ## Next step:
 - Kiểm tra tính ổn định qua Unit Test giả lập CancellationToken hoặc chuyển sang bước verify.

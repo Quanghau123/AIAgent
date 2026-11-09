@@ -1,6 +1,6 @@
 ---
 name: code-repository
-description: "Guide Repository and Unit of Work patterns, projections, queries, transactions, and pagination."
+description: "Guide Repository and Unit of Work patterns, projections, queries, transactions, pagination, and transactional audit boundaries."
 ---
 
 # Pattern Repository / Unit of Work
@@ -31,6 +31,7 @@ description: "Guide Repository and Unit of Work patterns, projections, queries, 
 - Dùng `isAsNoTracking: true` cho toàn bộ query chỉ đọc để tối ưu bộ nhớ.
 - Dùng `AnyAsync(...)` để kiểm tra tồn tại, tuyệt đối không dùng `CountAsync() > 0`.
 - Tất cả thao tác DB dùng async method và forward `CancellationToken`.
+- Không `.ToListAsync()` rồi mới filter/sort/search trong bộ nhớ C# nếu có thể đẩy xuống DB.
 
 ---
 
@@ -89,44 +90,26 @@ public async Task<EntityResponse> GetDetailAsync(Guid id, CancellationToken ct)
 Entity entity = mapper.Map<Entity>(request);
 await unitOfWork.Repository<Entity>().AddAsync(entity, ct);
 
-// Cập nhật một bản ghi
+// Cập nhật một bản ghi (giữ nguyên tracking instance)
 Entity entity = await unitOfWork.Repository<Entity>()
     .Find(x => x.Id == id)
     .FirstOrDefaultAsync(ct) ?? throw new NotFoundException();
 mapper.Map(request, entity);
 await unitOfWork.Repository<Entity>().UpdateAsync(entity, ct);
 
+// Xóa hàng loạt
+var entities = await unitOfWork.Repository<Entity>()
+    .Find(x => ids.Contains(x.Id)).ToListAsync(ct);
+await unitOfWork.Repository<Entity>().DeleteRangeAsync(entities, ct);
+
 // Xử lý hàng loạt (Bulk Execution)
 await unitOfWork.Repository<Entity>()
     .Find(x => x.Status == EntityStatus.Pending && x.ExpiredAt < DateTime.UtcNow)
     .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, EntityStatus.Expired), ct);
-```
 
----
-
-## Filter, Search, Sort & Stable Pagination
-
-```csharp
-public async Task<PaginationResponse<EntityResponse>> SearchAsync(
-    QueryContainer request, CancellationToken ct)
-{
-    IQueryable<EntityResponse> query = unitOfWork.Repository<Entity>()
-        .Find(isAsNoTracking: true)
-        .ProjectTo<EntityResponse>(mapper.ConfigurationProvider);
-
-    if (request.Filter is { Count: > 0 }) query = query.ApplyFilter(request.Filter);
-    if (!string.IsNullOrWhiteSpace(request.SearchKeyword))
-    {
-        query = query.ApplySearch(request.SearchKeyword, request.SearchFields, request.Filter?.Keys.ToArray());
-    }
-
-    // Luôn thêm Id làm tie-breaker ổn định cho phân trang
-    query = string.IsNullOrWhiteSpace(request.SortQuery)
-        ? query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
-        : query.ApplySort($"{nameof(EntityResponse.CreatedAt)} desc", request.SortQuery);
-
-    return await query.ToPagedListAsync(request.Current, request.PageSize, cancellationToken: ct);
-}
+await unitOfWork.Repository<Entity>()
+    .Find(x => x.CreatedAt < cutoff)
+    .ExecuteDeleteAsync(ct);
 ```
 
 ---
@@ -161,10 +144,116 @@ catch
 
 ---
 
+## Filter, Search, Sort & Stable Pagination
+
+```csharp
+public async Task<PaginationResponse<EntityResponse>> SearchAsync(
+    QueryContainer request, CancellationToken ct)
+{
+    IQueryable<EntityResponse> query = unitOfWork.Repository<Entity>()
+        .Find(isAsNoTracking: true)
+        .ProjectTo<EntityResponse>(mapper.ConfigurationProvider);
+
+    if (request.Filter is { Count: > 0 }) query = query.ApplyFilter(request.Filter);
+    if (!string.IsNullOrWhiteSpace(request.SearchKeyword))
+    {
+        query = query.ApplySearch(request.SearchKeyword, request.SearchFields, request.Filter?.Keys.ToArray());
+    }
+
+    // Luôn thêm Id làm tie-breaker ổn định cho phân trang
+    query = string.IsNullOrWhiteSpace(request.SortQuery)
+        ? query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+        : query.ApplySort($"{nameof(EntityResponse.CreatedAt)} desc", request.SortQuery);
+
+    return await query.ToPagedListAsync(request.Current, request.PageSize, cancellationToken: ct);
+}
+```
+
+### Search with Summary
+Nếu cần tính summary tổng quan chưa lọc, tính summary trên `query` trước khi áp dụng `ApplyFilter`:
+```csharp
+var summary = new SearchSummaryResponse
+{
+    Total = await query.CountAsync(ct),
+    Active = await query.CountAsync(x => x.Status == EntityStatus.Active, ct)
+};
+```
+
+---
+
+## Bảng Toán Tử Lọc (Filter Operators Guide)
+
+| Operator | Ý nghĩa | Ví dụ áp dụng |
+|---|---|---|
+| `$eq` | Bằng chính xác | `filter.Status=$eq:Active` |
+| `$null` | Trường null hoặc rỗng | `filter.DeletedAt=$null` |
+| `$in` | Nằm trong danh sách | `filter.Id=$in:a,b,c` |
+| `$gt` / `$gte` | Lớn hơn / Lớn hơn hoặc bằng | `filter.Amount=$gte:100` |
+| `$lt` / `$lte` | Nhỏ hơn / Nhỏ hơn hoặc bằng | `filter.Amount=$lte:500` |
+| `$btw` | Nằm trong khoảng [A, B] | `filter.CreatedAt=$btw:2026-01-01,2026-12-31` |
+| `$ilike` | Tìm kiếm mờ không phân biệt hoa thường | `filter.Name=$ilike:heineken` |
+| `$sw` | Bắt đầu bằng | `filter.Code=$sw:VOUCHER` |
+| `$not` | Phủ định toán tử | `filter.Status=$not:$eq:Active` |
+
+---
+
+## ApplySearch & ApplySort Conventions
+
+1. **ApplySearch**:
+   - Nếu `SearchFields` null, auto-discover các trường string theo convention.
+   - Luôn truyền `request.Filter?.Keys.ToArray()` vào tham số loại trừ để tránh áp dụng trùng lặp điều kiện.
+2. **ApplySort**:
+   - Hỗ trợ format `"FieldName desc"` hoặc `"FieldName asc"`.
+   - Luôn thêm tie-breaker `.ThenBy(x => x.Id)` để kết quả phân trang không bị tráo đổi bản ghi.
+
+---
+
+## Chiến Lược Phân Trang (Pagination Strategy)
+
+1. **Offset Pagination (`Skip`/`Take`)**:
+   - Phù hợp với màn hình CMS/Admin thông thường cần nhảy trang bất kỳ.
+   - Hạn chế: Query chậm ở các trang quá sâu (`Offset > 50.000`). Bắt buộc áp đặt trần `PageSize` tối đa (ví dụ 100).
+2. **Keyset / Seek Pagination (`Cursor-based`)**:
+   - Phù hợp cho Feed, Timeline, Lịch sử giao dịch hoặc Volume dữ liệu cực lớn.
+   - Sử dụng điều kiện `WHERE Id < lastSeenId ORDER BY Id DESC TAKE PageSize`.
+
+---
+
+## Guardrails Cho Query Phức Tạp & Tránh Chậm Trễ
+
+1. **Cartesian Explosion**:
+   - Khi load nhiều collection con, tránh dùng nhiều `Include(...)` trong một câu lệnh query lớn. Cân nhắc tách query hoặc dùng `AsSplitQuery()`.
+2. **Lazy Loading**:
+   - Tránh bật Lazy Loading ngầm vì rất dễ gây bão N+1 query. Ưu tiên Explicit Loading hoặc Projection.
+3. **Raw SQL Guardrails**:
+   - Chỉ dùng Raw SQL khi ORM không translate được hoặc cần tối ưu đặc biệt.
+   - Bắt buộc dùng tham số (`FromSqlInterpolated` hoặc parameters), tuyệt đối không nối chuỗi input trực tiếp.
+
+---
+
+## Domain Extension Methods On Unit Of Work
+
+Thay vì tạo hàng loạt custom repository con rải rác, mở rộng domain query qua Extension Method:
+
+```csharp
+public static class CustomerRepositoryExtensions
+{
+    public static async Task<bool> IsCustomerActiveAsync(
+        this IRepositoryWrapper unitOfWork, Guid customerId, CancellationToken ct = default)
+    {
+        return await unitOfWork.Repository<Customer>()
+            .Find(x => x.Id == customerId && x.Status == CustomerStatus.Active)
+            .AnyAsync(ct);
+    }
+}
+```
+
+---
+
 ## Things to Avoid
 
 | Rule | Why |
-| --- | --- |
+|---|---|
 | Inject DbContext trực tiếp vào service | Phá vỡ trừu tượng Unit of Work |
 | Ghi State Audit hoặc Outbox sau khi đã commit transaction | Gây mất log nếu server crash hoặc đứt mạng |
 | Load full entity để map read-only response | Lãng phí RAM và kéo thừa cột từ DB |
@@ -172,11 +261,16 @@ catch
 | Lặp update/delete từng item trong vòng for | Gây ra bão roundtrip mạng xuống database |
 | Phân trang thiếu tie-breaker `.ThenBy(x => x.Id)` | Dữ liệu bị lặp hoặc mất bản ghi giữa các trang |
 | Dùng `Include` chỉ để DTO có field khi dùng `ProjectTo` | AutoMapper tự sinh SQL JOIN tối ưu |
+| Nối chuỗi trong Raw SQL | Lỗ hổng bảo mật nghiêm trọng SQL Injection |
 | Quên truyền `CancellationToken` xuống repository | Làm rò rỉ tài nguyên DB khi client ngắt kết nối |
+| Tăng PageSize vô hạn để né bài toán pagination | Bùng nổ RAM và làm nghẽn I/O database |
+
+---
 
 ## Done when:
 - Các thao tác truy cập cơ sở dữ liệu qua Repository/UnitOfWork tuân thủ đúng projection, no-tracking và async cancellation.
 - Mọi thao tác ghi audit nghiệp vụ và outbox đều nằm gọn trong ranh giới Transaction của nghiệp vụ chính.
+- Pipeline phân trang có đầy đủ tie-breaker, filter operators chuẩn và xử lý an toàn query phức tạp.
 
 ## Next step:
 - Kiểm tra tính toàn vẹn của dữ liệu bằng unit test hoặc integration test với rollback giả lập.
