@@ -60,7 +60,7 @@ execution context cần thiết, không phải mismatch branch.
 - Khi phase hiện tại đụng tới DTO/projection/response, load `automapper`; nếu project dùng AutoMapper cho list/search/query thì ưu tiên `ProjectTo<TResponse>` theo convention
 - Khi phase hiện tại đụng tới service registration/lifetime/wiring, load `dependency-injection`
 - Khi phase hiện tại đụng tới job/worker/recurring/background processing, load `background-jobs`
-- Khi phase hiện tại đụng tới caching, load `cache`; nếu xuống mức Redis key/lock/pubsub thì load thêm `redis`
+- Khi phase hiện tại đụng tới caching, load `cache`; nếu xuống mức Redis key/lock/pubsub thì load thêm `infra-redis`
 - Khi phase hiện tại đụng tới search document/index/bulk indexing, load `elasticsearch`
 - Khi phase hiện tại đụng tới upload/download/object storage, load `file-storage`
 - Khi phase hiện tại đụng tới logging/observability, load `logging`
@@ -68,7 +68,7 @@ execution context cần thiết, không phải mismatch branch.
 - Khi phase hiện tại đụng tới request validator/business validation boundary, load `validations`
 - Khi phase hiện tại tạo/tách module/thư mục/file, load `module-structure`
 - Khi phase hiện tại thay đổi business rule/validation/idempotency/state/query quan trọng, load `unit-test`
-- Khi behavior/end-to-end flow thay đổi, load `new-flow-output`, `test-guide-output`, và `delivery-report`
+- Khi behavior/end-to-end flow thay đổi, load `new-flow-output`, `flow-test-guide-output`, và `delivery-report`
 - Khi build lỗi do lock `bin/obj`/compiler server/generated files, load `dotnet-build-recovery`
 - Không cần ép nạp tất cả skill ở mọi phase; chỉ nạp những skill thực sự liên quan
 ## Workflow
@@ -99,7 +99,7 @@ Trước khi đọc plan hoặc viết code:
 - Kiểm tra các annotation của user trong plan.md
 - Xác định phase nào đã được tick `[x]` — bắt đầu từ phase đầu tiên chưa tick
 - Đọc kỹ các file liên quan trong codebase trước khi viết bất kỳ thứ gì
-- Tóm tắt rule/convention áp dụng, impact, risk, pattern/code có sẵn để reuse, và lý do phase hiện tại đủ nhỏ để review/test
+- Tóm tắt rule/convention áp dụng, impact, flow-risk, pattern/code có sẵn để reuse, và lý do phase hiện tại đủ nhỏ để review/test
 
 ### Step 2 — Implement one phase
 

@@ -480,3 +480,4 @@ docs/workinglog/
 
 # Project records remain local. Public templates, references and top-level generic docs stay tracked.
 docs/*/*/
+!docs/references/**

@@ -142,7 +142,7 @@ Không chuyển sang phase tiếp theo nếu trạng thái test/report của pha
 ## Build Và Test
 
 - Chạy test/build nhỏ nhất liên quan trước, rồi mới mở rộng nếu cần.
-- Nếu lệnh build/test .NET lỗi do lock thư mục build output, `MSBuild`, `VBCSCompiler`, file read-only hoặc generated files, dùng skill `dotnet-build-recovery`.
+- Nếu lệnh build/test .NET lỗi do lock thư mục build output, `MSBuild`, `VBCSCompiler`, file read-only hoặc generated files, dùng skill `infra-dotnet-build-recovery`.
 - Không lặp lại nhiều lệnh build ngẫu nhiên khi chưa xử lý lock/build server.
 - Nếu không verify được, ghi nguyên nhân vào `docs/report/*` với command đã chạy và lỗi chính.
 - Trên Windows/PowerShell, ưu tiên patch nhỏ bằng tool patch chuẩn; nếu shell encoding/newline làm hỏng patch, dùng edit script exact-match, kiểm tra diff ngay sau đó và ghi lại trong report nếu có rủi ro.

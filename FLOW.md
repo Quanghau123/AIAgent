@@ -27,25 +27,25 @@ Khi user gửi yêu cầu, phân loại bằng dấu hiệu:
 
 | Request | Dấu hiệu | Đọc thêm | Output chính |
 |---|---|---|---|
-| BA import/split | User cung cấp tài liệu BA lớn gồm nhiều module/CRUD/rule | `docs/ba/README.md`, `docs/ba/template-ba-module.md`, `docs/ba/template-ba-split-index.md`, `task-brainstorm` | Nhiều BA docs nhỏ + split index |
-| Project discovery | User muốn hiểu project, rule, convention, architecture; chưa yêu cầu code | skill `project-discovery` | Tóm tắt rule/convention/context liên quan |
-| Requirement/BA | Feature mới, yêu cầu mơ hồ, cần làm rõ nghiệp vụ | `agents/ba-analyst.md`, skills `requirements-elicitation`, `requirements-output` | `docs/requirements/*` |
-| Plan | Đã có requirement, cần chia phase/task | `agents/plan-agent.md`, skills `task-breakdown`, `plan-output` | `docs/plans/*` |
-| Design | Cần chọn kiến trúc, pattern, transaction, integration, cache, background, storage | skill `solution-design` | Design decision + trade-off + impact |
+| BA import/split | User cung cấp tài liệu BA lớn gồm nhiều module/CRUD/rule | `docs/ba/README.md`, `docs/ba/template-ba-module.md`, `docs/ba/template-ba-split-index.md`, skill `ops-solution-design` | Nhiều BA docs nhỏ + split index |
+| Project discovery | User muốn hiểu project, rule, convention, architecture; chưa yêu cầu code | skill `ops-project-discovery` | Tóm tắt rule/convention/context liên quan |
+| Requirement/BA | Feature mới, yêu cầu mơ hồ, cần làm rõ nghiệp vụ | `agents/ba-analyst.md`, skills `flow-requirements-elicitation`, `flow-requirements-output` | `docs/requirements/*` |
+| Plan | Đã có requirement, cần chia phase/task | `agents/plan-agent.md`, skills `flow-task-breakdown`, `flow-plan-output` | `docs/plans/*` |
+| Design | Cần chọn kiến trúc, pattern, transaction, integration, cache, background, storage | skill `ops-solution-design` | Design decision + trade-off + impact |
 | Implement | User yêu cầu sửa code hoặc làm một TASK-ID | `CODEX.md`, `WORKFLOW.md`, `agents/implement-agent.md`, skill kỹ thuật liên quan | Code, unit test, docs delivery liên quan |
-| Code review | User yêu cầu review hoặc sau khi implement cần tự kiểm tra sâu | skill `code-review-checklist` | Findings/checklist + fix đề xuất |
-| API/controller | Chạm endpoint, route, request binding, response wrapper, permission, success/error message | skills `api-design`, `message-convention` | Controller/API đúng convention |
-| Entity/schema/query | Chạm entity, ORM config, DbContext/session, relationship, query DB | skills `ef-core`, `repository` nếu phù hợp stack | Code schema/query + migration note nếu schema đổi |
-| Module/folder | Tạo/tách module, di chuyển file, chọn bounded context | skill `module-structure` | Cấu trúc module đúng layer |
-| Service/DB access | Viết service có repository/transaction/query/filter/exception/business error | skills `repository`, `dependency-injection`; thêm `validations`, `message-convention` nếu có rule input/business/error | Service đúng pattern |
-| Unit test | Logic nghiệp vụ, validation, idempotency, state transition, query/filter/message | skills `unit-test`; thêm `message-convention` nếu test message/error contract | Unit test focused |
-| Build recovery | Build/test lỗi lock output, build server, compiler server, generated files | skill `dotnet-build-recovery` nếu là .NET | Cleanup/verify theo quy trình |
-| Old flow | Trace flow cũ, debug call chain, compare/migrate/backward compatibility | `agents/old-flow-analyst.md`, skill `old-flow-analysis` | `docs/old_flows/*` hoặc phân tích trực tiếp |
-| New flow | Behavior hoặc end-to-end flow thay đổi sau implement | skill `new-flow-output` | `docs/new_flows/*` |
-| Test guide | Cần manual verification, seed/mock/stub, evidence | skill `test-guide-output` | `docs/Test/*` |
-| Delivery report | Kết thúc task/phase hoặc cần status | skill `delivery-report` | `docs/report/*` |
-| Risk | User yêu cầu ghi nhận risk/open decision | skill `risk` | `docs/risks/*` |
-| Humanize | Rewrite text bớt AI/robotic/tự nhiên hơn | skill `humanizer` | Text đã rewrite |
+| Code review | User yêu cầu review hoặc sau khi implement cần tự kiểm tra sâu | skill `ops-code-review-checklist` | Findings/checklist + fix đề xuất |
+| API/controller | Chạm endpoint, route, request binding, response wrapper, permission, success/error message | skills `code-api-design`, `ops-message-convention` | Controller/API đúng convention |
+| Entity/schema/query | Chạm entity, ORM config, DbContext/session, relationship, query DB | skills `code-ef-core`, `code-repository` nếu phù hợp stack | Code schema/query + migration note nếu schema đổi |
+| Module/folder | Tạo/tách module, di chuyển file, chọn bounded context | skill `code-module-structure` | Cấu trúc module đúng layer |
+| Service/DB access | Viết service có repository/transaction/query/filter/exception/business error | skills `code-repository`, `code-dependency-injection`; thêm `code-validations`, `ops-message-convention` nếu có rule input/business/error | Service đúng pattern |
+| Unit test | Logic nghiệp vụ, validation, idempotency, state transition, query/filter/message | skills `code-unit-test`; thêm `ops-message-convention` nếu test message/error contract | Unit test focused |
+| Build recovery | Build/test lỗi lock output, build server, compiler server, generated files | skill `infra-dotnet-build-recovery` nếu là .NET | Cleanup/verify theo quy trình |
+| Old flow | Trace flow cũ, debug call chain, compare/migrate/backward compatibility | `agents/old-flow-analyst.md`, skill `flow-old-flow-analysis` | `docs/old_flows/*` hoặc phân tích trực tiếp |
+| New flow | Behavior hoặc end-to-end flow thay đổi sau implement | skill `flow-new-flow-output` | `docs/new_flows/*` |
+| Test guide | Cần manual verification, seed/mock/stub, evidence | skill `flow-test-guide-output` | `docs/Test/*` |
+| Delivery report | Kết thúc task/phase hoặc cần status | skill `flow-delivery-report` | `docs/report/*` |
+| Risk | User yêu cầu ghi nhận risk/open decision | skill `flow-risk` | `docs/risks/*` |
+| Humanize | Rewrite text bớt AI/robotic/tự nhiên hơn | skill `flow-humanizer` | Text đã rewrite |
 | Prompt Guide | User hỏi cách viết prompt hoặc request quá mơ hồ | `docs/PROMPT_GUIDE.md` | Prompt mẫu đúng mục đích |
 | Simple fix / Bug nhỏ | Fix nhỏ, scope rõ, không thay đổi behavior, luồng hoặc schema | Không cần BA/brainstorm/plan. Load CODEX.md + skill kỹ thuật + code → fix → verify → update report | Code, unit test nếu có, delivery report |
 | Non-trivial feature | Thay đổi behavior, schema, rule phức tạp, nhiều module, cần permission/cache/job/background/migration | BA (nếu có business) → brainstorm → requirement → plan → user confirm plan → implement → new_flow → Test → report | Code, unit test, delivery report |
@@ -100,7 +100,7 @@ Nhận request
 Khi user đổi quyết định, clarify contract, bỏ/thêm field, đổi route, đổi filter/search hoặc đổi acceptance criteria sau khi đã tạo requirement/plan:
 
 - Dừng implement đang làm nếu thay đổi ảnh hưởng behavior/API/query/test.
-- Cập nhật tất cả artifact cùng `artifact-group-slug`: requirement, plan, risk/open decision, test guide, new flow và report nếu có.
+- Cập nhật tất cả artifact cùng `artifact-group-slug`: requirement, plan, flow-risk/open decision, test guide, new flow và report nếu có.
 - Tìm stale decision bằng keyword cũ và mới trong artifact cùng slug; ví dụ field/route/flag đã bị loại bỏ không được còn trong scope/AC/phase/test expected.
 - Nếu requirement và plan mâu thuẫn, requirement/user clarification mới nhất thắng; plan phải được cập nhật trước khi code tiếp.
 - Ghi rõ trong report phần nào đã đổi do clarification và artifact nào đã sync.
@@ -109,22 +109,22 @@ Khi user đổi quyết định, clarify contract, bỏ/thêm field, đổi rout
 
 | Artifact | Khi nào cập nhật | Skill |
 |---|---|---|
-| `docs/ba/README.md` | Index/hướng dẫn đọc BA docs theo module/feature | `project-discovery` hoặc `task-brainstorm` |
-| `docs/ba/template-ba-module.md` | Template bắt buộc cho BA module/feature/action docs | `requirements-elicitation` hoặc BA import/split |
+| `docs/ba/README.md` | Index/hướng dẫn đọc BA docs theo module/feature | `ops-project-discovery` hoặc `ops-solution-design` |
+| `docs/ba/template-ba-module.md` | Template bắt buộc cho BA module/feature/action docs | `flow-requirements-elicitation` hoặc BA import/split |
 | `docs/ba/template-ba-split-index.md` | Template bản đồ tách BA source lớn thành file nhỏ | BA import/split |
-| `docs/ba/*` | Nguồn nghiệp vụ do BA cung cấp | `project-discovery` hoặc `task-brainstorm` |
-| `docs/brainstorms/template-brainstorm.md` | Template bắt buộc cho brainstorm | `task-brainstorm` |
-| `docs/brainstorms/*` | Phân tích trước plan/implement task không-trivial | `task-brainstorm` hoặc `project-discovery` + `solution-design` |
-| `docs/requirements/*` | Requirement mới hoặc thay đổi nghiệp vụ đã được chốt | `requirements-output` |
-| `docs/plans/*` | Chia phase/task từ requirement | `plan-output` |
-| `docs/old_flows/*` | Trace/debug/migrate flow cũ | `old-flow-analysis` |
-| `docs/new_flows/template-new-flow.md` | Template bắt buộc cho new flow | `new-flow-output` |
-| `docs/new_flows/*` | Behavior/end-to-end flow thay đổi | `new-flow-output` |
-| `docs/Test/template-test-guide.md` | Template bắt buộc cho test guide/evidence | `test-guide-output` |
-| `docs/Test/*` | Có implementation cần manual verify, seed/mock/stub hoặc migration note | `test-guide-output` |
-| `docs/report/template-delivery-report.md` | Template bắt buộc cho delivery report | `delivery-report` |
-| `docs/report/*` | Kết thúc task/phase hoặc cần delivery status | `delivery-report` |
-| `docs/risks/*` | Có risk/open decision cần theo dõi | `risk` |
+| `docs/ba/*` | Nguồn nghiệp vụ do BA cung cấp | `ops-project-discovery` hoặc `ops-solution-design` |
+| `docs/brainstorms/template-brainstorm.md` | Template bắt buộc cho brainstorm | `ops-solution-design` |
+| `docs/brainstorms/*` | Phân tích trước plan/implement task không-trivial | `ops-project-discovery` + `ops-solution-design` |
+| `docs/requirements/*` | Requirement mới hoặc thay đổi nghiệp vụ đã được chốt | `flow-requirements-output` |
+| `docs/plans/*` | Chia phase/task từ requirement | `flow-plan-output` |
+| `docs/old_flows/*` | Trace/debug/migrate flow cũ | `flow-old-flow-analysis` |
+| `docs/new_flows/template-new-flow.md` | Template bắt buộc cho new flow | `flow-new-flow-output` |
+| `docs/new_flows/*` | Behavior/end-to-end flow thay đổi | `flow-new-flow-output` |
+| `docs/Test/template-test-guide.md` | Template bắt buộc cho test guide/evidence | `flow-test-guide-output` |
+| `docs/Test/*` | Có implementation cần manual verify, seed/mock/stub hoặc migration note | `flow-test-guide-output` |
+| `docs/report/template-delivery-report.md` | Template bắt buộc cho delivery report | `flow-delivery-report` |
+| `docs/report/*` | Kết thúc task/phase hoặc cần delivery status | `flow-delivery-report` |
+| `docs/risks/*` | Có risk/open decision cần theo dõi | `flow-risk` |
 ## Done Check
 
 Trước khi kết thúc một delivery task, kiểm tra:
@@ -137,7 +137,7 @@ Trước khi kết thúc một delivery task, kiểm tra:
 - Code thay đổi đúng module/layer và không kéo refactor ngoài scope.
 - Unit test focused đã thêm/cập nhật nếu có logic nghiệp vụ mới và repo có test pattern.
 - Verify focused đã chạy hoặc blocker môi trường được ghi rõ.
-- Self review đã kiểm tra quality, database, mapping/projection, performance, security, logging và hardcode/secret.
+- Self review đã kiểm tra quality, database, mapping/projection, performance, security, infra-logging và hardcode/secret.
 - Artifact consistency đã kiểm tra: requirement/plan/test/report cùng slug không còn stale route/field/decision cũ sau user clarification.
 - `docs/new_flows`, `docs/Test`, `docs/report` đã cập nhật nếu behavior thay đổi.
 - Migration note đã ghi nếu schema/entity/ORM configuration đổi.

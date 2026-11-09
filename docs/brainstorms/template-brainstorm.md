@@ -117,7 +117,7 @@ Ví dụ: `docs/brainstorms/<project-scope>/media-owner-create-brainstorm.md`.
 ## 12. Recommended Next Step
 
 - **Next step:** `<ask-user / write-requirement / write-plan / implement / blocked>`
-- **Skill tiếp theo nên dùng:** `<requirements-output / task-writing-plan / solution-design / implement-agent / N/A>`
+- **Skill tiếp theo nên dùng:** `<flow-requirements-output / flow-plan-output / ops-solution-design / implement-agent / N/A>`
 - **User confirmation required:** `<Có/Không>`
 - **Lý do:** `<ngắn gọn>`
 
@@ -126,4 +126,4 @@ Ví dụ: `docs/brainstorms/<project-scope>/media-owner-create-brainstorm.md`.
 - [ ] Tên file đúng `docs/brainstorms/<PROJECT_KEY>/<artifact-group-slug>-brainstorm.md`.
 - [ ] Không ghi đè `docs/brainstorms/template-brainstorm.md`.
 - [ ] Dùng cùng `artifact-group-slug` với BA/requirement/plan/test/report liên quan.
-- [ ] Có requirement summary, rule/convention, impact, reuse, design, task breakdown, test strategy, risk và next step.
+- [ ] Có requirement summary, rule/convention, impact, reuse, design, task breakdown, test strategy, flow-risk và next step.
