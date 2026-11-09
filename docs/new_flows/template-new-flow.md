@@ -10,7 +10,7 @@ Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-
 docs/new_flows/<PROJECT_KEY>/<artifact-group-slug>-new-flow.md
 ```
 
-Ví dụ: `docs/new_flows/ES/media-owner-create-new-flow.md`.
+Ví dụ: `docs/new_flows/<project-scope>/media-owner-create-new-flow.md`.
 
 ---
 

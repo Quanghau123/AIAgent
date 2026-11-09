@@ -1,0 +1,19 @@
+{
+  "name": "aiagent",
+  "interface": {
+    "displayName": "AIAgent"
+  },
+  "plugins": [
+    {
+      "name": "aiagent",
+      "source": {
+        "source": "url",
+        "url": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

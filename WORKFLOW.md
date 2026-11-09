@@ -1,6 +1,6 @@
 # WORKFLOW - Delivery
 
-File này mô tả quy trình delivery chung cho task implement/test/verify/report. Routing request nằm ở `FLOW.md`; danh sách skill nằm ở `agent/shared/rules/skills-routing.md`.
+File này mô tả quy trình delivery chung cho task implement/test/verify/report. Routing request nằm ở `FLOW.md`; danh sách skill nằm ở `rules/skills-routing.md`.
 
 ## Mục Tiêu
 

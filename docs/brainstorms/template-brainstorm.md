@@ -10,7 +10,7 @@ Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-
 docs/brainstorms/<PROJECT_KEY>/<artifact-group-slug>-brainstorm.md
 ```
 
-Ví dụ: `docs/brainstorms/ES/media-owner-create-brainstorm.md`.
+Ví dụ: `docs/brainstorms/<project-scope>/media-owner-create-brainstorm.md`.
 
 ---
 

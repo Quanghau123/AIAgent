@@ -27,7 +27,7 @@ Nguyên tắc chung:
 
 ## Prompt Khởi Tạo Khi Làm Ở Repo Dự Án
 
-Khi đang đứng ở repo dự án khác nhưng muốn dùng AIAgent Knowledge Base chung, hãy copy prompt mẫu trong:
+Khi muốn dùng AIAgent trong một repository khác, hãy copy prompt mẫu trong:
 
 ```text
 docs/AIAGENT_PROJECT_BOOTSTRAP_PROMPT.md
@@ -35,13 +35,12 @@ docs/AIAGENT_PROJECT_BOOTSTRAP_PROMPT.md
 
 Prompt này giúp agent hiểu rõ:
 
-- Code vẫn sửa trong repo dự án hiện tại.
-- Rule/skill/workflow lấy từ `<AIAGENT_ROOT>` do bạn điền, ví dụ `D:\works\projects\mtc\sb\AIAgent`.
-- Tài liệu dài hạn đọc/ghi trong `<AIAGENT_ROOT>\docs\<artifact-type>\<PROJECT_KEY>\`.
-- Không quét toàn bộ docs mặc định; chỉ đọc theo `PROJECT_KEY`, `artifact-group-slug`, TASK-ID, module hoặc feature liên quan.
-- File template vẫn là tài sản chung của AIAgent và không sửa nếu user không yêu cầu.
+- Code và artifact dự án chỉ được sửa trong repository hiện tại.
+- Rule, skill và workflow lấy từ bản project copy cục bộ đã bootstrap.
+- Không quét toàn bộ docs mặc định; chỉ đọc theo artifact-group-slug, TASK-ID, module hoặc feature liên quan.
+- File template và plugin core không sửa nếu owner không yêu cầu.
 
-Trước khi dùng bootstrap, luôn điền đúng `AIAgent root`; không dùng path mẫu nếu thư mục đó không tồn tại trên máy hiện tại.
+Bootstrap project copy trước khi dùng và chỉ merge thủ công các thay đổi đã được `diff` báo cáo.
 
 ---
 

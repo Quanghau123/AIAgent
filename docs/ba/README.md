@@ -27,7 +27,7 @@ docs/ba/user/user-update-ba.md
 docs/ba/<source-slug>-split-index.md
 ```
 
-Không tách máy móc nếu action quá nhỏ và không có rule/test riêng, nhưng không gom nhiều module hoặc nhiều rule phức tạp vào một file lớn. Trước khi tạo file, phải xác định rtifact-group-slug cho từng phần nhỏ để các artifact sau này có cùng prefix.
+Không tách máy móc nếu action quá nhỏ và không có rule/test riêng, nhưng không gom nhiều module hoặc nhiều rule phức tạp vào một file lớn. Trước khi tạo file, phải xác định `artifact-group-slug` cho từng phần nhỏ để các artifact sau này có cùng prefix.
 
 ## Naming Chung
 

@@ -470,13 +470,13 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
-# agent
+# Local AIAgent runtime/cache state
 .dotnet_cli_home
-
-# Local project/business docs generated per client/project (MTC, SB, etc.).
-# Keep shared AIAgent docs/templates tracked, e.g. docs/**/template-*.md.
-docs/*/*/
-
-# Orther
-\graphify-out
+graphify-out/
 docs/tdq/
+docs/workinglog/
+.archify/
+*.bak
+
+# Project records remain local. Public templates, references and top-level generic docs stay tracked.
+docs/*/*/
