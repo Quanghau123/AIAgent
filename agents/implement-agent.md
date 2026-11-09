@@ -22,6 +22,8 @@ skills:
   - infra-mqtt
   - code-validations
   - infra-redis
+  - code-concurrency-patterns
+  - infra-distributed-sync
   - code-module-structure
   - code-unit-test
   - flow-new-flow-output

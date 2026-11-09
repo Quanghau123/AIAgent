@@ -175,6 +175,24 @@ await mqttWrapper.PublishAsync(
 
 ---
 
+## MQTT 5 Shared Subscriptions Cho Multi-Worker
+
+Khi scale nhiều instance backend worker cùng subscribe một topic, mặc định MQTT broker sẽ gửi bản sao message cho TẤT CẢ các worker (fan-out).
+Điều này gây trùng lặp xử lý dữ liệu và xung đột tài nguyên.
+
+Giải pháp: Sử dụng MQTT 5 Shared Subscriptions theo cú pháp:
+```text
+$share/{group-name}/{topic-filter}
+```
+Ví dụ: `$share/ops-workers/be/ops/device/+/status/update`
+
+Quy tắc áp dụng:
+- Broker sẽ phân phối message theo vòng tròn (round-robin) cho các worker trong cùng nhóm.
+- **Ranh giới:** Chỉ dùng Shared Subscriptions cho sự kiện Idempotent hoặc không phụ thuộc thứ tự (telemetry, heartbeat, sync).
+- Khi nghiệp vụ yêu cầu thứ tự nghiêm ngặt cho từng thiết bị (như chuỗi Connect $\rightarrow$ Disconnect), phải điều hướng theo Partition Key hoặc xử lý tại một worker duy nhất.
+
+---
+
 ## Things to Avoid
 
 | Rule | Why |
@@ -184,3 +202,11 @@ await mqttWrapper.PublishAsync(
 | Hard-code topic string khắp nơi | Dễ lệch convention |
 | Dùng retain cho mọi message | Sai semantics |
 | Coi QoS là đủ để giải quyết duplicate business side effect | Không đúng ở tầng nghiệp vụ |
+| Dùng subscription thường khi scale nhiều worker | Gây duplicate message cho mọi node |
+
+## Done when:
+- Kiến trúc MQTT phân tách rõ Client, Wrapper và Application Handler.
+- Multi-worker đăng ký qua Shared Subscriptions và có scope riêng cho từng message.
+
+## Next step:
+- Kiểm tra tính ổn định khi reconnect broker và tính đúng đắn khi scale ngang worker.

@@ -174,16 +174,39 @@ public sealed class SyncProductCatalogJob(
 
 ---
 
-## 4. Xử Lý Poison Message & Bẫy Thất Bại
+## 4. Chống Queue Starvation Khi Polling Batch
 
-Khi một message bị lỗi vĩnh viễn (lỗi định dạng dữ liệu, vi phạm ràng buộc khóa ngoại):
-1. **Không retry vô hạn**: Thiết lập số lần retry tối đa (ví dụ 3 lần) kèm cơ chế Exponential Backoff.
-2. **Dead-Letter Queue (DLQ)**: Khi vượt quá số lần retry, đẩy message vào bảng hoặc queue `DeadLetterMessages` kèm lý do lỗi.
-3. **Cảnh báo (Alerting)**: Bắn cảnh báo hoặc ghi log ở mức `LogLevel.Error` để đội vận hành can thiệp thủ công.
+Khi background worker quét bảng database để xử lý batch các bản ghi Pending, việc chỉ sắp xếp theo `.OrderBy(x => x.CreatedAt)` là lỗi nghiêm trọng.
+Nếu một bản ghi bị lỗi lặp đi lặp lại, nó luôn có `CreatedAt` cũ nhất nên luôn nằm đầu batch.
+Hậu quả là hàng đợi bị chặn đứng (Head-of-Line Blocking), các bản ghi hợp lệ phía sau không bao giờ được chạy.
+
+### Chiến lược Polling 3 Tầng Chuẩn:
+```csharp
+var pendingItems = await context.OutboxMessages
+    .Where(x => x.Status == OutboxStatus.Pending
+             && x.RetryCount < MaxRetryLimit
+             && (x.NextAttemptAt == null || x.NextAttemptAt <= DateTime.UtcNow))
+    // Ưu tiên bản ghi mới chưa từng thử; bản ghi vừa thất bại bị đẩy xuống cuối
+    .OrderBy(x => x.LastAttemptAt.HasValue)
+    .ThenBy(x => x.LastAttemptAt)
+    .ThenBy(x => x.CreatedAt)
+    .Take(batchSize)
+    .ToListAsync(ct);
+```
 
 ---
 
-## 5. Checklist Tự Kiểm Tra Trước Khi Triển Khai
+## 5. Xử Lý Poison Message & Bẫy Thất Bại
+
+Khi một message bị lỗi:
+1. **Exponential Backoff:** Giãn cách thời gian thử lại (`NextAttemptAt = DateTime.UtcNow.AddMinutes(Math.Pow(2, retryCount))`).
+2. **Không loại bỏ vội lỗi HTTP 400 từ đối tác:** HTTP 400 thường do dữ liệu phụ thuộc ở hệ thống đích chưa kịp đồng bộ sang. Hãy lên lịch retry trước khi đánh dấu thất bại.
+3. **Dead-Letter Queue (DLQ):** Khi vượt quá số lần retry tối đa, chuyển sang trạng thái `Failed`/`DeadLetter` kèm nguyên văn `LastError` để dashboard theo dõi.
+4. **Cảnh báo (Alerting):** Ghi log ở mức `LogLevel.Error` để đội vận hành can thiệp thủ công.
+
+---
+
+## 6. Checklist Tự Kiểm Tra Trước Khi Triển Khai
 
 - [ ] Worker có inject nhầm Scoped Service vào Constructor không?
 - [ ] Vòng lặp `while` có kiểm tra `stoppingToken.IsCancellationRequested` không?

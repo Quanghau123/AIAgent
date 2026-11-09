@@ -395,17 +395,80 @@ builder.Property(x => x.Status)
 
 ---
 
+## Stable Pagination Với Tie-Breaker
+
+Khi phân trang trong cơ sở dữ liệu quan hệ (PostgreSQL, SQL Server), sắp xếp theo một trường không duy nhất (như `CreatedAt`) không đảm bảo thứ tự cố định.
+Các bản ghi có cùng timestamp có thể bị tráo đổi vị trí giữa các lần truy vấn.
+Hậu quả là người dùng thấy bản ghi bị lặp lại hoặc bị biến mất khi lật từ Trang 1 sang Trang 2.
+
+### Quy tắc bắt buộc:
+Luôn thêm khóa chính (`Id`) làm tie-breaker cuối cùng trong mọi câu lệnh phân trang:
+
+```csharp
+IQueryable<TResponse> query = repository.Find(predicate, isAsNoTracking: true)
+    .ProjectTo<TResponse>(mapper.ConfigurationProvider);
+
+query = string.IsNullOrWhiteSpace(request.SortQuery)
+    ? query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+    : query.ApplySort($"{nameof(TResponse.CreatedAt)} desc", request.SortQuery);
+
+return await query.ToPagedListAsync(request.Current, request.PageSize, ct);
+```
+
+---
+
+## Tối Ưu Subquery Và Ranh Giới `Contains`
+
+Tránh viết các điều kiện lồng nhau sinh ra Correlated Subquery chậm chạp trong SQL.
+
+### Quy tắc chọn phương án:
+1. **Khi tập ID nhỏ (< 1.000 phần tử):** Có thể truy vấn danh sách ID từ bảng con vào bộ nhớ rồi dùng `.Where(x => ids.Contains(x.Id))`.
+2. **Khi tập ID lớn hoặc không xác định trước số lượng:** Bắt buộc giữ danh sách ID ở dạng `IQueryable` để Database Engine tự tối ưu thành `EXISTS` hoặc `INNER JOIN`:
+   ```csharp
+   // Giữ dạng IQueryable, không gọi ToListAsync() sớm
+   IQueryable<Guid> matchedCustomerIds = wristbandRepo.Find(w => w.RfidUid.Contains(rfid))
+       .Select(w => w.CustomerId);
+
+   var customers = await customerRepo.Find(c => matchedCustomerIds.Contains(c.Id))
+       .ToListAsync(ct);
+   ```
+
+---
+
+## Cascading Soft Delete Cho Domain Aggregates
+
+Cơ chế `ON DELETE CASCADE` của cơ sở dữ liệu chỉ hoạt động với lệnh `DELETE` vật lý.
+Khi thực hiện Soft Delete (`DeletedAt != null`), database hoàn toàn không tự động xóa mềm các bảng con.
+
+### Quy tắc xử lý:
+- Service nghiệp vụ của Root Aggregate chịu trách nhiệm cập nhật `DeletedAt` cho toàn bộ cây quan hệ phụ thuộc.
+- Bảo vệ các tài nguyên dùng chung (tài khoản tích hợp, cấu hình chung) không bị xóa mềm theo entity cha.
+- Sử dụng Global Query Filter `builder.HasQueryFilter(x => x.DeletedAt == null)` để tự động ẩn dữ liệu đã xóa mềm khỏi các câu truy vấn.
+
+---
+
+## Index Cho Truy Vấn Trong Critical Section
+
+Mọi truy vấn thực thi bên trong Distributed Lock hoặc Database Transaction phải có Index bao phủ (Covering Index).
+Table Scan bên trong Critical Section làm tăng thời gian giữ khóa, gây nghẽn toàn bộ luồng xử lý của hệ thống.
+
+---
+
 ## Things to Avoid
 
-| Rule                                                                                                            | Why                                                         |
-| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Hard-code entity cụ thể như `Device`, `Voucher`, `PaymentTransaction`, `OilChangeSession` trong guideline chung | Làm guideline khó tái sử dụng                               |
-| Hard-code provider-specific type như `citext`, `jsonb` nếu guideline dùng cho nhiều DB provider                 | Mỗi provider có cách xử lý khác nhau                        |
-| Cấu hình entity trực tiếp trong `OnModelCreating`                                                               | Làm DbContext phình to và khó maintain                      |
-| Tạo FK một chiều nếu project yêu cầu navigation hai phía                                                        | Dễ làm relationship thiếu rõ ràng                           |
-| Omit `OnDelete`                                                                                                 | Provider default có thể khác nhau                           |
-| Dùng `bool` cho status nghiệp vụ                                                                                | Không mở rộng được khi có thêm trạng thái                   |
-| Tự chạy migration hoặc tự tạo migration file                                                                    | Migration file do user tự chạy lệnh bằng tay để sinh ra |
-| Add root entity rồi add join entity riêng khi có thể wire navigation collection                                 | Dễ phức tạp hóa service và sai FK                           |
-| Thêm index hàng loạt mà không dựa trên query/access pattern                                                     | Tăng chi phí write và có thể không giúp query thật          |
-| Coi concurrency token là bắt buộc cho mọi entity                                                                | Tăng complexity không cần thiết cho flow đơn giản           |
+| Rule | Why |
+| --- | --- |
+| Hard-code entity cụ thể như `Device`, `Voucher` trong guideline chung | Làm guideline khó tái sử dụng |
+| Cấu hình entity trực tiếp trong `OnModelCreating` | Làm DbContext phình to và khó maintain |
+| Phân trang thiếu tie-breaker `.ThenBy(x => x.Id)` | Dữ liệu bị lặp hoặc mất bản ghi giữa các trang |
+| Dùng `Contains` với mảng RAM quá lớn (> 1.000 phần tử) | Vượt giới hạn parameter SQL hoặc tràn bộ nhớ DB |
+| Dùng `bool` cho status nghiệp vụ | Không mở rộng được khi có thêm trạng thái |
+| Tự chạy migration hoặc tự tạo migration file | Migration file do user tự chạy lệnh bằng tay để sinh ra |
+| Bỏ qua soft delete tầng application | Gây mồ côi hoặc lộ dữ liệu rác ở các bảng con |
+
+## Done when:
+- Cấu hình EF Core có đầy đủ EntityTypeConfiguration, quan hệ, index và quy ước soft delete chuẩn.
+- Các truy vấn phân trang đều có tie-breaker Id và không có correlated subquery gây nghẽn.
+
+## Next step:
+- Kiểm tra kế hoạch thực thi (Execution Plan) của câu truy vấn hoặc tiến hành viết unit/integration test.

@@ -94,6 +94,20 @@ Rules:
 - không tin client-provided content type hoàn toàn
 - không log secret/access key
 
+### Xác Thực Nội Dung Tệp Bằng Magic Bytes (File Signatures)
+
+Chỉ kiểm tra đuôi file hoặc MIME type rất dễ bị giả mạo (ví dụ đổi đuôi `.exe` hay `.sh` thành `.png`).
+Bắt buộc đọc 12 bytes đầu tiên (`header[12]`) của Stream để kiểm tra chữ ký nhị phân:
+- **PNG:** Bắt đầu bằng `89 50 4E 47 0D 0A 1A 0A`
+- **JPEG:** Bắt đầu bằng `FF D8 FF`
+- **WEBP:** Chứa chuỗi ASCII `RIFF` và `WEBP`
+- **MP4:** Chứa chuỗi ASCII `ftyp` tại offset 4
+
+Quy tắc an toàn:
+1. **Không buffer toàn bộ file vào RAM:** Chỉ đọc đúng 12 bytes đầu tiên.
+2. **Reset Stream Position:** Sau khi kiểm tra xong, nếu Stream hỗ trợ seek, phải reset về đầu (`stream.Position = 0`) để các tác vụ upload tiếp theo đọc được toàn bộ nội dung.
+3. **Cảnh báo SVG:** Tuyệt đối không xếp file `.svg` vào nhóm ảnh an toàn thông thường nếu thiếu bộ lọc SVG Sanitizer, vì SVG là XML text và có thể chứa script gây tấn công Stored XSS.
+
 ---
 
 ## Delete / Move / Cleanup

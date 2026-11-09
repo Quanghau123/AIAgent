@@ -70,6 +70,16 @@ Rules:
 - Nếu DB mới là source of truth, phải chấp nhận eventual consistency ở ES.
 - Không để business critical transactional rule phụ thuộc vào document search chưa sync xong.
 
+### Read-After-Write Consistency & Related Outbox Targets
+
+Một entity con (như `RedemptionHistory`) khi thay đổi thường có document riêng.
+Tuy nhiên, thay đổi đó cũng làm thay đổi dữ liệu của entity cha (như tồn kho `Gift`).
+Nếu chỉ cập nhật document của chính nó mà bỏ qua document liên quan, dữ liệu tìm kiếm sẽ bị lệch (stale read).
+
+Quy tắc xử lý Outbox chuẩn:
+1. **Duyệt toàn bộ Dependency/Related Target Providers:** Ngay cả khi entity có document riêng, vẫn phải phát sinh message cập nhật cho các document tổng hợp liên quan.
+2. **Debounce & Deduplication:** Trước khi gọi Elasticsearch Bulk API, gom nhóm các message cùng `(DocumentType, EntityId)` để tránh bão ghi đè lặp lại vào cùng một document.
+
 ---
 
 ## Repository / Client Boundary

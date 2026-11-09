@@ -96,7 +96,62 @@ public sealed class RedisDistributedLock(IDatabase redis)
 
 ---
 
-## 3. Sliding Window Rate Limiter Bằng Sorted Set (ZSET)
+## 3. Local Admission Queue Giảm Tải Cho RedLock
+
+Khi hàng chục request trên cùng một server tranh chấp một key, không để tất cả gọi thẳng ra Redis.
+Xếp hàng bằng `SemaphoreSlim(1, 1)` trong RAM trước, chỉ một luồng đại diện chiếm RedLock.
+
+```csharp
+public async Task<TResult> LockedWithLocalQueueAsync<TResult>(
+    string key,
+    Func<Task<TResult>> action,
+    TimeSpan timeout,
+    CancellationToken ct)
+{
+    using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    cts.CancelAfter(timeout);
+
+    // Xếp hàng nội bộ trong RAM instance trước
+    var entry = LocalQueues.GetOrAdd(key, _ => new LocalQueueEntry());
+    Interlocked.Increment(ref entry.RefCount);
+    try
+    {
+        await entry.Semaphore.WaitAsync(cts.Token);
+        try
+        {
+            // Chỉ 1 luồng đại diện gọi Redis RedLock
+            await using var redLock = await redLockFactory.CreateLockAsync(key, timeout, cts.Token);
+            if (!redLock.IsAcquired) throw new TimeoutException($"Không thể lấy lock cho {key}");
+            return await action();
+        }
+        finally
+        {
+            entry.Semaphore.Release();
+        }
+    }
+    finally
+    {
+        if (Interlocked.Decrement(ref entry.RefCount) == 0)
+        {
+            LocalQueues.TryRemove(new KeyValuePair<string, LocalQueueEntry>(key, entry));
+        }
+    }
+}
+```
+
+---
+
+## 4. Multi-Key Deterministic Sorting Tránh Deadlock
+
+Khi lock nhiều key cùng lúc, luôn sắp xếp khóa theo thứ tự bảng chữ cái để tránh deadlock ABBA giữa các node:
+
+```csharp
+List<string> sortedKeys = keys.Distinct().OrderBy(k => k, StringComparer.Ordinal).ToList();
+```
+
+---
+
+## 5. Sliding Window Rate Limiter Bằng Sorted Set (ZSET)
 
 Mô hình giới hạn tần suất gọi API (Rate Limiting) mượt mà, loại bỏ nhược điểm của Fixed Window:
 
@@ -135,7 +190,7 @@ public sealed class RedisRateLimiter(IDatabase redis)
 
 ---
 
-## 4. Bảng Tra Cứu Cấu Trúc Dữ Liệu Redis (Data Structure Guide)
+## 6. Bảng Tra Cứu Cấu Trúc Dữ Liệu Redis (Data Structure Guide)
 
 | Cấu trúc | Lệnh chính | Trường hợp sử dụng tối ưu |
 |---|---|---|
@@ -146,7 +201,7 @@ public sealed class RedisRateLimiter(IDatabase redis)
 
 ---
 
-## 5. Những Anti-Patterns Cấm Kỵ Với Redis
+## 7. Những Anti-Patterns Cấm Kỵ Với Redis
 
 1. **Tuyệt đối cấm chạy `KEYS *` trên Production**:
    - Lệnh `KEYS` duyệt toàn bộ cơ sở dữ liệu và khóa cứng Redis server.

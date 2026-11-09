@@ -41,6 +41,7 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 - `skills/code-repository/SKILL.md` — Repository pattern & Unit of Work khi service truy cập database.
 - `skills/code-ef-core/SKILL.md` — EF Core entity/config/relationship/query/migration rules.
 - `skills/code-validations/SKILL.md` — Input/business validation, uniqueness, race condition, DB constraint boundary.
+- `skills/code-concurrency-patterns/SKILL.md` — Xử lý đồng thời cao, Atomic CAS SQL, In-Memory Queue và Local Admission Queue trước RedLock.
 - `skills/code-automapper/SKILL.md` — AutoMapper profile + Response/DTO mapping; dùng `ProjectTo<TResponse>` cho list/search/query nếu đó là convention repo.
 - `skills/code-unit-test/SKILL.md` — Unit test cho service/policy/business rule, idempotency, validation, state transition, query/filter.
 
@@ -49,6 +50,7 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 - `skills/infra-background-jobs/SKILL.md` — Background jobs/workers, retry, idempotency, scope management, recurring jobs.
 - `skills/infra-cache/SKILL.md` — Cache strategy, cache-aside, TTL, invalidation, cache key design.
 - `skills/infra-redis/SKILL.md` — Redis key design, TTL, lock, counter, pub/sub, cache-vs-state trade-off.
+- `skills/infra-distributed-sync/SKILL.md` — Đồng bộ dữ liệu đa cụm, Outbox batching/deduplication, bảo toàn audit snapshot và idempotency.
 - `skills/infra-elasticsearch/SKILL.md` — Search/index design, alias, bulk indexing, DB sync boundary.
 - `skills/infra-file-storage/SKILL.md` — Object/file storage, upload/download/delete, pre-signed URL, multipart, metadata consistency.
 - `skills/infra-logging/SKILL.md` — Structured logging, levels, correlation, sensitive data hygiene.

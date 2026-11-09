@@ -102,6 +102,28 @@ RuleFor(x => x.TaxNumber)
 
 ---
 
+### 2.4. Xác Thực Magic Bytes Cho Tệp Tải Lên (`IFormFile`)
+
+Không chỉ dựa vào đuôi file hoặc MIME type. Bắt buộc kiểm tra 12 bytes đầu tiên:
+
+```csharp
+public static class FileValidationExtensions
+{
+    public static IRuleBuilderOptions<T, IFormFile?> IsValidFile<T>(
+        this IRuleBuilder<T, IFormFile?> ruleBuilder, FileCategory category)
+        => ruleBuilder.Must(file =>
+        {
+            if (file is null) return true;
+            byte[] header = new byte[12];
+            using var stream = file.OpenReadStream();
+            int read = stream.Read(header, 0, header.Length);
+            return read > 0 && MatchesMagicBytes(header[..read], category);
+        });
+}
+```
+
+---
+
 ## 3. Tử Huyệt Race Condition & Giải Pháp Xử Lý
 
 ### Cảnh báo hiểu lầm tai hại:
