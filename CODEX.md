@@ -79,6 +79,7 @@ Khi thiết kế mới, cân nhắc coupling, khả năng mở rộng, khả nă
 - Không thêm dependency, formatter, framework hoặc stack mới nếu không có lý do rõ.
 - Tuân thủ SOLID, Clean Code, DRY, KISS, YAGNI, high cohesion, low coupling, DI và composition over inheritance.
 - Tránh duplicate code, magic number/string, god class, long method, deep nesting, hardcode, business logic/query trực tiếp trong controller.
+- Giữ vững ranh giới Backend & Frontend: Backend chỉ chịu trách nhiệm về dữ liệu thô, bất biến nghiệp vụ và bảo mật. Tuyệt đối không để Backend làm thay việc của Frontend (format ngày/tiền, sinh màu hex, cờ giao diện, hoặc render chuỗi dịch cứng) làm giảm hiệu năng server và phình to payload.
 
 ## SOLID Enforcement
 

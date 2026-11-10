@@ -120,6 +120,9 @@ Khi trợ lý AI tham gia lập trình, AI thường mắc các tật xấu sau 
 4. **Tuần tự hóa Async ngây thơ (Sequential Async Chaining)**:
    - *Tác hại*: Gặp 3 tác vụ I/O độc lập nhưng `await` lần lượt từng dòng, làm tăng gấp 3 lần thời gian phản hồi API.
    - *Ràng buộc*: Khi các tác vụ I/O không phụ thuộc dữ liệu của nhau, gom chạy song song bằng `Task.WhenAll(...)`.
+5. **Bệnh ôm việc của Frontend (Presentation Overreach)**:
+   - *Tác hại*: AI tự format tiền tệ, ngày giờ, sinh màu CSS, tính toán cờ giao diện (`isButtonDisabled`, `tooltipText`). Việc này làm phình to JSON payload, tốn CPU chuỗi trên server và buộc BE phải JOIN thêm bảng metadata.
+   - *Ràng buộc*: BE chỉ trả dữ liệu thô (raw numbers, ISO timestamps, enums) và `ErrorCode` chuẩn. Việc format, màu sắc, i18n và view state thuộc về Frontend.
 
 ---
 
@@ -158,7 +161,7 @@ Tránh rơi vào bệnh "sùng bái Clean Code sách vở" gây hại hiệu nă
 
 ---
 
-## 7. 8 Điều Răn Bắt Buộc Khi Viết Code (The 8 Pragmatic Invariants)
+## 7. 9 Điều Răn Bắt Buộc Khi Viết Code (The 9 Pragmatic Invariants)
 
 1. **Header 4 Dòng**: Tiếng Anh súc tích (Purpose, Formula, Warning) ở đầu hàm và khối tính toán nhạy cảm.
 2. **Luồng Phẳng (Flat Flow)**: Guard Clauses thoát sớm ở 5 dòng đầu; không thụt lề `if-else` quá 2 cấp.
@@ -168,24 +171,26 @@ Tránh rơi vào bệnh "sùng bái Clean Code sách vở" gây hại hiệu nă
 6. **YAGNI Interface**: Không tạo interface rác 1:1 cho các class nội bộ không bao giờ đổi.
 7. **Search Trước Khi Viết**: Không viết lại hàm helper mà thư viện chuẩn hoặc dự án đã có sẵn.
 8. **Bảo Vệ Hiệu Năng Vòng Lặp & Schema**: Không dùng LINQ cấp phát bừa bãi trên hotpath; không thêm cột tính toán vào DB nếu không cần filter hay audit.
+9. **Ranh Giới Backend & Frontend**: BE chỉ trả dữ liệu thô và bất biến nghiệp vụ; cấm làm thay việc format, view-state hay render giao diện của FE.
 
 ---
 
 ## 8. Reviewability Scorecard (Checklist 60 Giây Cho Người Mới)
 
-Trước khi gửi pull request hoặc bàn giao mã nguồn, tự chấm điểm theo 5 tiêu chí:
+Trước khi gửi pull request hoặc bàn giao mã nguồn, tự chấm điểm theo 6 tiêu chí:
 
 - [ ] **Tiêu chuẩn 60 giây**: Người mới gia nhập dự án có hiểu hàm này làm gì trong vòng 1 phút không?
 - [ ] **Ghi chú 4 dòng**: Đầu hàm có ghi chú tiếng Anh tóm tắt mục đích, công thức và cảnh báo luồng không?
 - [ ] **Mặt phẳng lề trái**: Hàm có thoát sớm bằng Guard Clauses và không bị thụt lề `if-else` quá 2 cấp không?
 - [ ] **Xử lý ngoại lệ trong sạch**: Đã loại bỏ hoàn toàn các khối `try-catch` lồng nhau và không nuốt lỗi không?
+- [ ] **Ranh giới BE/FE**: DTO và Service chỉ trả dữ liệu thô, không ôm việc format ngày/tiền hay cờ view-state của FE không?
 - [ ] **Dấu chân gọn gàng (Minimal Diff Footprint)**: Không sinh thêm các file interface hay tầng trung gian vô ích không?
 
 ---
 
 ## Done when:
-- Mọi mã nguồn được viết hoặc sửa đổi đều tuân thủ 8 Điều Răn Viết Code Thực Dụng (The 8 Pragmatic Invariants).
-- Triệt tiêu hoàn toàn các bẫy code bẩn của AI (Add-over-refactor, defensive overkill, echo comments, sequential async).
+- Mọi mã nguồn được viết hoặc sửa đổi đều tuân thủ 9 Điều Răn Viết Code Thực Dụng (The 9 Pragmatic Invariants).
+- Triệt tiêu hoàn toàn các bẫy code bẩn của AI (Add-over-refactor, defensive overkill, echo comments, sequential async, presentation overreach).
 - Loại bỏ toàn bộ thói quen cẩu thả (nested try-catch, boolean flags, side-effect mutations, zombie code, sync-over-async).
 - Giữ vững hiệu năng hệ thống, không xé vụn hàm cực đoan và không cấp phát bộ nhớ bừa bãi trên hotpath.
 
