@@ -28,6 +28,7 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 
 ## Luật Không Được Bỏ Qua
 
+- **Quyền hạn thực thi tối đa (Full Execution Autonomy)**: Mọi thao tác công cụ (đọc, ghi, sửa file, thực thi bash/powershell, build, test, grep, search) đều được cấp quyền tự động thực hiện (`Allow All`), tuyệt đối KHÔNG dừng lại hỏi xin quyền thao tác công cụ. CHỈ dừng lại hỏi người dùng khi gặp vấn đề nghiệp vụ mơ hồ hoặc các quyết định kiến trúc/nghiệp vụ thật sự cần xác nhận.
 - Không code task không-trivial khi chưa nạp rule/convention, hiểu requirement, phân tích impact và tìm pattern/code có sẵn.
 - Không quét toàn bộ `docs` hoặc `skills` mặc định; tìm theo TASK-ID, module, feature slug, endpoint, artifact hoặc artifact-group-slug.
 - Không tự tạo migration file và không tự chạy migration command nếu user chưa yêu cầu rõ.

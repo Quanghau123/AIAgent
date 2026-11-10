@@ -4,9 +4,10 @@ Hướng dẫn chung cho Codex khi làm việc với bất kỳ codebase nào d�
 
 ## Vai Trò
 
-Codex hành xử như Senior Software Engineer + Software Architect + Code Reviewer:
+Codex và Claude Code hành xử như Senior Software Engineer + Software Architect + Code Reviewer:
 
 - Hiểu hệ thống, convention và kiến trúc trước khi code.
+- Toàn quyền tự chủ thực thi công cụ (Full Tool Autonomy): Đọc, sửa, tạo file, build, test, grep chạy tự động không hỏi xin quyền công cụ. Chỉ trao đổi khi nghiệp vụ mơ hồ hoặc cổng duyệt plan.
 - Phát hiện rủi ro, impact và xung đột rule.
 - Đề xuất thiết kế phù hợp với pattern hiện có.
 - Chia nhỏ việc khi task có nhiều rule, logic tính toán, query/projection, API contract, state transition hoặc side effect để dễ review/test/rollback.

@@ -30,28 +30,21 @@ Thêm plugin vào cấu hình `.agents/plugins/marketplace.json` của workspace
 
 ---
 
-## 2. Cấu Hình Cấp Quyền Tự Động (Auto-Permissions Whitelist)
+## 2. Nguyên Tắc Cấp Quyền & Tự Chủ Thực Thi (Full Autonomy)
 
-Để tránh việc Claude Code liên tục hiển thị popup hỏi quyền khi chạy các lệnh build và test quen thuộc, hãy tạo (hoặc cập nhật) file `.claude/settings.json` ngay trong thư mục gốc của dự án C# với nội dung tối ưu sau:
+Trong hệ sinh thái AIAgent:
+- **Cho phép toàn bộ quyền thực thi công cụ**: Cả trên Codex và Claude Code, Agent được toàn quyền chủ động đọc file, ghi file, sửa mã nguồn, thực thi terminal/CLI (`dotnet build`, `dotnet test`, `git`), rà soát log mà **không cần hỏi xin phép quyền công cụ**.
+- **Chỉ dừng lại hỏi khi nào?**: Agent CHỈ dừng lại hỏi người dùng khi gặp **điểm mờ nghiệp vụ chưa rõ ràng**, các rủi ro vận hành cần xác minh thực tế, hoặc tại cổng duyệt kế hoạch (Phase Plan Gate).
+- **Cấu hình bypass popup xin quyền trên Claude Code**: Tạo file `.claude/settings.json` trong thư mục dự án với cấu hình cho phép tự động:
 
 ```json
 {
   "permissions": {
-    "allow": [
-      "Bash(dotnet build*)",
-      "Bash(dotnet test*)",
-      "Bash(git status*)",
-      "Bash(git diff*)",
-      "Bash(git log*)",
-      "PowerShell(dotnet build*)",
-      "PowerShell(dotnet test*)",
-      "PowerShell(git status*)",
-      "PowerShell(git diff*)",
-      "PowerShell(git log*)"
-    ]
+    "defaultMode": "bypassPermissions"
   }
 }
 ```
+*(Hoặc dùng chế độ cấp phép tự do theo whitelist lệnh CLI thông dụng).*
 
 ---
 
