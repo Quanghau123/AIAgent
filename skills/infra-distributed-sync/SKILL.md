@@ -134,6 +134,28 @@ Chiến lược retry:
 
 ---
 
+## 8. Đồng Bộ Dữ Liệu Theo Con Trỏ (Cursor-Based Resilient Sync State)
+
+Học từ kiến trúc kéo dữ liệu định kỳ của `ops-service`:
+
+### 8.1. Cấu Trúc Bảng Trạng Thái Con Trỏ (SyncState Entity)
+- Bảng `RegistrationSyncState`: lưu `Cursor` (dạng `long` hoặc `timestamp`), `LastSyncedAt`, `LastSuccessAt`.
+- Mỗi lần chạy, đọc con trỏ đã lưu, kéo từng lô `(Cursor, PageSize)` từ API đối tác hoặc DB nguồn.
+
+### 8.2. Chốt An Toàn Chống Treo Worker & Chống Lặp Vô Hạn
+1. **Kiểm tra tiến bộ con trỏ (Cursor Advance Check)**:
+   - Nếu `NextCursorId <= State.Cursor`: Ngắt ngay lập tức, ghi lỗi `Con trỏ không tiến: NextCursor <= CurrentCursor`.
+   - Ngăn chặn hoàn toàn lỗi đối tác trả `HasMore=true` mãi mãi khiến Hangfire worker chạy vô tận.
+2. **Quy tắc tiến con trỏ khi có bản ghi lỗi (Forward Progress)**:
+   - Các bản ghi lỗi nghiệp vụ được lưu vào `SyncErrors`. Con trỏ **vẫn được cập nhật tiến lên**.
+   - Tránh việc 1 bản ghi lỗi dữ liệu khóa chặt cả luồng đồng bộ vĩnh viễn.
+3. **Khống chế trần lô (MaxPagesPerRun Budget)**:
+   - Giới hạn ví dụ `MaxPagesPerRun = 50`. Khi chạm trần, ghi nhận con trỏ và dừng nhẹ nhàng; lượt cron sau sẽ chạy tiếp.
+4. **Khóa chống chạy chồng trên Interface**:
+   - Gắn `[DisableConcurrentExecution(timeoutInSeconds: 0)]` trực tiếp trên Interface service mà Hangfire đăng ký để đảm bảo không có 2 worker cùng kéo trùng dữ liệu.
+
+---
+
 ## Done when:
 - Dữ liệu đồng bộ giữa các cụm bảo tồn 100% snapshot gốc mà không làm sai lệch audit.
 - Tầng tiếp nhận có cơ chế chống trùng lặp Idempotency và chạy an toàn trong transaction.

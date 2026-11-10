@@ -46,6 +46,7 @@ Khi repository đã cung cấp các abstraction tương đương, ưu tiên các
 | ElasticSearch | `IIndexSettingsMapper`, `IndexSettingsMapper<T>` | Tạo mapper kế thừa abstract mapper, không tự setup mapping rải rác. |
 | Cache | `CacheKeys`, `CacheSettings`, infra-cache startup | Dùng key helper/settings hiện có, không hard-code key format mới. |
 | File storage | `S3AWSFileStorageService`, `FileStorage`, `S3FilePath`, `S3AwsExtensions` | Upload/delete qua storage service/extensions, cleanup khi DB transaction fail. |
+| Excel Processing | `ExcelExtension`, `MiniExcel`, `BuildEmptyFilter<T>()` | Đọc stream, lọc dòng trống biên dịch động, tra cứu set-based, không load toàn bộ RAM. |
 | Background jobs | `AddBackgroundJobs`, `UseBackgroundJobs`, Hangfire settings | Đăng ký qua startup/settings có sẵn, không tự cấu hình Hangfire mới. |
 | Validation | `ValidatorExtension`, `ValidatorMessageExtention` | Dùng extension/message convention, không duplicate validation helper. |
 | Message/response/error | `Messages<T>`, `SuccessResultWrapper<T>`, `ErrorResultWrapper`, typed exceptions | Dùng provider/wrapper/exception chuẩn, không hard-code message hoặc tự tạo response shape. |
@@ -98,11 +99,17 @@ Nếu task chạm ES/index mapping:
 
 ---
 
-## 7. File Storage / Cache / Background Job Pattern
+## 7. File Storage / Cache / Background Job / Excel Pattern
 
 - File storage: dùng storage service/extension/path helper hiện có; nếu DB write fail sau upload, cleanup file giống pattern service hiện có.
 - Cache: dùng `CacheKeys`/settings convention; không hard-code key string mới nếu có helper generic.
 - Background jobs: dùng `AddBackgroundJobs`/`UseBackgroundJobs` và settings binding; job class nên mỏng, gọi service nghiệp vụ.
+- Xử lý Excel hiệu năng cao:
+  - Dùng `ExcelExtension` (MiniExcel) đọc stream: `stream.Query<T>(sheetName: "...", startCell: "A2")`.
+  - Dùng `BuildEmptyFilter<T>()` biên dịch Expression Tree để loại bỏ dòng trống có format, tránh nạp dữ liệu rác.
+  - Tuyệt đối không query DB từng dòng; gom toàn bộ mã/phone/email chạy 1 query set-based duy nhất.
+  - Dùng `Dictionary<string, TEntity>(StringComparer.Ordinal)` tra cứu O(1) và cập nhật lookup trong bộ nhớ.
+  - Khi trả danh sách lỗi: echo nguyên vẹn chuỗi người dùng đã nhập (không Trim/chuẩn hóa) để FE tô đỏ chính xác.
 
 ---
 
@@ -142,3 +149,15 @@ Nếu tạo mới, ưu tiên mở rộng layer facade/shared infrastructure thay
 | Tự viết filter/search/paging | Dễ sai behavior query và không đồng nhất API |
 | Tự tạo S3 helper riêng | Dễ thiếu cleanup, path convention, settings |
 | Tự đăng ký Hangfire/worker mới ngoài startup pattern | Dễ lệch config, dashboard, storage |
+| Query DB từng dòng khi import Excel | Gây ra bão N+1 roundtrip làm sập database |
+| Cắt gọt chuỗi lỗi người dùng nhập | FE không thể tô đỏ đúng ô Excel bị lỗi |
+
+---
+
+## Done when:
+- Các thao tác hạ tầng động (Repository, Redis, ES, S3, Hangfire, Excel) đều ưu tiên tái sử dụng facade có sẵn.
+- Import Excel stream qua MiniExcel, có filter dòng trống và tra cứu set-based an toàn.
+
+## Next step:
+- Kiểm tra tính tương thích của facade trong module thực tế bằng bài test tích hợp.
+

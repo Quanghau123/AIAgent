@@ -251,9 +251,14 @@ var summary = new SearchSummaryResponse
 1. **Offset Pagination (`Skip`/`Take`)**:
    - Phù hợp với màn hình CMS/Admin thông thường cần nhảy trang bất kỳ.
    - Hạn chế: Query chậm ở các trang quá sâu (`Offset > 50.000`). Bắt buộc áp đặt trần `PageSize` tối đa (ví dụ 100).
-2. **Keyset / Seek Pagination (`Cursor-based`)**:
-   - Phù hợp cho Feed, Timeline, Lịch sử giao dịch hoặc Volume dữ liệu cực lớn.
-   - Sử dụng điều kiện `WHERE Id < lastSeenId ORDER BY Id DESC TAKE PageSize`.
+2. **Keyset / Seek Pagination (`Cursor-based`) Cho Tải Cao & Đồng Bộ Dữ Liệu**:
+   - Phù hợp cho Feed, Timeline, Lịch sử giao dịch hoặc Đồng bộ dữ liệu khối lượng lớn (Bulk Sync / Scheduled Jobs).
+   - **Cơ chế truy vấn**: `WHERE Id > @lastSeenCursorId ORDER BY Id ASC TAKE @pageSize`.
+   - **4 Chốt An Toàn Bắt Buộc Khi Dùng Cursor**:
+     1. *Chốt Chống Lặp Vô Hạn (Anti-Stall Guard)*: Nguồn dữ liệu trả `HasMore = true` nhưng `NextCursorId <= CurrentCursor`. Phải ngắt vòng lặp ngay lập tức, tránh job chạy vô tận làm treo worker.
+     2. *Bảo Toàn Tiến Trình (Forward Progress Invariant)*: Nếu có bản ghi lỗi, ghi log riêng và vẫn tiến con trỏ. Tránh việc một bản ghi lỗi làm nghẽn toàn bộ tiến trình.
+     3. *Trần Số Lô Mỗi Lượt Chạy (Run Budget)*: Giới hạn tối đa số trang (ví dụ 50 trang) mỗi lần thực thi. Chạm trần thì lưu con trỏ và kết thúc lượt chạy.
+     4. *Hàng Rào Khóa Đồng Thời (Concurrency Barrier)*: Đặt khóa `[DisableConcurrentExecution(timeoutInSeconds: 0)]` trên Interface Job để hủy lượt chạy trùng.
 
 ---
 
