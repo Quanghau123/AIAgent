@@ -6,27 +6,42 @@ Tài liệu này hướng dẫn cách tích hợp và kích hoạt toàn bộ s�
 
 ## 1. Cài Đặt 1 Lệnh Duy Nhất (Single-Command Setup)
 
-### Dành cho Claude Code:
-Mở terminal tại thư mục dự án C# của bạn và chạy lệnh cài plugin trực tiếp từ GitHub:
+### Lựa chọn A: Cài đặt Toàn cục Ăn Toàn Bộ Dự Án (Global Level - Khuyên Dùng)
+Cài đặt 1 lần duy nhất trên máy, mở bất kỳ thư mục dự án nào lên cũng tự động có sẵn:
 
-```bash
-/plugin install aiagent --marketplace Quanghau123/AIAgent
-```
+- **Trên Claude Code**:
+  ```bash
+  claude plugin install aiagent --marketplace Quanghau123/AIAgent --scope user
+  ```
+  *(Hoặc gõ trong chat: `/plugin install aiagent --marketplace Quanghau123/AIAgent --scope user`)*
 
-*(Hoặc nếu đang phát triển/kiểm thử local, bạn có thể chạy: `claude --plugin-dir /path/to/AIAgent`)*
+- **Trên Codex**:
+  ```bash
+  codex plugin install aiagent --source https://github.com/Quanghau123/AIAgent.git --global
+  ```
 
-### Dành cho Codex:
-Thêm plugin vào cấu hình `.agents/plugins/marketplace.json` của workspace:
+---
 
-```json
-{
-  "name": "aiagent",
-  "source": {
-    "type": "git",
-    "url": "https://github.com/Quanghau123/AIAgent.git"
+### Lựa chọn B: Cài đặt Riêng lẻ Cho Từng Dự Án (Project Level)
+
+- **Dành cho Claude Code**:
+  Mở terminal tại thư mục dự án C# của bạn và chạy:
+  ```bash
+  /plugin install aiagent --marketplace Quanghau123/AIAgent
+  ```
+  *(Hoặc dùng local: `claude --plugin-dir /path/to/AIAgent`)*
+
+- **Dành cho Codex**:
+  Thêm plugin vào `.agents/plugins/marketplace.json` của workspace:
+  ```json
+  {
+    "name": "aiagent",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/Quanghau123/AIAgent.git"
+    }
   }
-}
-```
+  ```
 
 ---
 

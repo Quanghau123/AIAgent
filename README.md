@@ -99,23 +99,41 @@ Hệ thống từ bỏ quy trình thác nước cồng kềnh để vận hành 
 
 ## 4. Hướng Dẫn Cài Đặt (Installation Guide)
 
-### 4.1. Cài đặt trên Claude Code
+### 4.1. Cài Đặt Toàn Cục Ăn Toàn Bộ Dự Án (Global / User Level - Khuyên Dùng)
 
-Cài đặt thông qua marketplace với phiên bản phát hành cố định:
+Để cài đặt 1 lần duy nhất cho toàn bộ máy tính, mọi thư mục và dự án C# mở lên đều tự động có sẵn AIAgent:
 
-```text
-/plugin install aiagent --marketplace Quanghau123/AIAgent
+#### Trên Claude Code:
+Cài đặt trực tiếp vào scope người dùng toàn cục:
+```bash
+claude plugin install aiagent --marketplace Quanghau123/AIAgent --scope user
 ```
+*(Hoặc gõ trực tiếp trong cửa sổ Claude Code: `/plugin install aiagent --marketplace Quanghau123/AIAgent --scope user`)*
 
-Dùng trực tiếp từ thư mục mã nguồn khi đang phát triển:
-
-```text
-claude --plugin-dir .
+#### Trên Codex:
+Cài đặt vào global registry của Codex:
+```bash
+codex plugin install aiagent --source https://github.com/Quanghau123/AIAgent.git --global
 ```
+*(Hoặc thêm vào file cấu hình global `~/.codex/config.json`: `"plugins": { "aiagent": { "source": "https://github.com/Quanghau123/AIAgent.git", "enabled": true } }`)*
 
-### 4.2. Cài đặt trên Codex
+---
 
-Thêm repository này vào danh mục marketplace của Codex, sau đó cài đặt plugin `aiagent` theo phiên bản phát hành được tổ chức quy định. Adapter Codex trỏ trực tiếp đến `skills/` dùng chung và không tạo bản sao thừa.
+### 4.2. Cài Đặt Riêng Lẻ Cho Từng Dự Án (Project Level)
+
+- **Claude Code**: Chạy lệnh tại thư mục dự án:
+  ```bash
+  /plugin install aiagent --marketplace Quanghau123/AIAgent
+  ```
+  *(Dùng thử local: `claude --plugin-dir /path/to/AIAgent`)*
+- **Codex**: Thêm vào `.agents/plugins/marketplace.json` của workspace hiện tại:
+  ```json
+  {
+    "plugins": [{ "name": "aiagent", "source": { "type": "git", "url": "https://github.com/Quanghau123/AIAgent.git" } }]
+  }
+  ```
+
+---
 
 ### 4.3. Quản lý phiên bản cố định (Version pin)
 
