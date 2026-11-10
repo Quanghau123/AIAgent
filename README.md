@@ -157,10 +157,33 @@ Khi plugin đã được kích hoạt, bạn có thể gõ trực tiếp các l�
 Xem chi tiết hướng dẫn cài đặt và cấu hình cấp quyền tự động cho dự án C# tại:
 👉 [QUICKSTART_INTEGRATION.md](docs/QUICKSTART_INTEGRATION.md)
 
-### 5.3. Nâng cấp và hoàn tác an toàn (Update & Rollback)
+### 5.3. Nâng cấp phiên bản mới (Update Guide)
 
-- Để nâng cấp plugin, cập nhật tham chiếu trong cấu hình marketplace của Codex hoặc chạy `/plugin update aiagent` trên Claude Code.
-- Khi cần hoàn tác (`rollback`), khôi phục lại giá trị `version pin` cố định trong file cấu hình để đưa plugin về phiên bản ổn định trước đó mà không ảnh hưởng tới mã nguồn dự án.
+Khi repository AIAgent có các tính năng hoặc cải tiến mới được push lên GitHub, chạy các lệnh sau để cập nhật phiên bản mới nhất trên máy:
+
+#### Trên Claude Code:
+1. Cập nhật cache marketplace:
+   ```bash
+   claude plugin marketplace update aiagent
+   ```
+2. Cập nhật plugin lên bản mới:
+   ```bash
+   claude plugin update aiagent --scope user
+   ```
+   *(Hoặc gõ trực tiếp trong cửa sổ chat: `/plugin update aiagent`)*
+
+#### Trên Codex:
+1. Kéo bản cập nhật mới nhất từ Git marketplace:
+   ```bash
+   codex plugin marketplace upgrade aiagent
+   ```
+2. Cập nhật plugin đã cài đặt:
+   ```bash
+   codex plugin add aiagent@aiagent
+   ```
+
+#### Hoàn tác an toàn (rollback):
+Khi cần quay về phiên bản cũ, chỉ cần chỉ định release tag hoặc commit hash cố định (`version pin`) trong cấu hình để đưa plugin về bản ổn định mà không ảnh hưởng tới mã nguồn dự án. Lệnh diff và đối soát được quản lý an toàn qua Git.
 
 ---
 

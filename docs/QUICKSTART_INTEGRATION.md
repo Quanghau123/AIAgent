@@ -106,7 +106,26 @@ Khi plugin đã kích hoạt, bạn có thể dùng ngay các Slash Commands chu
 
 ---
 
-## 5. Quy Tắc Cốt Lõi Khi Làm Việc Cùng AIAgent
+## 5. Hướng Dẫn Cập Nhật Khi Có Phiên Bản Mới (Update Guide)
+
+Khi repository AIAgent trên GitHub có các bản cập nhật mới, anh chỉ cần chạy các lệnh sau để nâng cấp ngay lập tức:
+
+### Trên Claude Code:
+```bash
+claude plugin marketplace update aiagent
+claude plugin update aiagent --scope user
+```
+*(Hoặc gõ trực tiếp trong cửa sổ chat Claude Code: `/plugin update aiagent`)*
+
+### Trên Codex:
+```bash
+codex plugin marketplace upgrade aiagent
+codex plugin add aiagent@aiagent
+```
+
+---
+
+## 6. Quy Tắc Cốt Lõi Khi Làm Việc Cùng AIAgent
 
 - **Không tự ý tạo migration**: Agent chỉ viết cấu hình Entity và Fluent API. Bạn là người kiểm tra và chủ động gõ lệnh migration.
 - **Set-based over Tracking**: Xử lý xóa/sửa hàng loạt luôn dùng `ExecuteDeleteAsync` / `ExecuteUpdateAsync` thay vì nạp vào RAM.
