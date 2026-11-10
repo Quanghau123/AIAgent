@@ -48,7 +48,7 @@ Nếu thiếu thông tin hoặc không tìm thấy implementation phù hợp, n�
 
 Ưu tiên pattern có sẵn trong project, kể cả khi có giải pháp khác “đẹp” hơn. Không tự tạo pattern mới nếu project đã có cách làm thống nhất.
 
-Trước khi viết code mới, phải tìm và đọc 1-2 implementation tương tự trong repo theo module/feature/layer gần nhất. Nếu project đã có class/hạ tầng dùng chung như RedisStream, ES/indexing service, cache helper, base repository, base service, permission service, response wrapper, validator, AutoMapper Profile hoặc generic filter/paging/search, phải kế thừa/gọi lại/extend đúng điểm mở rộng thay vì tự code riêng.
+Trước khi viết code mới, phải tìm và đọc 1-2 implementation tương tự trong repo theo module gần nhất. Nếu project đã có hạ tầng dùng chung như RedisStream, ES, cache, base repository, validator hay AutoMapper Profile, phải kế thừa hoặc extend đúng điểm mở rộng. Tuyệt đối không tự code riêng.
 
 Nếu không tìm thấy pattern hoặc chưa chắc class nào là source of truth, ghi rõ giả định và hỏi user hoặc dừng ở plan; không tự tạo implementation song song làm lệch convention.
 
@@ -69,6 +69,7 @@ Khi thiết kế mới, cân nhắc coupling, khả năng mở rộng, khả nă
 
 ## Coding Standards Chung
 
+- BẮT BUỘC tuân thủ `skills/code-clean-pragmatic`: Viết code phẳng (Flat flow), dẹp bỏ if-else và try-catch lồng nhau. Thêm ghi chú tiếng Anh <= 4 dòng ở đầu hàm và khối logic quan trọng (Purpose, Formula, Invariant). Tuân thủ SOLID thực dụng.
 - Sửa đúng root cause, không vá bề mặt nếu có thể xử lý gọn.
 - Giữ thay đổi tối thiểu, đúng scope user yêu cầu.
 - Bám style, naming, architecture và pattern hiện có trong repo đích.
@@ -81,17 +82,17 @@ Khi thiết kế mới, cân nhắc coupling, khả năng mở rộng, khả nă
 
 ## SOLID Enforcement
 
-Đây là rule bắt buộc khi code, không phải khuyến nghị. Tất cả code mới và sửa code cũ phải tuân thủ SOLID, đặc biệt là Single Responsibility Principle (SRP), và phải kiểm tra convention dự án trước khi quyết định mức độ tách biệt.
+Đây là rule bắt buộc khi code, không phải khuyến nghị. Mọi code mới và sửa code cũ phải tuân thủ SOLID, đặc biệt là SRP. Hãy kiểm tra convention dự án trước khi quyết định mức độ tách biệt.
 
 ### Single Responsibility Principle (SRP)
 
 Mỗi hàm/class chỉ làm một việc duy nhất. Nếu một hàm vừa xử lý nghiệp vụ, vừa validate, vừa gọi API, vừa ghi log, vừa map dữ liệu... thì nó đang đảm nhiệm nhiều trách nhiệm và vi phạm SRP.
 
 Bắt buộc làm:
-- Trước khi code, kiểm tra convention của dự án: dự án đã có thư mục Validations/, Mappings/, Services/, Entities/ riêng chưa? Mỗi vai trò (validation, mapping, logging, business logic, entity thao tác) phải được đặt ở đúng layer/thư mục theo convention hiện có.
+- Trước khi code, kiểm tra convention của dự án về thư mục Validations, Mappings, Services, Entities. Mỗi vai trò phải được đặt ở đúng layer hoặc thư mục tương ứng.
 - Nếu dự án chưa có convention tách biệt rõ, dùng cấu trúc module sau làm fallback:
 
-  `
+  ```text
   Modules/<ModuleName>/
     Entities/         — Domain model / entity
     Requests/         — Input DTO
@@ -102,7 +103,7 @@ Bắt buộc làm:
     Settings/         — Module config / options
     BackgroundJobs/   — Background / recurring jobs
     Seeders/          — Data seeding
-  `
+  ```
 
 - Chỉ thêm thư mục con nếu thực sự cần thiết, tránh tạo vô tội vạ. Module nhỏ có thể gộp vào Services/ hoặc dùng ít folder hơn, miễn không vi phạm SRP.
 - Hàm dưới 3-5 dòng không bắt buộc tách thư mục riêng; dùng private method trong cùng class là đủ.

@@ -6,6 +6,7 @@ description: >
   phase theo đúng thứ tự và cập nhật checklist sau mỗi phase thành công.
 tools: Read, Write, Edit, Bash, Glob, Grep
 skills:
+  - code-clean-pragmatic
   - ops-project-discovery
   - ops-solution-design
   - ops-code-review-checklist

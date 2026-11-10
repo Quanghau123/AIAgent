@@ -83,6 +83,38 @@ public async Task<EntityResponse> GetDetailAsync(Guid id, CancellationToken ct)
 
 ---
 
+## Derived & Computed Data: Realtime Projection vs Persisted Column
+
+Khi một thông số có thể tính toán từ các cột khác trong database, áp dụng ma trận sau:
+
+### 1. Tính Realtime On-The-Fly (Không Lưu Cột Vào DB)
+- **Khi nào áp dụng**:
+  - Thông số chỉ dùng để hiển thị trên UI hoặc response API.
+  - Phụ thuộc vào thời gian thực biến động (như `Age = UtcNow - BirthDate`, `IsExpired`).
+  - Công thức tính đơn giản trên dòng (như `LineTotal = UnitPrice * Quantity`).
+- **Cách thực hiện**: Đẩy phép tính vào Projection `Select` hoặc AutoMapper DTO, giữ schema DB ở chuẩn 3NF:
+  ```csharp
+  // Tính trực tiếp tại SELECT SQL, không sinh cột dư thừa trong DB
+  IQueryable<InvoiceResponse> query = unitOfWork.Repository<Invoice>()
+      .Find(isAsNoTracking: true)
+      .Select(x => new InvoiceResponse
+      {
+          Id = x.Id,
+          SubTotal = x.SubTotal,
+          Discount = x.Discount,
+          TotalPayable = x.SubTotal - x.Discount
+      });
+  ```
+
+### 2. Bắt Buộc Lưu Cứng (Persisted / Materialized Snapshot)
+- **Khi nào áp dụng**:
+  - **Cần Filter / Sort / Pagination**: Cần lọc `WHERE TotalPayable > 1000` hoặc sắp xếp trên DB.
+  - **Bảo toàn Audit Snapshot**: Đơn hàng, hóa đơn tài chính phải lưu cứng giá trị tại thời điểm chốt. Nếu công thức hoặc giá sau này đổi, hóa đơn cũ không được phép nhảy lại số tiền.
+  - **Chi phí Aggregation nặng**: Tính tổng từ hàng ngàn bản ghi con (như điểm tích lũy, số dư ví).
+- **Cách thực hiện**: Lưu cứng cột trong Entity kèm transaction boundary, hoặc dùng EF Core Computed Column `HasComputedColumnSql(..., stored: true)`.
+
+---
+
 ## Write Operations & Bulk Execution
 
 ```csharp

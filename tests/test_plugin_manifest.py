@@ -43,7 +43,7 @@ class PluginManifestTests(unittest.TestCase):
     def test_all_skills_have_valid_frontmatter_and_content(self) -> None:
         skills_dir = ROOT / "skills"
         skill_files = list(skills_dir.glob("*/SKILL.md"))
-        self.assertEqual(len(skill_files), 34)
+        self.assertEqual(len(skill_files), 35)
 
         for skill_file in skill_files:
             content = skill_file.read_text(encoding="utf-8")
@@ -62,7 +62,7 @@ class PluginManifestTests(unittest.TestCase):
     def test_all_skills_are_indexed_in_skills_routing(self) -> None:
         routing_content = (ROOT / "rules/skills-routing.md").read_text(encoding="utf-8")
         skill_dirs = sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir())
-        self.assertEqual(len(skill_dirs), 34)
+        self.assertEqual(len(skill_dirs), 35)
 
         for skill_name in skill_dirs:
             expected_ref = f"skills/{skill_name}/SKILL.md"

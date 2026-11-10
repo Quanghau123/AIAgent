@@ -10,6 +10,7 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 
 ## Rule Bắt Buộc
 
+- Chuẩn viết code bắt buộc: Mọi code qua AIAgent phải tuân thủ `skills/code-clean-pragmatic/SKILL.md`. Triệt tiêu try-catch và if-else lồng nhau, ghi chú tiếng Anh <= 4 dòng bảo vệ luồng.
 - BA docs: khi user cung cấp BA source lớn, tách thành nhiều file nhỏ bằng `docs/ba/template-ba-module.md` và tạo split index bằng `docs/ba/template-ba-split-index.md`. Khi task cần nghiệp vụ, đọc `docs/ba/README.md` và đúng file BA liên quan trong `docs/ba/` trước khi lập brainstorm hoặc plan.
 
 - Discovery/design/review: dùng `ops-project-discovery`, `ops-solution-design`, `ops-code-review-checklist` khi task đủ phức tạp hoặc user yêu cầu rõ.
@@ -35,6 +36,7 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 
 ### Coding Techniques
 
+- `skills/code-clean-pragmatic/SKILL.md` — Tiêu chuẩn viết code thực dụng, trong sáng, dễ đọc và dễ review; dẹp bỏ try-catch và if-else lồng nhau, comment tiếng Anh <= 4 dòng.
 - `skills/code-api-design/SKILL.md` — Controller/API design, route, request binding, response wrapper, permission.
 - `skills/code-module-structure/SKILL.md` — Cấu trúc module/thư mục/file theo bounded context và layer hiện có.
 - `skills/code-dependency-injection/SKILL.md` — Service & DI pattern, constructor injection, lifetimes, scanning, decorator, scope management.

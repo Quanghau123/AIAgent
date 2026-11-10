@@ -16,9 +16,9 @@ Hệ thống hoạt động độc lập với TDQ Workflow. TDQ có thể đư�
 
 Kho tài nguyên của AIAgent được cấu trúc thành các khối module độc lập và di động:
 
-- **34 Kỹ Năng Kỹ Thuật (`skills/`)**:
+- **35 Kỹ Năng Kỹ Thuật (`skills/`)**:
   - *Operating Procedure (5)*: Khảo sát dự án (`ops-project-discovery`), tái sử dụng hạ tầng (`ops-facade-reuse`), thiết kế giải pháp (`ops-solution-design`), quy ước thông điệp (`ops-message-convention`), checklist kiểm duyệt (`ops-code-review-checklist`).
-  - *Coding Techniques (9)*: Thiết kế API (`code-api-design`), cấu trúc module (`code-module-structure`), Dependency Injection (`code-dependency-injection`), Repository & Unit of Work (`code-repository`), EF Core (`code-ef-core`), Validation (`code-validations`), xử lý đồng thời (`code-concurrency-patterns`), AutoMapper (`code-automapper`), Unit Test (`code-unit-test`).
+  - *Coding Techniques (10)*: Chuẩn viết code (`code-clean-pragmatic`), API (`code-api-design`), cấu trúc module (`code-module-structure`), DI (`code-dependency-injection`), Repository & UnitOfWork (`code-repository`), EF Core (`code-ef-core`), Validation (`code-validations`), Concurrency (`code-concurrency-patterns`), AutoMapper (`code-automapper`), Unit Test (`code-unit-test`).
   - *Infrastructure & Multi-Node (9)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`).
   - *Flow & Artifacts (11)*: Thu thập yêu cầu, phân rã task, phân tích luồng cũ, xuất đặc tả, kế hoạch, hướng dẫn kiểm thử và báo cáo bàn giao.
 - **5 Agent Chuyên Trách (`agents/`)**:
