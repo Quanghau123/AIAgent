@@ -24,7 +24,7 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 - Project/business docs: `docs/`.
 - Public skills: `skills/<skill-name>/SKILL.md`.
 - Public agents/rules: `agents/`, `rules/`.
-- Project template nằm tại `templates/project/`; plugin core (`skills/`, `rules/`, `agents/`) là canonical source of truth.
+- Plugin core (`skills/`, `rules/`, `agents/`, `commands/`) là canonical source of truth dùng trực tiếp cho mọi dự án.
 
 ## Luật Không Được Bỏ Qua
 

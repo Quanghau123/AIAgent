@@ -131,32 +131,17 @@ Khi plugin đã được kích hoạt, bạn có thể gõ trực tiếp các l�
 
 - `/aiagent-flow [yêu cầu]`: Tự động phân tích và đưa yêu cầu vào đúng nhánh xử lý trong 6 nhánh của `FLOW.md`.
 - `/aiagent-review [phạm vi]`: Thực hiện rà soát chất lượng mã nguồn 5 chiều trên working diff hoặc pull request.
-- `/aiagent-bootstrap <thư-mục-dự-án>`: Khởi tạo an toàn cấu trúc quy tắc vào dự án đích.
+- `/aiagent-setup`: Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án hiện tại.
 
-### 5.2. Khởi tạo bản sao cho dự án con (Project Bootstrap)
+### 5.2. Hướng dẫn tích hợp nhanh 5 phút (Quickstart)
 
-Để tích hợp AIAgent vào một repository mới mà không làm xáo trộn mã nguồn hiện có:
+Xem chi tiết hướng dẫn cài đặt và cấu hình cấp quyền tự động cho dự án C# tại:
+👉 [QUICKSTART_INTEGRATION.md](docs/QUICKSTART_INTEGRATION.md)
 
-```bash
-python scripts/aiagent_project.py bootstrap <target-project>
-```
+### 5.3. Nâng cấp và hoàn tác an toàn (Update & Rollback)
 
-Lệnh này sao chép an toàn các file cấu hình mẫu và ghi nhận phiên bản gốc. Lệnh sẽ từ chối ghi đè nếu phát hiện file đã tồn tại.
-
-### 5.3. So sánh và kiểm tra khác biệt (Diff Check)
-
-Trước khi nâng cấp phiên bản plugin, kiểm tra các thay đổi giữa bản sao dự án và bản mẫu mới bằng lệnh `diff`:
-
-```bash
-python scripts/aiagent_project.py diff <target-project>
-```
-
-Mã trả về: `0` là hoàn toàn đồng nhất, `1` là có thay đổi cần đối soát thủ công, `2` là không thể kiểm tra an toàn. Lệnh diff hoạt động ở chế độ chỉ đọc.
-
-### 5.4. Gộp thủ công và hoàn tác (Rollback)
-
-- Xem xét kỹ các khác biệt được báo cáo, chỉ gộp các thay đổi phù hợp vào dự án.
-- Để thực hiện `rollback`, chỉ cần khôi phục lại giá trị `version pin` trước đó trong cấu hình và giữ nguyên bản sao dự án hiện tại.
+- Để nâng cấp plugin, cập nhật tham chiếu trong cấu hình marketplace của Codex hoặc chạy `/plugin update aiagent` trên Claude Code.
+- Khi cần hoàn tác (`rollback`), khôi phục lại giá trị `version pin` cố định trong file cấu hình để đưa plugin về phiên bản ổn định trước đó mà không ảnh hưởng tới mã nguồn dự án.
 
 ---
 

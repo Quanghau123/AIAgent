@@ -7,35 +7,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CoreLayoutTests(unittest.TestCase):
-    def test_core_contains_portable_sources_and_generic_project_payload(self) -> None:
-        for directory in ("skills", "rules", "agents", "commands", "templates/project"):
+    def test_core_contains_portable_sources(self) -> None:
+        for directory in ("skills", "rules", "agents", "commands"):
             self.assertTrue((ROOT / directory).is_dir(), directory)
 
         skill_files = list((ROOT / "skills").glob("*/SKILL.md"))
         self.assertGreater(len(skill_files), 0)
 
-        payload_files = {
-            "AGENTS.md",
-            "FLOW.md",
-            "CODEX.md",
-            "WORKFLOW.md",
-        }
-        actual_files = {
-            path.relative_to(ROOT / "templates/project").as_posix()
-            for path in (ROOT / "templates/project").rglob("*")
-            if path.is_file()
-        }
-        self.assertTrue(payload_files.issubset(actual_files))
-        self.assertFalse((ROOT / "templates/project/agent").exists())
+        for core_file in ("AGENTS.md", "FLOW.md", "CODEX.md", "WORKFLOW.md"):
+            self.assertTrue((ROOT / core_file).is_file(), core_file)
 
-    def test_project_template_has_source_metadata_and_runtime_ignore_policy(self) -> None:
-        metadata = ROOT / "templates/project/.aiagent/bootstrap.json"
-        ignore_file = ROOT / "templates/project/.gitignore"
-
-        self.assertTrue(metadata.is_file())
-        self.assertTrue(ignore_file.is_file())
-        self.assertIn('"source_version"', metadata.read_text(encoding="utf-8"))
-        self.assertIn('.aiagent/runtime/', ignore_file.read_text(encoding="utf-8"))
+        self.assertFalse((ROOT / "templates").exists())
 
     def test_codex_adapter_references_shared_skills(self) -> None:
         manifest_path = ROOT / ".codex-plugin/plugin.json"
@@ -87,7 +69,7 @@ class CoreLayoutTests(unittest.TestCase):
             "MTC",
             "APSP",
         )
-        for root in (ROOT / "skills", ROOT / "rules", ROOT / "agents", ROOT / "commands", ROOT / "templates"):
+        for root in (ROOT / "skills", ROOT / "rules", ROOT / "agents", ROOT / "commands"):
             for path in root.rglob("*"):
                 if path.is_file():
                     content = path.read_text(encoding="utf-8")
@@ -106,10 +88,6 @@ class CoreLayoutTests(unittest.TestCase):
             ROOT / "CODEX.md",
             ROOT / "WORKFLOW.md",
             ROOT / "rules/skills-routing.md",
-            ROOT / "templates/project/AGENTS.md",
-            ROOT / "templates/project/FLOW.md",
-            ROOT / "templates/project/CODEX.md",
-            ROOT / "templates/project/WORKFLOW.md",
             ROOT / "docs/AIAGENT_PROJECT_BOOTSTRAP_PROMPT.md",
         ):
             content = path.read_text(encoding="utf-8")
