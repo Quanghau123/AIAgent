@@ -3,7 +3,6 @@ name: ops-solution-design
 description: >
   Cẩm nang thiết kế giải pháp và kiến trúc kỹ thuật: lựa chọn pattern (Outbox, Idempotency, Concurrency, Cache), ma trận đánh giá trade-off và chia nhỏ phase thực thi an toàn.
 ---
-
 # Architecture & Solution Design Framework
 
 Skill này cung cấp quy trình và các mẫu thiết kế giải pháp kỹ thuật chuẩn mực cho bài toán phân tán.
@@ -15,18 +14,76 @@ Nó tập trung vào tính toàn vẹn dữ liệu, hiệu năng cao và phân r
 
 1. **Tuân thủ quy ước có sẵn**: Nếu dự án đã có convention ổn định (ví dụ đã dùng MediatR + EF Core), ưu tiên mở rộng theo convention đó. Không tự ý đẻ thêm công nghệ/thư viện mới nếu không có lý do kiến trúc bắt buộc.
 2. **Không làm kiến trúc trên giấy**: Mọi quyết định thiết kế phải giải quyết được một rủi ro thực tế (Data inconsistency, Race condition, Network timeout, High latency).
-3. **Phân rã thành các phase nhỏ có thể kiểm chứng độc lập**: Không dồn toàn bộ thay đổi lớn vào một lần sửa duy nhất.
+3. **Database-First Design Baseline (Nền Tảng CSDL Chuẩn Hóa)**:
+   - Khi phát triển tính năng mới, bắt buộc phải thiết kế mô hình dữ liệu (Database Schema, Tables, Entities, Relationships, Indexes, Nullability và Constraints) chuẩn mực ngay từ đầu.
+   - Cơ sở dữ liệu là chân đế vững chắc; một thiết kế CSDL chuẩn xác giúp luồng logic, code nghiệp vụ và toàn bộ hệ thống phía sau chạy trơn tru, mạch lạc và ít rủi ro refactor.
+4. **Phân rã thành các phase nhỏ có thể kiểm chứng độc lập**: Không dồn toàn bộ thay đổi lớn vào một lần sửa duy nhất.
 
 ---
 
-## 2. Catalog 4 Mẫu Kiến Trúc Thực Chiến Cho .NET
+## 2. Quy Chuẩn Thiết Kế Cơ Sở Dữ Liệu Ban Đầu (Database Design Baseline)
+
+Trước khi viết bất kỳ dòng mã logic dịch vụ nào, Solution Design bắt buộc phải chốt sơ đồ và chuẩn hóa CSDL:
+
+### 2.1. Các Thành Phần Cần Xác Định Rõ Ràng
+
+1. **Danh Sách Bảng & Thực Thể (Entities & Tables)**:
+   - Tên bảng theo chuẩn số nhiều hoặc quy ước dự án (`Orders`, `Invoices`, `CartItems`).
+   - Khóa chính (Primary Key): UUIDv7 hoặc BigInt Identity tuần tự theo thời gian. Tránh UUIDv4 ngẫu nhiên gây phân mảnh B-Tree.
+2. **Quan Hệ Giữa Các Bảng (Relationships & Cardinality)**:
+   - Xác định rõ quan hệ 1-1, 1-N, N-N (kèm bảng liên kết trung gian).
+   - Ràng buộc khóa ngoại (Foreign Keys) và chiến lược Cascade (Restrict / Cascade / SetNull).
+3. **Chiến Lược Đánh Chỉ Mục (Indexing Strategy)**:
+   - Đánh chỉ mục đơn/kết hợp (Composite Index) cho các cột thường xuyên nằm trong mệnh đề `WHERE`, `ORDER BY` hoặc điều kiện phân trang.
+   - Chỉ mục duy nhất (Unique Index) cho các trường mã định danh (`Code`, `Slug`, `ReferenceNo`) để chặn race condition ở mức DB.
+4. **Xử Lý Dữ Liệu Tính Toán (Derived Data Matrix)**:
+   - Áp dụng nguyên tắc: Realtime Projection tại `Select` DTO (với dữ liệu thời gian/UI) vs Persisted Column / Stored Computed Column (khi cần Filter/Sort hoặc lưu Audit Snapshot tài chính).
+5. **Nullability & Giá Trị Mặc Định (Constraints)**:
+   - Rõ ràng trường nào được phép `NULL`, trường nào `NOT NULL`, giá trị `DEFAULT` và kiểu dữ liệu chính xác (ví dụ: `decimal(18,2)` cho tiền tệ).
+
+---
+
+## 3. Chỉ Dẫn Thiết Kế CSDL Thực Dụng Theo Quy Mô (Scale-Aware Database Design & Anti-JOIN-Hell)
+
+Học từ các bài học thực chiến (như bài toán ứng dụng đổi quà / loyalty bị nghẽn do JOIN 7-8 bảng):
+
+### 3.1. Triệt Tiêu "Bệnh Cuồng Chuẩn Hóa" & JOIN Hell
+- **Quy Tắc Tối Đa 2–3 JOIN (Rule of Max 2-3 Joins)**: Một query màn hình người dùng hoặc một transaction ghi không được phép JOIN quá 3 bảng.
+- **Phi Chuẩn Hóa Có Kiểm Soát (Controlled Denormalization)**:
+  - Khi dữ liệu ít biến động nhưng tần suất đọc cực cao (ví dụ: `RewardTitle`, `PartnerName`, `ThumbnailUrl`), sao chép trực tiếp vào bảng giao dịch.
+  - Không bắt buộc phải JOIN ngược lại 4 tầng bảng cha chỉ để lấy 1 cái tên hiển thị trên app di động.
+- **Bảo Toàn Audit Snapshot Bất Biến**:
+  - Giao dịch đổi quà hoặc đơn hàng phải lưu cứng giá trị tại thời điểm chốt (`PointsCostSnapshot`, `PriceSnapshot`, `VoucherCode`).
+  - Nếu Catalog sau này đổi giá hoặc xóa sản phẩm, lịch sử giao dịch cũ không bị biến dạng.
+
+### 3.2. 7 Anti-Patterns Trong Thiết Kế Cơ Sở Dữ Liệu
+
+| Anti-Pattern | Hậu Quả Tai Hại | Cách Khắc Phục Chuẩn Mực |
+|---|---|---|
+| **Over-Normalization** | JOIN 6-9 bảng cho một màn hình đơn giản | Phi chuẩn hóa có kiểm soát: nhúng trường đọc phổ biến vào bảng chính. |
+| **EAV (Entity-Attribute-Value)** | Bảng động `(EntityId, Key, Value)` | Dùng cột `JSONB` có chỉ mục GIN cho thuộc tính động; giữ trường cố định làm cột vật lý. |
+| **Random UUID v4 làm Clustered PK** | B-Tree Page Splits, phình to đĩa và nghẽn ghi | Dùng `UUIDv7` (thời gian tuần tự) hoặc `BIGINT IDENTITY` để bảo vệ hiệu năng ghi. |
+| **God Database (Dùng chung 1 schema)** | Query nặng của CMS/Report làm tê liệt luồng mua sắm | Tách Read Model: dùng Redis hoặc Read Replica/Elasticsearch cho tra cứu CMS. |
+| **Thiếu Covering Index** | Database phải Bookmark Lookup / Table Scan | Tạo Composite Index bám sát câu lệnh `WHERE` và sắp xếp kèm `INCLUDE`. |
+| **Bỏ Quên State Machine** | Dữ liệu kẹt ở trạng thái lửng lơ khi timeout | Thiết kế rõ enum vòng đời trạng thái (`Pending -> Processing -> Completed/Failed`). |
+| **Tham Chiếu Động Vào Bảng Giá** | Sửa giá ở CMS làm nhảy sai lịch sử đơn hàng cũ | Bắt buộc lưu cứng Snapshot giá và điểm tại thời điểm giao dịch. |
+
+### 3.3. Phân Tách Ranh Giới Đọc/Ghi (Read/Write Segregation)
+- **Tầng Ghi (Transactional Write)**: Tinh gọn tối đa, bảo vệ toàn vẹn bằng ACID và `RowVersion` (Optimistic Concurrency).
+- **Tầng Đọc (High-Throughput Read)**: Dùng Projection `Select` DTO phẳng hoặc Cache-Aside qua Redis.
+
+---
+
+## 4. Catalog 4 Mẫu Kiến Trúc Thực Chiến Cho .NET
 
 ### 2.1. Transactional Outbox Pattern (Giải Quyết Vấn Đề Dual-Write)
+
 - **Bài toán**: Khi một thao tác vừa phải lưu dữ liệu vào Database, vừa phải gửi thông điệp ra Message Broker (RabbitMQ / Kafka / Redis Stream). Nếu DB lưu thành công nhưng gửi message thất bại, dữ liệu giữa 2 hệ thống bị lệch nhau.
 - **Giải pháp Outbox**:
   1. Trong cùng một Local Database Transaction: Lưu Entity chính và chèn một bản ghi sự kiện vào bảng `OutboxMessages`.
   2. Một Background Worker riêng đọc các bản ghi từ bảng `OutboxMessages`, bắn vào Message Broker và đánh dấu `ProcessedAt = UtcNow`.
 - **Mã nguồn thiết kế mẫu**:
+
 ```csharp
 // Trong Transaction Scope
 await using var tx = await _context.Database.BeginTransactionAsync(ct);
@@ -50,6 +107,7 @@ await tx.CommitAsync(ct);
 ---
 
 ### 2.2. Kiểm Soát Tranh Chấp: Optimistic Concurrency vs Distributed Lock
+
 - **Khi nào chọn Optimistic Concurrency (Khóa Lạc Quan)**:
   - Khi tần suất tranh chấp thấp (người dùng thỉnh thoảng mới sửa cùng lúc).
   - Sử dụng cột `RowVersion` / `xmin` trong Postgres hoặc `[Timestamp]` trong SQL Server.
@@ -57,6 +115,7 @@ await tx.CommitAsync(ct);
 - **Khi nào chọn Distributed Lock (Khóa Phân Tán qua Redis)**:
   - Khi tần suất tranh chấp cực cao (Flash sale, tranh vé xem phim, ví điện tử).
   - Phải có cơ chế Release lock trong khối `finally` và có TTL (Time-To-Live) chống deadlock khi node bị crash.
+
 ```csharp
 // Mẫu sử dụng RedLock / Distributed Lock
 var lockKey = $"lock:wallet:{userId}";
@@ -73,6 +132,7 @@ if (await _distributedLock.AcquireAsync(lockKey, expiry: TimeSpan.FromSeconds(5)
 ---
 
 ### 2.3. Idempotency Key Pattern (Chống Trừ Tiền & Thao Tác Trùng Lặp)
+
 - **Bài toán**: Client bấm nút thanh toán 2 lần do mạng lag, hoặc Payment Gateway tự động retry webhook $\rightarrow$ Người dùng bị trừ tiền 2 lần.
 - **Giải pháp**:
   1. Yêu cầu Client gửi kèm header `X-Idempotency-Key` (hoặc lấy hash của OrderId + Action).
@@ -84,25 +144,26 @@ if (await _distributedLock.AcquireAsync(lockKey, expiry: TimeSpan.FromSeconds(5)
 ---
 
 ### 2.4. Chiến Lược Cache-Aside & Chống Cache Stampede
+
 - **Bài toán**: Khi 1 cache key quan trọng bị hết hạn (expired), hàng nghìn request đồng thời ập vào DB để query lại cùng một dữ liệu, làm sập Database.
 - **Giải pháp**:
   - Dùng `SemaphoreSlim` (cho single-instance) hoặc Distributed Lock để chỉ cho phép **1 request duy nhất** được quyền truy vấn DB và tái tạo Cache; các request khác chờ nhận kết quả từ request đó.
 
 ---
 
-## 3. Ma Trận Đánh Giá Đánh Đổi (Trade-Off Matrix)
+## 4. Ma Trận Đánh Giá Đánh Đổi (Trade-Off Matrix)
 
 Khi đưa ra phương án thiết kế cho người dùng, Agent cần lập bảng so sánh theo 4 tiêu chí:
 
-| Phương án | Tính Nhất Quán (Consistency) | Độ Trễ (Latency) | Độ Phức Tạp Triển Khai | Rủi Ro Vận Hành |
-|---|---|---|---|---|
-| **A: Direct HTTP Call** | Kém (dễ lỗi khi downstream sập) | Thấp nhất | Rất đơn giản | Rủi ro cascade failure cao |
-| **B: Transactional Outbox** | Rất cao (Đảm bảo At-least-once) | Trung bình (Bất đồng bộ) | Trung bình (Cần background worker) | Cần giám sát bảng Outbox |
-| **C: Distributed Lock** | Tuyệt đối | Tăng nhẹ (chờ lock) | Cao (Cần Redis cluster) | Nguy cơ deadlock nếu quên TTL |
+| Phương án                      | Tính Nhất Quán (Consistency)     | Độ Trễ (Latency)           | Độ Phức Tạp Triển Khai          | Rủi Ro Vận Hành               |
+| --------------------------------- | ----------------------------------- | ----------------------------- | ------------------------------------ | -------------------------------- |
+| **A: Direct HTTP Call**     | Kém (dễ lỗi khi downstream sập) | Thấp nhất                   | Rất đơn giản                     | Rủi ro cascade failure cao      |
+| **B: Transactional Outbox** | Rất cao (Đảm bảo At-least-once) | Trung bình (Bất đồng bộ) | Trung bình (Cần background worker) | Cần giám sát bảng Outbox     |
+| **C: Distributed Lock**     | Tuyệt đối                        | Tăng nhẹ (chờ lock)        | Cao (Cần Redis cluster)             | Nguy cơ deadlock nếu quên TTL |
 
 ---
 
-## 4. Chiến Lược Chia Nhỏ Task Thực Thi (Phased Task Breakdown)
+## 5. Chiến Lược Chia Nhỏ Task Thực Thi (Phased Task Breakdown)
 
 Khi một giải pháp liên quan đến nhiều tầng, bắt buộc phải chia nhỏ theo trình tự an toàn sau:
 
@@ -125,22 +186,28 @@ Phase 5: Background Jobs / Integration & Cache
 
 ---
 
-## 5. Mẫu Tài Liệu Thiết Kế (Solution Design Summary)
+## 6. Mẫu Tài Liệu Thiết Kế (Solution Design Summary)
 
 ```text
 ======================= SOLUTION DESIGN SUMMARY =======================
 1. Bài Toán Nghiệp Vụ:
    - Xử lý hoàn tiền cho đơn hàng hủy với bảo đảm không hoàn 2 lần.
 
-2. Pattern Được Lựa Chọn:
+2. Database Baseline Design:
+   - Bảng mới/sửa: Orders, OrderRefunds (Id, OrderId, Amount, Status, Reason, CreatedAt).
+   - Quan hệ: Orders (1) <---> (N) OrderRefunds (Restrict delete).
+   - Index: IX_OrderRefunds_OrderId_Status (tìm kiếm và chống trùng).
+   - Derived Data: RefundableAmount tính Realtime = TotalAmount - Sum(ApprovedRefunds).
+
+3. Pattern Được Lựa Chọn:
    - Idempotency Key qua Redis (TTL 24h) + Transactional Outbox gửi Event sang ví tiền.
 
-3. Lý Do Lựa Chọn & Trade-Off:
+4. Lý Do Lựa Chọn & Trade-Off:
    - Chấp nhận tăng độ trễ 1-2 giây để đổi lấy bảo đảm 100% không hoàn tiền trùng lặp.
    - Chi phí hạ tầng tối thiểu vì tận dụng Redis và Postgres có sẵn của repo.
 
-4. Kế Hoạch Triển Khai (Phases):
-   - Phase 1: Tạo bảng OutboxMessage và cập nhật OrderStatus.
+5. Kế Hoạch Triển Khai (Phases):
+   - Phase 1: Thiết kế bảng OrderRefunds, Entity và cấu hình EF Core.
    - Phase 2: Viết RefundOrderService bảo vệ bất biến đơn hàng.
    - Phase 3: Viết 3 Unit Test (Invariant, Inversion, Idempotency).
    - Phase 4: Thêm Endpoint POST /api/orders/{id}/refund.
@@ -150,7 +217,9 @@ Phase 5: Background Jobs / Integration & Cache
 ---
 
 ## Done when:
+
 - Giải pháp kiến trúc giải quyết trọn vẹn rủi ro, có mã nguồn minh họa và ma trận trade-off rõ ràng.
 
 ## Next step:
+
 - Chuyển sang `flow-task-breakdown`, `flow-plan-output` hoặc bắt tay vào implement sau khi người dùng duyệt phương án.

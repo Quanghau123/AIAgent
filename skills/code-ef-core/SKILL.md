@@ -454,10 +454,33 @@ Table Scan bên trong Critical Section làm tăng thời gian giữ khóa, gây 
 
 ---
 
+## Phòng Chống "JOIN Hell" & Tối Ưu B-Tree Trong EF Core
+
+Khi thiết kế Entity và quan hệ trong EF Core cho các hệ thống chịu tải cao:
+
+### 1. Tránh Clustered Index Phân Mảnh (UUIDv7 vs Random Guid)
+- **Cạm bẫy**: Dùng `Guid.NewGuid()` sinh UUID v4 ngẫu nhiên làm Clustered Primary Key. Mỗi bản ghi chèn mới nhảy vào vị trí ngẫu nhiên giữa trang B-Tree, gây hiện tượng **Page Splits liên tục**, làm phình to dung lượng ổ đĩa gấp 3-4 lần và nghẽn IOPS ghi.
+- **Quy chuẩn**: Sử dụng **UUIDv7 (Time-ordered)** hoặc `BIGINT IDENTITY` để bản ghi luôn được chèn tuần tự vào cuối trang B-Tree.
+
+### 2. Triệt Tiêu Cartesian Product Khi Truy Vấn Quan Hệ
+- **Cạm bẫy**: Nối 3-4 `Include(...)` cho các collection con trong một câu lệnh query, khiến database nhân chéo số dòng trả về hàng chục lần.
+- **Quy chuẩn**: 
+  - Chỉ dùng `ProjectTo<TResponse>` để database tự tối ưu câu lệnh `SELECT`.
+  - Nếu bắt buộc load tracking nhiều collection con, dùng `.AsSplitQuery()` để tách thành các câu lệnh riêng biệt an toàn.
+
+### 3. Quy Tắc Lưu Trữ Audit Snapshot
+- Với các thực thể giao dịch (Đơn hàng, Hóa đơn, Giao dịch đổi điểm):
+  - Khai báo các trường snapshot (`PriceSnapshot`, `RewardTitleSnapshot`, `PointsSpent`) trực tiếp trên Entity.
+  - Tuyệt đối không query động ngược lại bảng Catalog hiện tại để lấy giá khi xuất lịch sử giao dịch.
+
+---
+
 ## Things to Avoid
 
 | Rule | Why |
 | --- | --- |
+| Dùng `Guid.NewGuid()` làm Clustered PK | Phá vỡ B-Tree, gây page split và nghẽn IOPS ghi |
+| Lồng quá 3 `Include` collection con | Gây Cartesian product bùng nổ dữ liệu và tràn RAM |
 | Hard-code entity cụ thể như `Device`, `Voucher` trong guideline chung | Làm guideline khó tái sử dụng |
 | Cấu hình entity trực tiếp trong `OnModelCreating` | Làm DbContext phình to và khó maintain |
 | Phân trang thiếu tie-breaker `.ThenBy(x => x.Id)` | Dữ liệu bị lặp hoặc mất bản ghi giữa các trang |
@@ -465,10 +488,11 @@ Table Scan bên trong Critical Section làm tăng thời gian giữ khóa, gây 
 | Dùng `bool` cho status nghiệp vụ | Không mở rộng được khi có thêm trạng thái |
 | Tự chạy migration hoặc tự tạo migration file | Migration file do user tự chạy lệnh bằng tay để sinh ra |
 | Bỏ qua soft delete tầng application | Gây mồ côi hoặc lộ dữ liệu rác ở các bảng con |
+| Quên lưu snapshot giá/điểm tại thời điểm giao dịch | Sửa giá Catalog làm sai lệch lịch sử giao dịch cũ |
 
 ## Done when:
 - Cấu hình EF Core có đầy đủ EntityTypeConfiguration, quan hệ, index và quy ước soft delete chuẩn.
-- Các truy vấn phân trang đều có tie-breaker Id và không có correlated subquery gây nghẽn.
+- Các truy vấn phân trang đều có tie-breaker Id, tránh Cartesian explosion và bảo vệ cấu trúc B-Tree.
 
 ## Next step:
 - Kiểm tra kế hoạch thực thi (Execution Plan) của câu truy vấn hoặc tiến hành viết unit/integration test.

@@ -29,16 +29,19 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 2. Solution Design (ADR): Chọn pattern (Outbox, Cache, Lock) và lập ma trận trade-off.
       │
       ▼
-3. Full Spec: Viết đặc tả yêu cầu tại docs/requirements/<slug>-requirement.md.
+3. Database Design Baseline: Thiết kế bảng, quan hệ, khóa chính/ngoại, index và computed data.
       │
       ▼
-4. Phased Plan & Gate: Chia nhỏ phase tại docs/plans/<slug>-plan.md. DỪNG CHỜ USER DUYỆT.
+4. Full Spec: Viết đặc tả yêu cầu tại docs/requirements/<slug>-requirement.md (kèm schema DB).
       │
       ▼
-5. TDD / Implementation: Viết code kèm 3-5 unit test chất lượng cao (code-unit-test).
+5. Phased Plan & Gate: Chia nhỏ phase tại docs/plans/<slug>-plan.md (Phase 1 là DB). DỪNG CHỜ USER DUYỆT.
       │
       ▼
-6. Delivery Artifacts: Cập nhật docs/new_flows, docs/Test và docs/report.
+6. TDD / Implementation: Viết code kèm 3-5 unit test chất lượng cao (code-unit-test).
+      │
+      ▼
+7. Delivery Artifacts: Cập nhật docs/new_flows, docs/Test và docs/report.
 ```
 
 ---

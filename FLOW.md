@@ -25,9 +25,10 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
      ▼                   ▼                   ▼                    ▼                   ▼                   ▼
 • Elicit & Gap Check • Blast Radius Scan • Repro Fail Test/Log• Test Safety Net   • Diff / PR Scope   • Codebase Discovery
 • Solution Design ADR• Old Flow Inspect  • Root Cause Analysis• Invariant Protect • 5-Dimension Audit • Trade-Off Matrix
-• Full Spec & Invar  • Delta Spec (Đổi)  • Surgical Patch     • Step Refactoring  • Severity Ranking  • Feasibility Report
-• Phased Plan Gate   • Mini Plan (1-2)   • Regression Verify  • Zero Regression   • Before/After Code • (KHÔNG sinh doc
-• Implement & Tests  • Implement & Test  • 3-line RCA Note    • Report Kiến Trúc  • READ-ONLY Gate       hay kế hoạch ảo)
+• Database Baseline  • Delta Spec (Đổi)  • Surgical Patch     • Step Refactoring  • Severity Ranking  • Feasibility Report
+• Full Spec & Invar  • Mini Plan (1-2)   • Regression Verify  • Zero Regression   • Before/After Code • (KHÔNG sinh doc
+• Phased Plan Gate   • Implement & Test  • 3-line RCA Note    • Report Kiến Trúc  • READ-ONLY Gate       hay kế hoạch ảo)
+• Implement & Tests
 ```
 
 ---
@@ -36,13 +37,14 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
 
 ### 🌿 Nhánh 1: TÍNH NĂNG MỚI (New Feature / Non-Trivial)
 - **Dấu hiệu**: Feature hoàn toàn mới, module mới, schema DB mới, nghiệp vụ phức tạp.
-- **Tài liệu đọc**: `AGENTS.md`, `CODEX.md`, `docs/ba/*` (nếu có), skills `ops-solution-design`, `flow-task-breakdown`.
+- **Tài liệu đọc**: `AGENTS.md`, `CODEX.md`, `docs/ba/*` (nếu có), skills `ops-solution-design`, `code-ef-core`, `code-repository`, `flow-task-breakdown`.
 - **Vòng đời thực thi**:
   1. *BA Elicitation & Gap Check*: Làm rõ nghiệp vụ, chất vấn các điểm hở (edge cases, timeout, error states).
   2. *Solution Design (ADR)*: Thiết kế giải pháp kỹ thuật, đánh giá trade-off (Outbox, Cache, Concurrency).
-  3. *Full Spec & Invariants*: Đặc tả yêu cầu tại `docs/requirements/<slug>-requirement.md`.
-  4. *Phased Plan & Gate*: Lập kế hoạch theo phase tại `docs/plans/<slug>-plan.md`; **dừng chờ user duyệt plan**.
-  5. *Implement & Delivery*: Viết code kèm 3-5 unit test chất lượng (`code-unit-test`), cập nhật `docs/new_flows`, `docs/Test` và `docs/report`.
+  3. *Database Design Baseline (Chuẩn Hóa CSDL)*: Thiết kế thực thể, bảng, khóa chính và khóa ngoại. Xác định quan hệ (1-N, N-N), Index phục vụ lọc, nullability và ma trận derived data trước khi viết code logic.
+  4. *Full Spec & Invariants*: Đặc tả yêu cầu tại `docs/requirements/<slug>-requirement.md` tích hợp phần thiết kế DB làm nền tảng.
+  5. *Phased Plan & Gate*: Lập kế hoạch theo phase tại `docs/plans/<slug>-plan.md` (Phase 1 luôn là Database & Entities); **dừng chờ user duyệt plan**.
+  6. *Implement & Delivery*: Viết code kèm 3-5 unit test chất lượng (`code-unit-test`), cập nhật `docs/new_flows`, `docs/Test` và `docs/report`.
 
 ---
 

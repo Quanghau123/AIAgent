@@ -82,6 +82,31 @@ Single entity không cần diagram.]
 
 ---
 
+## Thiết Kế Cơ Sở Dữ Liệu Ban Đầu (Database Design Baseline)
+
+> **Bắt buộc cho mọi tính năng mới**: Thiết lập chuẩn schema CSDL trước khi code để làm chân đế vững chắc cho toàn bộ hệ thống.
+
+### 1. Bảng, Khóa Chính & Khóa Ngoại
+- **Bảng `<Table1>`**: Khóa chính `Id` (Guid/UUIDv7 hoặc BigInt). Khóa ngoại trỏ tới...
+- **Bảng `<Table2>`**: Khóa chính `Id`. Khóa ngoại `Table1Id` (Restrict/Cascade/SetNull).
+
+### 2. Quan Hệ & Bội Số (Cardinality)
+- `<Table1>` (1) ──── (N) `<Table2>`
+- Mối quan hệ N-N được liên kết qua bảng nối `<Table1Table2Link>`.
+
+### 3. Chiến Lược Index & Khóa Duy Nhất (Indexing Strategy)
+- Index tìm kiếm/lọc: `IX_<Table>_<Column>` cho các trường thường nằm trong `WHERE`, `ORDER BY` hoặc phân trang.
+- Unique Index: `UX_<Table>_<Code>` bảo vệ dữ liệu chống trùng lặp và race condition tại mức DB.
+
+### 4. Ma Trận Dữ Liệu Tính Toán (Derived Data: Realtime vs Persist)
+- **Tính Realtime**: Các trường biến động thời gian (`Age`, `IsExpired`) hoặc chỉ hiển thị UI $\rightarrow$ Đẩy vào Projection `Select` DTO.
+- **Lưu Cứng (Persist / Computed Stored)**: Các trường cần Filter, Sort, Pagination hoặc Audit Snapshot lịch sử thanh toán bất biến $\rightarrow$ Lưu cứng vào cột bảng.
+
+### 5. Ràng Buộc & Nullability
+- Quy định rõ ràng `NOT NULL`, `NULL`, kiểu dữ liệu và giá trị mặc định cho từng cột.
+
+---
+
 ## Phân tích codebase liên quan
 
 [Những file/pattern đã đọc và sẽ ảnh hưởng đến implementation.
@@ -148,4 +173,13 @@ rồi gọi implement-agent với file plan này.*
 - Để placeholder text trong file cuối cùng
 - Viết plan trước khi `task-breakdown` phân tích xong các phase
 - Tiếp tục implement sau khi đã ghi xong file
+
+---
+
+## Done when:
+- File plan được tạo đúng cú pháp, đầy đủ các phase và có sẵn phần Database Design Baseline.
+
+## Next step:
+- Người dùng review, annotate và phê duyệt plan trước khi bàn giao cho implement-agent.
+
 

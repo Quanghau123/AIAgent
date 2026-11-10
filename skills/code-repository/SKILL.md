@@ -81,6 +81,12 @@ public async Task<EntityResponse> GetDetailAsync(Guid id, CancellationToken ct)
 - Tuyệt đối không dùng `Include(...)` chỉ để DTO có đủ field khi đã dùng `ProjectTo`.
 - Không lặp qua danh sách để query từng item con (N+1 read). Dùng projection hoặc gom nhóm theo batch.
 
+### Ranh Giới Aggregate Root & Quy Tắc Giới Hạn JOIN (Max 2-3 Joins)
+- **Học từ bài học thực tế (như hệ thống đổi quà/loyalty bị nghẽn do JOIN 7-8 bảng)**:
+  - Một truy vấn nghiệp vụ hoặc giao dịch đọc của màn hình người dùng **không được phép JOIN vượt quá 3 bảng**.
+  - Nếu cần thông tin tham chiếu tĩnh (Tên quà, Danh mục, Nhãn hiệu), ưu tiên lấy từ trường đã được phi chuẩn hóa (Denormalized snapshot) hoặc lấy qua Cache Redis.
+  - Tách truy vấn lớn thành các phần độc lập nếu các khối dữ liệu thuộc các Aggregate Root khác nhau.
+
 ---
 
 ## Derived & Computed Data: Realtime Projection vs Persisted Column

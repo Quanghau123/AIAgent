@@ -5,8 +5,8 @@
 ```text
 request
 → route and inspect context
-→ identify impact and reusable patterns
-→ plan and approval for non-trivial work
+→ identify impact, reusable patterns, and database baseline
+→ plan and approval for non-trivial work (data layer first)
 → implement in small verified steps
 → focused tests and review
 → project delivery artifacts
