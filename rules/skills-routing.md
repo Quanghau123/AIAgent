@@ -11,6 +11,13 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 ## Rule Bắt Buộc
 
 - Chuẩn viết code bắt buộc: Mọi code qua AIAgent phải tuân thủ `skills/code-clean-pragmatic/SKILL.md`. Triệt tiêu try-catch và if-else lồng nhau, ghi chú tiếng Anh <= 4 dòng bảo vệ luồng.
+- Quy chuẩn cập nhật Skill (Skill Authoring & Evolution Rules):
+  1. **Bảo tồn nội dung nền tảng (Never Drop Baseline Sections)**: Khi cập nhật hoặc mở rộng skill, cấm cắt bỏ, nén tắt hoặc ghi đè làm mất các phần quy chuẩn, mẫu code cấu hình và binding đã có.
+  2. **Chi tiết, thực dụng, có code mẫu (Deep, Actionable & Concrete)**: Hướng dẫn kỹ thuật phải có giải thích cơ chế, cạm bẫy thực tế và kèm theo code mẫu tương phản (Bad vs Good). Tuyệt đối không viết sơ sài hoặc lý thuyết chung chung. Cho phép file skill dài trên 500 dòng để bảo đảm tính đầy đủ, rõ ràng và khả thi.
+  3. **Phân tách theo trách nhiệm (Single Responsibility per Skill)**:
+     - `code-*`: Hướng dẫn cú pháp, cấu hình ORM, repository, pattern code ở mức component.
+     - `ops-solution-design`: Thiết kế giải pháp tổng thể, ma trận quy mô (scale thresholds), chia nhỏ phase.
+     - `infra-*`: Cơ chế hạ tầng phân tán, background jobs, đồng bộ, cache, outbox.
 - BA docs: khi user cung cấp BA source lớn, tách thành nhiều file nhỏ bằng `docs/ba/template-ba-module.md` và tạo split index bằng `docs/ba/template-ba-split-index.md`. Khi task cần nghiệp vụ, đọc `docs/ba/README.md` và đúng file BA liên quan trong `docs/ba/` trước khi lập brainstorm hoặc plan.
 
 - Discovery/design/review: dùng `ops-project-discovery`, `ops-solution-design`, `ops-code-review-checklist` khi task đủ phức tạp hoặc user yêu cầu rõ.

@@ -43,6 +43,7 @@ Before writing output, ensure all 6 dimensions have been covered:
 | **Current Process** | How does the user currently handle this? | Flow prior to this feature is unknown |
 | **Pain Points** | What is causing difficulty or wasted time? | No specific problem has been identified |
 | **Stakeholders** | Who are the primary users? Who is affected? | Only one actor mentioned; admin/device/third-party not considered |
+| **Scale & Volume** | What is the expected data volume and concurrency? | Unstated volume; single-record logic assumed for batch tasks |
 | **Data Sources** | What data is needed to perform this? | Input/output data is unclear |
 | **Success Criteria** | How will we know the feature works correctly? | No measurable criteria defined |
 
@@ -88,6 +89,7 @@ Always start at Layer 1. Do not jump straight to Layer 4–5.
 | Only happy path described, no edge cases | Ask: "What happens if [opposite condition]?" |
 | Actor's permissions are unclear | Ask: "Who is allowed to do this, and who is not?" |
 | Business rule contains unspecified numbers | Ask: "What is the exact ratio / threshold / limit?" |
+| Volume / Batch size unstated | Ask: "How many records are expected per batch or per day?" |
 | External system mentioned without integration detail | Ask: "How does system X currently work?" |
 
 ---
@@ -149,7 +151,8 @@ Internally identify:
 - Jumping to Layer 4–5 before Layer 1–2 is clear
 - Accepting vague answers like "just make it work normally" without follow-up
 - Proposing a solution or mentioning a database table, API endpoint, or code pattern
-- Writing the output file before all 6 dimensions are confirmed
+- Writing the output file before all dimensions are confirmed
+- Forgetting to clarify data volume and batch scale early
 - Continuing to plan or implement after the output file is written
 
 
@@ -157,3 +160,12 @@ Internally identify:
 ## BA Source Input
 
 Nếu user cung cấp tài liệu BA theo module/feature, chuẩn hóa hoặc lưu tại `docs/ba/` theo `docs/ba/template-ba-module.md` trước khi biến thành requirement. Khi elicitation requirement, đọc BA docs liên quan trước và ghi rõ rule/open question nào đến từ BA source.
+
+---
+
+## Done when:
+- Đã khám phá đầy đủ 6 chiều yêu cầu và quy mô dữ liệu theo đúng 5 tầng câu hỏi.
+- File requirement hoàn chỉnh được lưu tại `docs/requirements/<artifact-group-slug>-requirement.md`.
+
+## Next step:
+- Chuyển sang bước thẩm định kiến trúc hoặc phân rã task sau khi người dùng duyệt requirement.

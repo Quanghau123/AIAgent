@@ -154,11 +154,78 @@ Học từ kiến trúc kéo dữ liệu định kỳ của `ops-service`:
 4. **Khóa chống chạy chồng trên Interface**:
    - Gắn `[DisableConcurrentExecution(timeoutInSeconds: 0)]` trực tiếp trên Interface service mà Hangfire đăng ký để đảm bảo không có 2 worker cùng kéo trùng dữ liệu.
 
+5. **Bảo Vệ Transaction Khi Ghi Outbox Hàng Loạt (Outbox Idempotency Pre-Check)**:
+   - Trước khi chèn sự kiện vào bảng Outbox, kiểm tra và lọc bỏ các `idempotency_key` đã tồn tại.
+   - Tránh việc 1 message trùng lặp kích hoạt Unique Constraint vi phạm (`23505`) làm rollback toàn bộ giao dịch chính:
+
+```csharp
+// ✅ ĐÚNG: Lọc bỏ các key đã tồn tại trước khi AddRange vào Outbox table
+var existingKeys = await dbContext.OutboxMessages
+    .Where(x => newMessages.Select(m => m.IdempotencyKey).Contains(x.IdempotencyKey))
+    .Select(x => x.IdempotencyKey)
+    .ToListAsync(ct);
+
+var messagesToInsert = newMessages
+    .Where(m => !existingKeys.Contains(m.IdempotencyKey))
+    .ToList();
+
+if (messagesToInsert.Any())
+{
+    dbContext.OutboxMessages.AddRange(messagesToInsert);
+}
+```
+
+6. **Quy Tắc Dọn Dẹp Rollback Bằng Token Độc Lập**:
+   - Khi client hủy HTTP request (`OperationCanceledException`), `ct` sẽ bị hủy (`IsCancellationRequested = true`).
+   - Nếu truyền chính `ct` đã hủy vào `RollbackAsync(ct)`, DB Driver sẽ từ chối thực thi hoặc ném thêm lỗi, khiến giao dịch bị treo.
+   - Bắt buộc dùng `CancellationToken.None` cho các tác vụ hoàn tác, rollback và dọn dẹp:
+
+```csharp
+// ✅ ĐÚNG: Dùng CancellationToken.None để rollback an toàn khi client ngắt kết nối
+await using var tx = await dbContext.Database.BeginTransactionAsync(ct);
+try
+{
+    await ProcessBatchWorkAsync(batch, ct);
+    await tx.CommitAsync(ct);
+}
+catch (OperationCanceledException)
+{
+    // CancellationToken.None đảm bảo DB driver thực thi rollback thành công
+    await tx.RollbackAsync(CancellationToken.None);
+    logger.LogWarning("Request bị hủy bởi client, đã rollback an toàn.");
+    throw;
+}
+catch (Exception ex)
+{
+    await tx.RollbackAsync(CancellationToken.None);
+    logger.LogError(ex, "Lỗi xử lý lô, đã rollback giao dịch.");
+    throw;
+}
+```
+
+---
+
+## 9. Đồng Bộ Tài Nguyên Độc Lập & Chống Bẫy Fan-Out (Asset Decoupled Sync)
+
+Bài học từ sự cố đồng bộ Creative giữa hai hệ thống đặt chỗ và phát sóng:
+
+### 9.1. Tách Rời Tuyệt Đối Asset Khỏi Kế Hoạch Thực Thi (Decouple Asset from Placement)
+- **Cạm bẫy**: Gắn chặt việc đồng bộ Asset tĩnh (ảnh, video, văn bản) với từng thiết bị vật lý và lịch phát sóng ngay lúc duyệt. Hậu quả là bùng nổ bản ghi nhân chéo (Cartesian Fan-Out), gây xung đột khóa và làm vỡ logic đồng bộ.
+- **Quy tắc chuẩn**:
+  - Asset được đồng bộ độc lập với định danh duy nhất (`AssetId`, `MediaUrl`, `Checksum`).
+  - Thiết bị chỉ tải Asset về máy khi có Lịch phát sóng (Schedule) cụ thể tham chiếu đến `AssetId` đó.
+
+### 9.2. Nhất Quán Một Kênh Vận Chuyển (Single Transport Principle)
+- Nếu dùng HTTP RPC đồng bộ: Phải có `Idempotency-Key` và bảng Inbox ở đầu nhận.
+- Nếu dùng Event-Driven bất đồng bộ: Phát qua Message Broker và xử lý qua Idempotent Consumer.
+- Tuyệt đối không gọi song song vừa HTTP vừa bắn MQTT/Event cho cùng một trạng thái.
+
 ---
 
 ## Done when:
 - Dữ liệu đồng bộ giữa các cụm bảo tồn 100% snapshot gốc mà không làm sai lệch audit.
 - Tầng tiếp nhận có cơ chế chống trùng lặp Idempotency và chạy an toàn trong transaction.
+- Asset đồng bộ độc lập khỏi thiết bị, loại bỏ hoàn toàn bẫy nhân chéo Cartesian Fan-Out.
 - Triệt tiêu hoàn toàn rủi ro bán vượt kho nhờ cơ chế hạn ngạch và loại bỏ bẫy thu hồi quà oan bằng hàng đợi phụ thuộc.
 - File sync air-gapped tuân thủ stream `.jsonl.gz`, tính hash raw bytes và xác thực constant-time.
 

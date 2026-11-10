@@ -233,7 +233,48 @@ Phase 5: Background Jobs / Integration & Cache
 
 ---
 
-## 8. Mẫu Tài Liệu Thiết Kế (Solution Design Summary)
+## 8. Ma Trận Giải Pháp Theo Quy Mô (Scale-Aware Pragmatic Architecture)
+
+Khi chọn phương án kỹ thuật, cấm dùng giải pháp phân tán phức tạp cho dự án quy mô vừa và nhỏ.
+
+### 8.1. Ma Trận Đối Chiếu Theo Quy Mô
+
+| Tác Vụ Kỹ Thuật | Dự Án Nhỏ & Vừa (Thực Dụng, Dễ Vận Hành) | Dự Án Lớn / Tải Cực Cao (Phân Tán Sâu) |
+|---|---|---|
+| **Đồng bộ Asset (Media, File)** | Asset độc lập: Upload S3/DB cấp Id; không map Device lúc sync. | Edge CDN P2P Pre-distribution về gateway thiết bị. |
+| **Giao tiếp giữa 2 dịch vụ** | REST API đồng bộ có `Idempotency-Key` + Bảng Inbox lọc trùng. | Transactional Outbox + Event Broker (Kafka / RabbitMQ). |
+| **Xóa / Cập nhật tập lớn** | `ExecuteDeleteAsync` / `ExecuteUpdateAsync` set-based 1 lệnh SQL. | Table Partition Drop hoặc Job ngầm chia Chunk hàng đêm. |
+| **Phân trang dữ liệu lớn** | Seek / Keyset Pagination (`WHERE Id > @lastSeenId`). | Elasticsearch cluster hoặc Read Replica chuyên biệt. |
+| **Hoán đổi vị trí có Unique Key** | Đổi sang trạng thái tạm trung gian trước khi gán vị trí mới. | Two-Phase Slot Relocation Planner tính bù trừ ma trận. |
+
+### 8.2. Ngưỡng Phân Loại Quy Mô Dữ Liệu Tự Động (Auto-Scale Thresholds)
+Nếu người dùng không nêu rõ số lượng bản ghi, áp dụng ngưỡng mặc định sau:
+1. **Dưới 100 bản ghi**: Xử lý trực tiếp trong bộ nhớ (In-Memory). Dùng `AddAsync` / `Update` thông thường.
+2. **Từ 100 đến 5.000 bản ghi**: Bắt buộc dùng `ExecuteDeleteAsync` hoặc `ExecuteUpdateAsync`. Không nạp vào Change Tracker.
+3. **Trên 5.000 bản ghi**: Bắt buộc chia lô tuần tự (`Chunk(128)`). Đẩy sang Background Job kèm theo Cursor Pagination.
+
+### 8.3. Sơ Đồ Luồng Đồng Bộ Asset Độc Lập Chuẩn
+Tách vòng đời Asset tĩnh khỏi kế hoạch phát sóng thiết bị:
+
+```text
+[Pha 1: Tải & Duyệt Asset]
+Client ──> Upload File ──> Lưu S3 & DB ──> Cấp AssetId duy nhất ──> Trả kết quả (Xong)
+(Hoàn toàn không biết và không gắn với bất kỳ Thiết bị nào)
+
+[Pha 2: Lập Kế Hoạch Phát Sóng (Schedule)]
+Admin ──> Tạo Campaign ──> Gán Schedule (DeviceA, 08:00 - 08:08, AssetId) ──> Lưu DB
+DeviceA ──> Kéo Schedule về ──> Thấy AssetId chưa có trong ổ cứng ──> Tải từ S3 về phát
+```
+
+### 8.4. Hoán Đổi Vị Trí An Toàn Cho Khóa Unique (Two-Step Slot Swap)
+Khi cần hoán đổi vị trí giữa Slot A và Slot B mà cột có ràng buộc Unique Index:
+- **Bước 1 (Đưa về trạng thái đệm)**: Đặt `TargetSlotId = NULL` hoặc gán sang ID tạm âm (`-1`).
+- **Bước 2 (Gán vị trí thật)**: Cập nhật vị trí mới cho cả hai bản ghi.
+- Cách làm này giúp dự án vừa và nhỏ tránh hoàn toàn lỗi `23505 Unique Violation` mà không cần viết thuật toán phức tạp.
+
+---
+
+## 9. Mẫu Tài Liệu Thiết Kế (Solution Design Summary)
 
 ```text
 ======================= SOLUTION DESIGN SUMMARY =======================

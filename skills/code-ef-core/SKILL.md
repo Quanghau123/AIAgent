@@ -473,6 +473,50 @@ Khi thiết kế Entity và quan hệ trong EF Core cho các hệ thống chịu
   - Khai báo các trường snapshot (`PriceSnapshot`, `RewardTitleSnapshot`, `PointsSpent`) trực tiếp trên Entity.
   - Tuyệt đối không query động ngược lại bảng Catalog hiện tại để lấy giá khi xuất lịch sử giao dịch.
 
+### 4. Xử Lý Đột Biến Tập Lớn (Bulk Mutation: Set-Based Over Tracking)
+
+#### Cạm bẫy Change Tracker N+1:
+Dùng `RemoveRange` hoặc `UpdateRange` nạp hàng nghìn dòng vào Change Tracker khiến EF Core phát sinh hàng nghìn câu SQL đơn lẻ, làm nghẽn mạng và timeout (ví dụ: xóa 14.000 dòng mất hơn 100 giây thay vì 200 mili-giây).
+
+```csharp
+// ❌ SAI: Change Tracker nạp toàn bộ vào RAM, sinh N câu lệnh DELETE đơn lẻ
+var staleItems = await dbContext.Schedules
+    .Where(x => x.CampaignId == campaignId && x.AirDate < cutoffDate)
+    .ToListAsync(ct);
+dbContext.Schedules.RemoveRange(staleItems); // Gây nghẽn Change Tracker
+await dbContext.SaveChangesAsync(ct);       // Bão SQL DELETE từng dòng
+```
+
+#### Quy chuẩn xử lý chuẩn mực:
+- **ExecuteDeleteAsync / ExecuteUpdateAsync (EF Core 7+)**: Database Engine tự thực thi tập hợp (Set-Based) trong đúng 1 lệnh SQL duy nhất, không nạp đối tượng vào RAM:
+
+```csharp
+// ✅ ĐÚNG: Set-Based DELETE trong đúng 1 lệnh SQL, thực thi tức thì
+await dbContext.Schedules
+    .Where(x => x.CampaignId == campaignId && x.AirDate < cutoffDate)
+    .ExecuteDeleteAsync(ct);
+
+// ✅ ĐÚNG: Set-Based UPDATE hàng loạt không thông qua Change Tracker
+await dbContext.Schedules
+    .Where(x => x.CampaignId == campaignId && x.Status == ScheduleStatus.Draft)
+    .ExecuteUpdateAsync(setter => setter
+        .SetProperty(x => x.Status, ScheduleStatus.Canceled)
+        .SetProperty(x => x.UpdatedAt, DateTime.UtcNow), ct);
+```
+
+#### Phân tách theo lô tuần tự (Sequential Chunking / Batching):
+Khi cần truy vấn hoặc cập nhật tập tham số lớn (vượt ngưỡng hàng nghìn ID), cấm nhét toàn bộ vào một mệnh đề `Contains` duy nhất vì sẽ làm tràn parameter buffer hoặc gây command timeout. Chia thành các lô nhỏ tuần tự (ví dụ: `128` phần tử mỗi lô):
+
+```csharp
+// ✅ ĐÚNG: Chunking tuần tự để bảo vệ kết nối Database
+foreach (var batchIds in targetIds.Chunk(128))
+{
+    await dbContext.Schedules
+        .Where(x => batchIds.Contains(x.Id))
+        .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsActive, false), ct);
+}
+```
+
 ---
 
 ## Things to Avoid

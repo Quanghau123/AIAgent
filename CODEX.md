@@ -158,11 +158,15 @@ Không log secret/PII và không hardcode credential/config nhạy cảm.
 - Khi chèn code vào controller hoặc file có XML doc/attribute, tìm boundary rõ ràng (`}` action trước, summary/action sau) thay vì insert theo keyword mơ hồ.
 - Nếu build sinh warning mới ở file vừa sửa, xử lý hoặc ghi rõ lý do; không để warning do chèn sai XML doc/attribute.
 
-## Documentation
-
+## Documentation & Skill Evolution
+ 
 - Public API/public method mới cần summary nếu convention repo yêu cầu hoặc codebase đang dùng XML/docs comment.
 - Logic đặc biệt, business rule, regex, magic number hoặc field đặc biệt cần ghi chú ngắn, đúng trọng tâm.
 - Không comment thừa hoặc lặp lại điều code đã nói rõ.
+- **Quy tắc cập nhật Skill (Skill Evolution Invariants)**:
+  - Khi mở rộng hoặc cập nhật các file `skills/*/SKILL.md`, tuyệt đối không cắt xén, nén tắt hoặc làm mất các phần cấu hình, code mẫu nền tảng đã có sẵn.
+  - Phải hướng dẫn sâu, thực tế, kèm phân tích cạm bẫy và ví dụ code C# đối chiếu (Bad vs Good). Cho phép độ dài file skill vượt quá 500 dòng khi cần thiết để bảo đảm tính chi tiết, đầy đủ và khả thi cao của nội dung.
+  - Tôn trọng phân định trách nhiệm: Phần cú pháp/ORM thuộc về `code-*`, phần quy mô/giải pháp thuộc về `ops-solution-design`, phần phân tán thuộc về `infra-*`. Không chèn ép vượt phạm vi của file.
 
 ## Test Và Verify
 
