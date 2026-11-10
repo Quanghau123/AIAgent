@@ -90,6 +90,8 @@ Always start at Layer 1. Do not jump straight to Layer 4–5.
 | Actor's permissions are unclear | Ask: "Who is allowed to do this, and who is not?" |
 | Business rule contains unspecified numbers | Ask: "What is the exact ratio / threshold / limit?" |
 | Volume / Batch size unstated | Ask: "How many records are expected per batch or per day?" |
+| Formula / Scheduling rule expands across dimensions | Ask: "Is this formula evaluated as an abstract intent or does it physically materialize every slot upfront?" |
+| Rule requires dynamic reallocation or spillover when full | Ask: "When capacity is exceeded, should the system fail-fast immediately or apply deterministic compensation?" |
 | Feature has an Enable/Disable toggle | Ask: "When disabled by operator, which background alerts/health-checks should stay quiet?" |
 | External system mentioned without integration detail | Ask: "How does system X currently work?" |
 

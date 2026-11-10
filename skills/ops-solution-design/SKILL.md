@@ -274,7 +274,53 @@ Khi cần hoán đổi vị trí giữa Slot A và Slot B mà cột có ràng bu
 
 ---
 
-## 9. Mẫu Tài Liệu Thiết Kế (Solution Design Summary)
+## 9. Khung Đánh Giá Công Thức Nghiệp Vụ & Ranh Giới Lưới Dẫn Xuất (Business Formula & Derived Grid Evaluation)
+
+Bài học xương máu từ các hệ thống lập lịch phát sóng phân tán: Ban đầu thiết kế mô hình lưới tự do (Dense Grid Materialization), người dùng tick từng ô dẫn tới 1 đơn hàng 27 màn hình × 31 ngày sinh ra **100.440 bản ghi** `campaign_schedule` và `time_slot`. Hậu quả:
+- Giao dịch đặt hàng mất tới **88 giây** hoặc bị chặn bởi `MaxScheduleRows`.
+- Khi cần Reallocation/Recompute phải đọc lại toàn bộ ma trận hàng chục nghìn bản ghi, gây tắc nghẽn IO, bão lock DB và không thể tối ưu.
+- Lập trình viên cố gắng sửa chữa bằng cách viết thêm thuật toán bù trừ ma trận phức tạp (như BR-240), sau đó phải **Revert toàn bộ** vì vi phạm đặc tả của BA.
+
+### 9.1. 4 Câu Hỏi Thẩm Định Công Thức Ngay Khi Nhận Rule Từ BA
+Khi BA cung cấp quy tắc nghiệp vụ hoặc công thức sắp xếp/phân bổ (Allocation/Scheduling):
+
+1. **Câu hỏi Độ Phức Tạp Đầu Vào (Input Complexity)**:
+   - "Công thức này tỉ lệ với **độ phức tạp của ý định** (Intent/Preset) hay tỉ lệ với **kích thước vật lý của lưới dữ liệu** (Grid Size = Màn hình × Ngày × Khung giờ)?"
+   - *Nếu tỉ lệ với kích thước lưới*: BÁO ĐỘNG ĐỎ. Tuyệt đối không lưu lưới vật lý ngay lúc đặt hàng. Phải chuyển sang mô hình **Intent + Lazy Expansion** (Lưu ý định đặt hàng dạng công thức gọn nhẹ, chỉ bung lưới khi đến giờ phát hoặc khi cần đối soát).
+2. **Câu hỏi Khả Năng Nén Của Tài Nguyên Chia Sẻ (Shared Inventory Compressibility)**:
+   - "Tài nguyên này có dùng chung giữa nhiều thực thể không (ví dụ: `device_time_frame_usage`)?"
+   - *Nguyên tắc cốt lõi*: Tài nguyên dùng chung **KHÔNG THỂ nén bằng công thức của 1 đơn hàng**. Việc giữ chỗ (Reservation/Counter) bắt buộc phải kiểm tra và cập nhật tập hợp (`COPY` / `Bulk Upsert`), còn chi tiết lịch con (`Schedule/Slots`) mới được bung lười.
+3. **Câu hỏi Tránh Tự Ý Sáng Tác Bù Trừ (Anti Self-Invented Compensation)**:
+   - "Khi thiếu chỗ hoặc xung đột, công thức nên từ chối (Reject/Fail-Fast) hay tự động dịch chuyển/bù trừ (Reallocation/Spillover) sang ô khác?"
+   - *Quy chuẩn*: Luôn ưu tiên cơ chế **Fail-Fast (Từ chối ngay lập tức)** theo đặc tả gốc của BA (ví dụ: BR-214 `AllocationMismatch`). Tuyệt đối không tự ý phát minh ra thuật toán bù trừ phân bổ ngầm (BR-240) khiến hệ thống mất tính xác định và phải đập đi xây lại.
+4. **Câu hỏi Ngưỡng Khả Thi Triển Khai (Implementation & Operational Boundary)**:
+   - "Giải pháp này sau này khi bảo trì hoặc debug lỗi có thể giải thích được trong 5 phút không?"
+   - *Nếu cần ma trận bù trừ đa chiều*: Đề xuất ngay với BA đổi quy tắc nghiệp vụ sang dạng phân hoạch độc lập (Slot Partitioning) hoặc hạn mức cứng (Fixed Quota).
+
+### 9.2. Ma Trận Đánh Giá Độ Phức Tạp Thuật Toán Khi Quy Mô Tăng Trưởng (Algorithmic Scalability Matrix)
+
+Khi số lượng thực thể tăng lên trong tương lai ($N$ thiết bị, $D$ ngày, $C$ chiến dịch cùng chạy, $K$ khung giờ), độ phức tạp thời gian và không gian sẽ quyết định hệ thống sống hay chết:
+
+| Lớp Bài Toán Nghiệp Vụ | Cạm Bẫy Thuật Toán Sai Lầm ($O$) | Hậu Quả Khi Tăng Trưởng | Kiến Trúc Chuẩn Bền Vững ($O$) |
+|---|---|---|---|
+| **Lập lịch phân bổ (Slot Allocation)** | **$O(C \times N \times D \times K)$** duyệt lưới ma trận, thử - sai bù trừ quay lui (Backtracking/NP-Hard). | CPU 100%, deadlock hàng loạt trên DB, timeout khi có > 50 chiến dịch đồng thời. | **$O(1)$** kiểm tra hạn ngạch phân vùng (Partitioned Quota) + **$O(K)$** Set-based bulk reservation. |
+| **Kiểm tra chỗ trống (Capacity Query)** | **$O(N)$** quét toàn bảng hoặc lặp từng dòng tìm slot trống. | Query hàng chục giây, quét triệu bản ghi mỗi lần người dùng mở màn hình chọn lịch. | **$O(1)$** hoặc **$O(\log M)$** qua Interval Tree / Segment Tree hoặc Counter tích lũy sẵn (`UsageCounter`). |
+| **Sắp xếp ưu tiên (Priority Reallocation)** | **$O(N^2)$** hoặc **$O(N!)$** tính toán lại toàn bộ lưới phân bổ của tất cả chiến dịch cũ khi có đơn mới chèn vào. | Hệ thống tê liệt khi quy mô tăng; một đơn hàng mới làm gián đoạn toàn bộ các đơn hàng khác. | **Biên đóng băng cứng (Freeze Boundary)**: Chỉ xếp các ô tương lai chưa phát; đơn mới chỉ tranh chấp trong ô trống còn lại (Greedy First-Fit). |
+| **Bù trừ thiếu chỗ (Spillover Compensation)** | Thuật toán dịch chuyển đa chiều (nếu ô A thiếu thì tràn sang B, B tràn sang C). | Bùng nổ trạng thái phân nhánh (State Explosion), không thể chứng minh tính đúng đắn; bug phát sinh liên tục. | **Fail-Fast (Từ chối ngay lập tức)**: Nếu không đủ chỗ trong phạm vi cam kết, trả lỗi `InsufficientCapacity` ngay lúc đặt. |
+
+### 9.3. Bảng Đối Chiếu: Thiết Kế Sai Lầm vs Kiến Trúc Chuẩn Xác
+
+| Tiêu Chí | Thiết Kế Sai Lầm (Bẫy Booking Cũ) | Kiến Trúc Chuẩn Xác (Intent + Lazy Expansion) |
+|---|---|---|
+| **Nguồn sự thật (Source of Truth)** | Bảng lưới chi tiết (`campaign_schedule`, `time_slot`). | Bản ghi Ý định (`campaign_booking_intent`) kèm revision. |
+| **Kích thước lưu lúc tạo đơn** | $O(Devices \times Days \times Frames)$ (100.000+ dòng). | $O(Intent)$ (1 bản ghi JSON công thức + N frame giữ chỗ). |
+| **Thời gian phản hồi API** | 30s - 90s (hoặc timeout DB). | 2s - 5s (Cố định, không phụ thuộc số ngày đặt). |
+| **Phản ứng khi sửa đơn** | Xóa hàng loạt và chèn lại 100.000 dòng. | Tính chênh lệch Intent (Delta Diff) và cập nhật số dư bộ đếm. |
+| **Chi phí khi hủy đơn ngày 3** | Phải xóa 28 ngày dữ liệu ma trận đã sinh sẵn. | 28 ngày chưa từng sinh ra trên đĩa, chỉ nhả counter. |
+
+---
+
+## 10. Mẫu Tài Liệu Thiết Kế (Solution Design Summary)
 
 ```text
 ======================= SOLUTION DESIGN SUMMARY =======================
