@@ -17,8 +17,10 @@ Cài đặt 1 lần duy nhất trên máy, mở bất kỳ thư mục dự án n
 
 - **Trên Codex**:
   ```bash
-  codex plugin install aiagent --source https://github.com/Quanghau123/AIAgent.git --global
+  codex plugin marketplace add Quanghau123/AIAgent
+  codex plugin add aiagent@aiagent
   ```
+  *(Cài đặt trực tiếp vào hệ thống Codex trên máy, tự động kích hoạt cho mọi dự án).*
 
 ---
 

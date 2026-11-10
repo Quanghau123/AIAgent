@@ -111,11 +111,12 @@ claude plugin install aiagent --marketplace Quanghau123/AIAgent --scope user
 *(Hoặc gõ trực tiếp trong cửa sổ Claude Code: `/plugin install aiagent --marketplace Quanghau123/AIAgent --scope user`)*
 
 #### Trên Codex:
-Cài đặt vào global registry của Codex:
+Codex sử dụng lệnh `plugin marketplace add` và `plugin add`:
 ```bash
-codex plugin install aiagent --source https://github.com/Quanghau123/AIAgent.git --global
+codex plugin marketplace add Quanghau123/AIAgent
+codex plugin add aiagent@aiagent
 ```
-*(Hoặc thêm vào file cấu hình global `~/.codex/config.json`: `"plugins": { "aiagent": { "source": "https://github.com/Quanghau123/AIAgent.git", "enabled": true } }`)*
+*(Lệnh này tải marketplace và cài đặt plugin `aiagent` vào cache người dùng tại `~/.codex/plugins/cache/`, áp dụng cho toàn bộ workspace).*
 
 ---
 
