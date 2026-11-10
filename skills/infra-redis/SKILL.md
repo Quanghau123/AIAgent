@@ -211,10 +211,14 @@ public sealed class RedisRateLimiter(IDatabase redis)
 3. **Không dùng Pub/Sub cho các tác vụ tài chính sống còn**:
    - Redis Pub/Sub theo cơ chế "Fire and Forget" (không lưu trữ tin nhắn). Nếu Subscriber offline đúng lúc message bắn ra, dữ liệu sẽ mất vĩnh viễn. Khi cần độ tin cậy, dùng Redis Streams hoặc RabbitMQ.
 
+4. **Không cài đặt Watchdog ngầm gia hạn Lock phức tạp**:
+   - Tránh việc sinh ra background thread liên tục gọi Redis gia hạn lock, gây bão traffic nội bộ và nguy cơ "Zombie Lock" nếu code bị treo. Thay vào đó, thiết kế critical section cực ngắn (< 500ms) và để timeout tự nhiên.
+
 ---
 
 ## Done when:
 - Cấu hình Redis sử dụng Singleton ConnectionMultiplexer, và các thao tác Lock/Rate Limit sử dụng script nguyên tử (Atomic).
+- Critical section của Distributed Lock được giữ ngắn (< 500ms) và không gọi I/O bên ngoài trong phạm vi lock.
 
 ## Next step:
 - Tích hợp lớp bảo vệ Redis vào tầng Application/Middleware hoặc kiểm tra tính đúng đắn qua Unit/Integration Test.

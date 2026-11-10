@@ -165,9 +165,23 @@ Nguyên tắc:
 
 ---
 
+## 6. Quy Tắc Tinh Gọn Hiệu Năng: Ngăn Chặn Over-Engineering Trong Khóa Phân Tán
+
+Để tránh đưa các giải thuật phức tạp (như Lock Heartbeat Watchdog liên tục bắn Redis commands gây bão mạng, hay Semaphore Dictionary không đáy gây rò rỉ RAM), mọi giải pháp đồng thời phải tuân thủ 3 nguyên tắc bất biến:
+
+1. **Giới hạn thời gian Critical Section ($< 500ms$)**:
+   - Bên trong phạm vi giữ khóa phân tán, **tuyệt đối không gọi I/O bên ngoài** (không gọi HTTP API bên thứ ba, không render file, không gửi mail).
+   - Chỉ thực hiện truy vấn và cập nhật Database nhanh nhất có thể rồi nhả khóa ngay lập tức. Khi Critical Section duy trì dưới $500ms$, bài toán gia hạn khóa (Lock Renewal) tự động được triệt tiêu mà không cần Watchdog ngầm.
+2. **Fail-Fast và Rollback thay vì cố duy trì khóa**:
+   - Thiết lập TTL khóa phân tán ở mức an toàn (ví dụ 5s - 10s) kết hợp CancellationToken nội bộ ngắn hạn. Nếu tác vụ vượt quá ngưỡng này, buộc Fail-Fast và hủy bỏ (Rollback) thay vì cố gia hạn khóa gây nguy cơ Zombie Lock khóa cứng hệ thống.
+3. **Ưu tiên Atomic CAS trên Database cho quy mô đơn giản**:
+   - Với hệ thống vừa và nhỏ (Single Database, 1-3 instances), **ưu tiên 100% Atomic CAS SQL** trực tiếp tại cơ sở dữ liệu (Mục 2). Giải pháp này đạt hiệu năng cao nhất, 0 tốn roundtrip Redis và loại bỏ hoàn toàn nguy cơ rò rỉ bộ nhớ hoặc lệch đồng hồ phân tán.
+
+---
+
 ## Done when:
-- Chiến lược đồng thời được chọn đúng ma trận trade-off.
-- Mọi thao tác tranh chấp tồn kho dùng atomic CAS, phân bổ hạn ngạch hoặc có Local Admission Queue trước RedLock.
+- Chiến lược đồng thời được chọn đúng ma trận trade-off và phù hợp với quy mô thực tế.
+- Mọi thao tác tranh chấp tồn kho ưu tiên atomic CAS SQL; chỉ dùng RedLock cho transaction dài hoặc đa cụm với critical section < 500ms.
 - Tuyệt đối không dùng LWW hay chia sẻ bộ đếm giữa các cụm khi mạng bị phân mảnh.
 
 ## Next step:

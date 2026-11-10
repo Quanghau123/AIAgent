@@ -117,7 +117,16 @@ Không rải rác các lệnh xóa cache khắp các controller hoặc handler. 
 
 ---
 
-## 5. Checklist Tự Kiểm Tra Khi Triển Khai Cache
+## 5. Cân Bằng Giữa Hiệu Năng Và Độ Phức Tạp Của Cache
+
+1. **Chỉ áp dụng Single-Flight Lock cho Hot Keys**:
+   - Không bọc `SemaphoreSlim` cho tất cả các key động ngẫu nhiên theo ID người dùng (tránh rò rỉ bộ nhớ RAM). Chỉ dùng chống Stampede cho các tài nguyên đọc tập trung có lưu lượng truy cập cao (Catalog, Trang chủ, Cấu hình chung).
+2. **Không áp dụng Dual-Delete nếu chỉ có Single Database**:
+   - Kỹ thuật xóa cache 2 lần (Delay Dual Invalidation) chỉ có ý nghĩa khi hệ thống sử dụng cụm Database Master-Replica có độ trễ đồng bộ (Replication Lag). Với hệ thống 1 Database duy nhất, chỉ cần xóa cache 1 lần ngay sau khi transaction commit thành công.
+
+---
+
+## 6. Checklist Tự Kiểm Tra Khi Triển Khai Cache
 
 - [ ] Cache Key có chứa đủ namespace và context người dùng (TenantId/UserId) để chống lộ dữ liệu chéo không?
 - [ ] Mọi dữ liệu ghi vào Cache đều có thiết lập TTL và Jitter không?
@@ -127,6 +136,7 @@ Không rải rác các lệnh xóa cache khắp các controller hoặc handler. 
 
 ## Done when:
 - Cơ chế Caching triển khai đúng mô hình Cache-Aside, có TTL hợp lý và cơ chế bảo vệ Database khỏi Cache Stampede.
+- Tránh over-engineering: chỉ áp dụng chống Stampede cho Hot Keys và không dùng cơ chế xóa phức tạp trên hệ thống Single Database.
 
 ## Next step:
 - Kiểm tra hiệu năng qua Benchmark / Load Test hoặc chuyển sang cấu hình Redis cụ thể (`infra-redis`).
