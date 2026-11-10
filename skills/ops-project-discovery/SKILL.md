@@ -76,8 +76,10 @@ Trước khi viết class mới, Agent bắt buộc phải quét các thành ph�
 2. **API & Response Conventions**:
    - Endpoint trả về `ApiResponse<T>`, `Result<T>`, hay trả trực tiếp DTO?
    - Quét mẫu tại một Controller hiện có để học cấu trúc.
-3. **Exception Handling**:
-   - Dự án xử lý lỗi bằng `CustomException` (ví dụ `NotFoundException`, `ValidationException`) kèm Global Exception Middleware, hay dùng FluentResults?
+3. **Exception Handling & Middleware Mapping (BẮT BUỘC ĐỐI CHIẾU)**:
+   - Mở và đọc trực tiếp file Global Exception Middleware (ví dụ: `CustomExceptionHandlerMiddleware.cs`, `ExceptionMiddleware.cs`).
+   - Xác định chính xác: Class Exception nào được Middleware bắt để ánh xạ ra mã HTTP 4xx (ví dụ `HttpCustomException` có thuộc tính `StatusCode`, hay `NotFoundException` kế thừa từ đâu)?
+   - Cảnh báo: Nếu ném `CustomException` chung chung mà Middleware không cấu hình mapping, Middleware sẽ mặc định coi là unhandled error và trả mã **HTTP 500** ra ngoài client, phá vỡ hợp đồng Swagger `404 Not Found`.
 4. **Current User & Context**:
    - Lấy thông tin user hiện tại qua `ICurrentUserService`, `IUserContext`, hay `ClaimsPrincipal`?
 

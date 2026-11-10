@@ -164,6 +164,20 @@ public async Task<PagedList<ProductDto>> GetProductsAsync(int page = 1, int page
 
 ---
 
+### 11. Lệch Hợp Đồng Ngoại Lệ Giữa Service & Middleware (Exception Mapping Gap $\rightarrow$ Lỗi HTTP 500)
+- **Sai**: Controller khai báo `[ProducesResponseType(StatusCodes.Status404NotFound)]`, nhưng ở tầng Service lại `throw new CustomException(...)` (ngoại lệ chung không chứa HTTP StatusCode hoặc không được `ExceptionHandlerMiddleware` đăng ký).
+- **Hậu quả tai hại**: Middleware không nhận diện được loại ngoại lệ để map thành 404/400, mặc định coi là unhandled server error và trả về **HTTP 500**, làm sập hợp đồng API với client và phá vỡ tài liệu Swagger.
+- **Cách khắc phục**: Kiểm tra `ExceptionHandlerMiddleware` của dự án để ném đúng kiểu exception chuyên biệt (ví dụ `HttpCustomException(StatusCodes.Status404NotFound, ...)`).
+
+---
+
+### 12. CommitTransaction Thiếu BeginTransaction (Npgsql / Connection State Crash)
+- **Sai**: Thao tác cập nhật đơn lẻ qua Repository (vốn đã tự động `SaveChangesAsync`) nhưng lại tiện tay gọi thêm `await unitOfWork.CommitTransactionAsync()`.
+- **Hậu quả tai hại**: Npgsql / Database connection vật lý lập tức ném lỗi `The connection does not have any active transactions`, gây lỗi HTTP 500 trên server dù unit test mock in-memory vẫn xanh.
+- **Cách khắc phục**: Chỉ gọi `CommitTransactionAsync()` khi có `BeginTransactionAsync()` tường minh trong cùng scope.
+
+---
+
 ## 3. Quy Trình Review & Báo Cáo Chuẩn
 
 Khi hoàn thành một lượt review, Agent xuất báo cáo theo mẫu sau:

@@ -90,6 +90,7 @@ Always start at Layer 1. Do not jump straight to Layer 4–5.
 | Actor's permissions are unclear | Ask: "Who is allowed to do this, and who is not?" |
 | Business rule contains unspecified numbers | Ask: "What is the exact ratio / threshold / limit?" |
 | Volume / Batch size unstated | Ask: "How many records are expected per batch or per day?" |
+| Feature has an Enable/Disable toggle | Ask: "When disabled by operator, which background alerts/health-checks should stay quiet?" |
 | External system mentioned without integration detail | Ask: "How does system X currently work?" |
 
 ---
@@ -153,6 +154,7 @@ Internally identify:
 - Proposing a solution or mentioning a database table, API endpoint, or code pattern
 - Writing the output file before all dimensions are confirmed
 - Forgetting to clarify data volume and batch scale early
+- Forgetting to map toggle side-effects (failing to suppress false stale/health alerts when a toggle is turned off)
 - Continuing to plan or implement after the output file is written
 
 

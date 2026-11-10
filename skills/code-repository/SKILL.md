@@ -182,6 +182,39 @@ catch
 
 ---
 
+## 3. Quy Tắc Vòng Đời Transaction (Transaction Lifecycle Rule)
+
+### Cạm bẫy thực chiến:
+- Lớp `RepositoryBase<T>` trong một số codebase đã tự động gọi `SaveChangesAsync()` mỗi khi hàm `UpdateAsync()` hoặc `AddAsync()` kết thúc.
+- Lập trình viên theo thói quen "cẩn thận quá mức" tiện tay gọi thêm `await unitOfWork.CommitTransactionAsync(ct)`. Nhưng vì trước đó **hoàn toàn không có lệnh `BeginTransactionAsync()`**, Database Driver (như Npgsql/PostgreSQL) lập tức ném exception: `The connection does not have any active transactions`, dẫn tới lỗi HTTP 500 nghiêm trọng trên Production.
+- Unit test dùng Mock/In-Memory database thường không mô phỏng chặt chẽ trạng thái connection thật nên test vẫn xanh nhưng lên server thật thì sập.
+
+### Quy chuẩn bắt buộc:
+1. **Chỉ Commit khi có Begin tường minh**: Tuyệt đối không gọi `CommitTransactionAsync()` hoặc `RollbackTransactionAsync()` nếu trong cùng phạm vi hàm không có lệnh `BeginTransactionAsync()` tường minh.
+2. **Thao tác đơn lẻ không tự mở Transaction**: Với các hàm sửa/thêm 1 bản ghi đơn lẻ (`SetStatusAsync`, `UpdateProfileAsync`), tin tưởng vào cơ chế tự động lưu của Repository hoặc gọi `SaveChangesAsync()`. Không tự ý bọc thêm transaction nếu không có nhiều bảng cần đảm bảo nguyên tử (Atomicity).
+
+```csharp
+// ❌ SAI: Tiện tay gọi CommitTransactionAsync khi không có BeginTransaction
+public async Task SetNewsletterEnabledAsync(Guid id, bool enabled, CancellationToken ct)
+{
+    var device = await unitOfWork.Repository<Device>().Find(x => x.Id == id).FirstOrDefaultAsync(ct);
+    device.IsNewsletterEnabled = enabled;
+    await unitOfWork.Repository<Device>().UpdateAsync(device, ct); // Đã tự SaveChanges ngầm
+    await unitOfWork.CommitTransactionAsync(ct); // CRASH: The connection does not have any active transactions!
+}
+
+// ✅ ĐÚNG: Thao tác đơn lẻ, cập nhật trực tiếp qua Repository
+public async Task SetNewsletterEnabledAsync(Guid id, bool enabled, CancellationToken ct)
+{
+    var device = await unitOfWork.Repository<Device>().Find(x => x.Id == id).FirstOrDefaultAsync(ct)
+        ?? throw new HttpCustomException(StatusCodes.Status404NotFound, "Thiết bị không tồn tại");
+    device.IsNewsletterEnabled = enabled;
+    await unitOfWork.Repository<Device>().UpdateAsync(device, ct);
+}
+```
+
+---
+
 ## Filter, Search, Sort & Stable Pagination
 
 ```csharp
