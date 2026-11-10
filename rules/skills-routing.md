@@ -29,6 +29,57 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 - Behavior change: nếu flow thay đổi, đọc `flow-new-flow-output`, `flow-test-guide-output`, `flow-delivery-report` để cập nhật artifact.
 - Humanize: nếu user muốn câu trả lời tự nhiên/bớt AI/bớt robotic, đọc `flow-humanizer`, trừ khi output là code hoặc artifact format cứng.
 
+## Mạng Lưới Dẫn Truyền Liên Kết Giữa Các Tầng (The Neural Handoff Matrix)
+
+Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như mạng nơ-ron thần kinh theo 4 chặng chuyển giao bất biến:
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1. NHẬN DIỆN & ĐẶC TẢ (Discovery & Requirements)                                       │
+│    ops-project-discovery ──(Quy ước)──► flow-requirements-elicitation ──► ops-solution-design
+└───────────────────────────────────────────┬────────────────────────────────────────────┘
+                                            │
+                                            ▼
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ 2. LẬP KẾ HOẠCH & BÓC TÁCH (Breakdown & Planning)                                      │
+│    ops-solution-design ──► flow-task-breakdown ──► flow-plan-output ──(Gate Duyệt Plan)
+└───────────────────────────────────────────┬────────────────────────────────────────────┘
+                                            │
+                                            ▼
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ 3. THI CÔNG KỸ THUẬT THEO LỚP (Layered Implementation & Invariants)                    │
+│    code-module-structure ──► code-ef-core ──► code-repository ──► code-concurrency-patterns
+│           ▲                                         ▲
+│           │ (Tái sử dụng Facade)                    │ (Atomic CAS / Cache / Queue)
+│    ops-facade-reuse                          infra-redis / infra-cache / infra-background-jobs
+│           │                                         │
+│           ▼                                         ▼
+│    code-validations ──► code-automapper ──► code-dependency-injection ──► code-api-design
+└───────────────────────────────────────────┬────────────────────────────────────────────┘
+                                            │
+                                            ▼
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ 4. KIỂM THỬ, REVIEW & BÀN GIAO (Verification, Review & Delivery)                       │
+│    code-unit-test ──► ops-code-review-checklist ──► flow-new-flow-output                │
+│                            │                              │                            │
+│                            ▼                              ▼                            ▼
+│                  ops-message-convention        flow-test-guide-output ──► flow-delivery-report
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+1. **Từ Khảo sát sang Kế hoạch (Discovery $\rightarrow$ Spec $\rightarrow$ Plan)**:
+   - `ops-project-discovery` khảo sát kiến trúc $\rightarrow$ bàn giao quy ước cho `flow-requirements-elicitation`.
+   - `flow-requirements-elicitation` chốt nghiệp vụ $\rightarrow$ bàn giao cho `ops-solution-design` đánh giá quy mô ($O$), trade-off và chia phase.
+   - `ops-solution-design` $\rightarrow$ bàn giao cho `flow-task-breakdown` và `flow-plan-output` định dạng kế hoạch.
+2. **Từ Kế hoạch sang Thi công (Plan $\rightarrow$ Code Layers)**:
+   - Phase 1 (Schema & DB): `code-module-structure` $\rightarrow$ `code-ef-core` $\rightarrow$ `code-repository`.
+   - Phase 2 (Hạ tầng & Đồng thời): `ops-facade-reuse` kết nối với `code-concurrency-patterns`, `infra-redis`, `infra-cache`, `infra-background-jobs`.
+   - Phase 3 (Logic & Mapping): `code-validations` $\rightarrow$ `code-automapper` $\rightarrow$ `code-dependency-injection`.
+   - Phase 4 (Cửa ngõ API): `code-api-design` phối hợp với `ops-message-convention` để đảm bảo API contract và mã lỗi chuẩn xác.
+3. **Từ Thi công sang Nghiệm thu (Code $\rightarrow$ Test $\rightarrow$ Report)**:
+   - Sau khi code xong: `code-unit-test` viết 3-5 bài test focused $\rightarrow$ `ops-code-review-checklist` rà soát 15 anti-patterns.
+   - Khi luồng thay đổi: tự động chuyển tiếp chuỗi bàn giao: `flow-new-flow-output` $\rightarrow$ `flow-test-guide-output` $\rightarrow$ `flow-delivery-report`.
+
 ## Danh Sách Skills
 
 ### Operating Procedure

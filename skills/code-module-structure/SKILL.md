@@ -116,4 +116,4 @@ Tách thành một module độc lập khi thỏa mãn ít nhất một trong c�
 - Các file được đặt đúng tầng kiến trúc và module đại diện cho đúng Bounded Context nghiệp vụ.
 
 ## Next step:
-- Tiến hành hiện thực hóa các class trong module hoặc cập nhật tài liệu routing liên quan.
+- Chuyển sang định nghĩa chi tiết Entity & Persistence (`code-ef-core`), Repository (`code-repository`) và Service DI (`code-dependency-injection`).

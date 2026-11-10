@@ -386,3 +386,11 @@ Pattern này phù hợp khi mỗi message là một transaction/business operati
 | Đăng ký explicit toàn bộ khi repo cực lớn và pattern rất đều | Boilerplate quá nhiều |
 | Tiêm quá nhiều dependency vào một class | Dấu hiệu SRP kém |
 | Tạo scope thủ công trong service business bình thường | Sai boundary quản lý lifetime |
+
+---
+
+## Done when:
+- Các service, repository và facade được đăng ký đúng vòng đời (Transient / Scoped / Singleton) tại Composition Root mà không bị lỗi Scoped-in-Singleton.
+
+## Next step:
+- Kiểm tra tính giải phóng và resolve của service container qua build hoặc chuyển sang cài đặt API/Controller (`code-api-design`).

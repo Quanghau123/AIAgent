@@ -872,3 +872,11 @@ Trước khi hoàn tất API/controller mới, kiểm tra:
 | Không áp permission/message/wrapper của project khác                                 | Mỗi project có convention riêng          |
 | Không tự tạo base controller/wrapper/permission system mới nếu project đã có pattern | Tránh phá architecture hiện có           |
 | Không return lỗi thủ công nếu project đã có middleware/result pattern                | Giữ error response nhất quán             |
+
+---
+
+## Done when:
+- Controller được thiết kế mỏng (Thin Controller), route nhất quán RESTful, bảo vệ bằng Authorization, bọc response theo convention và forward `CancellationToken`.
+
+## Next step:
+- Kiểm tra tính tương thích của API qua Unit Test (`code-unit-test`) và cập nhật tài liệu New Flow (`flow-new-flow-output`).

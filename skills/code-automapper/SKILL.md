@@ -715,3 +715,11 @@ Nếu project hiện tại vẫn dùng AutoMapper đúng như file gốc, bạn 
 | Query source pattern | `repositoryWrapper.Repository<TEntity>().Find(...)` |
 | Mapper config access | `mapper.ConfigurationProvider` |
 | Query extension chain | `ProjectTo` → `ApplyFilter` → `ApplySort` → `ApplySearch` → `ToPagedListAsync` |
+
+---
+
+## Done when:
+- Các cấu hình mapping DTO và `ProjectTo` được định nghĩa chính xác, không nạp thừa dữ liệu và không gây N+1 query.
+
+## Next step:
+- Kiểm tra tính hợp lệ của cấu hình qua `AssertConfigurationIsValid()` trong Unit Test (`code-unit-test`).
