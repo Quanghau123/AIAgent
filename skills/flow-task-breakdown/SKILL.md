@@ -456,3 +456,12 @@ Không gom thành một phase lớn nếu task có nhiều phần có thể veri
 - Nhiều module/bounded context.
 
 Mỗi phase nhỏ phải có `Goal`, `Files`, `Verify by` riêng. Không chuyển phase tiếp theo nếu phase hiện tại chưa build/test focused hoặc chưa ghi blocker.
+
+---
+
+## Done when:
+- Kế hoạch phân rã task thỏa mãn cả 3 tiêu chí: Độc lập (Independent), Nhỏ gọn (Small <= 5 files), và Có thể kiểm chứng (Verifiable).
+- Thứ tự các phase tuân thủ đúng chiều phụ thuộc kiến trúc (Database/Persistence -> Domain/Service -> Contracts -> Web/API -> Side effects).
+
+## Next step:
+- Chuyển sang `flow-plan-output` để định dạng và ghi kế hoạch ra file `docs/plans/<PROJECT_KEY>/<artifact-group-slug>-plan.md`.

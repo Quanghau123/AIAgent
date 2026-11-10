@@ -83,3 +83,11 @@ Bắt buộc làm rõ:
 - [ ] Có automated/manual/API/DB/mapping/security/integration verify theo scope.
 - [ ] Có migration/schema note nếu liên quan.
 - [ ] Có commands/result summary/open issues.
+
+---
+
+## Done when:
+- File hướng dẫn kiểm thử được lưu tại `docs/Test/<PROJECT_KEY>/<artifact-group-slug>-test-guide-YYYY-MM-DD.md` với đầy đủ các bước kiểm chứng tự động và thủ công.
+
+## Next step:
+- Thực hiện kiểm chứng theo hướng dẫn và tiến hành lập báo cáo bàn giao qua `flow-delivery-report`.

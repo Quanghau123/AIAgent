@@ -91,3 +91,11 @@ Bắt buộc làm rõ:
 - [ ] Có test coverage/manual verify hoặc `Not run + lý do`.
 - [ ] Có migration/schema note nếu liên quan.
 - [ ] Có open items hoặc `N/A`.
+
+---
+
+## Done when:
+- File luồng mới được lưu chuẩn xác tại `docs/new_flows/<PROJECT_KEY>/<artifact-group-slug>-new-flow.md` phản ánh trung thực hành vi sau khi cập nhật mã nguồn.
+
+## Next step:
+- Chuyển sang `flow-test-guide-output` để chuẩn bị hướng dẫn kiểm thử hoặc `flow-delivery-report` để lập báo cáo bàn giao.

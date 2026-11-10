@@ -109,3 +109,11 @@ Bắt buộc làm rõ:
 - [ ] Có artifact liên quan đã cập nhật hoặc lý do không cần.
 - [ ] Có git status hoặc lý do không chạy được.
 - [ ] Có next steps cụ thể.
+
+---
+
+## Done when:
+- Báo cáo bàn giao được lưu tại `docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md` tổng kết trung thực trạng thái mã nguồn, kết quả build/test và các rủi ro vận hành.
+
+## Next step:
+- Hoàn tất nhiệm vụ, thông báo cho người dùng và chờ lệnh commit/push hoặc chuyển sang task tiếp theo.

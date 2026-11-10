@@ -172,3 +172,11 @@ Rules:
 | Dùng request type trong`Messages<T>` khi convention dùng entity | Message key sai resource                          |
 | Thêm message provider mới song song                               | Dễ phân mảnh message system                    |
 | Dùng sai action, ví dụ search trả`Create()`                   | Client nhận message key sai nghiệp vụ          |
+
+---
+
+## Done when:
+- Toàn bộ thông báo, mã lỗi và chuỗi phản hồi API đều đi qua provider chuẩn (`Messages<T>`), không hardcode chuỗi trần.
+
+## Next step:
+- Kiểm tra tính tương thích với Global Exception Middleware và cập nhật các tầng Controller/Validator liên quan.

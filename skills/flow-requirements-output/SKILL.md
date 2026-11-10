@@ -181,3 +181,11 @@ Bước tiếp theo: Plan Agent đọc file này để lên plan.*
 - Editing existing Business Rules instead of appending
 - Continuing to plan or implement after the file is written
 
+---
+
+## Done when:
+- File requirement hoàn chỉnh được lưu tại `docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md` với đầy đủ 6 chiều khám phá và Acceptance Criteria rõ ràng.
+
+## Next step:
+- Chuyển sang `flow-task-breakdown` và `ops-solution-design` để phân tích kiến trúc và phân rã các phase thực thi sau khi người dùng duyệt requirement.
+
