@@ -105,10 +105,23 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
 
 ---
 
+### ⚡ Làn Khẩn Cấp: FAST-TRACK / EXPRESS LANE (`skills/aiagent-fast`)
+- **Dấu hiệu**: Task khẩn cấp, hotfix sự cố production/staging, micro-feature gấp, logic nhỏ cục bộ, prototype cần code ngay.
+- **Kích hoạt**: Gọi `$aiagent:aiagent-fast <task>` trên Codex hoặc `/aiagent:aiagent-fast <task>` trên Claude Code.
+- **Tài liệu đọc**: Mã nguồn trực tiếp tại điểm sửa và callers qua LSP.
+- **Vòng đời thực thi**:
+  1. *Scope & Guardrail Triage*: Cô lập 1-3 file mục tiêu. Nếu task chạm > 3 module hoặc đổi kiến trúc/DB lớn thì cảnh báo người dùng và đề xuất chuyển `aiagent-flow`.
+  2. *Quick Blast Radius*: Quét nhanh callers/dependents qua LSP/Grep để bảo toàn invariants.
+  3. *Surgical Code Edit*: Phẫu thuật mã nguồn chính xác, tuân thủ Clean Code & Flatten flow.
+  4. *Local Verification & Chat Report*: Chạy test/build tại chỗ, báo cáo trực tiếp trong chat (Zero-Doc Footprint, không sinh file tài liệu trung gian).
+
+---
+
 ## 3. Bảng Ma Trận Định Tuyến Nhanh (Quick Routing Matrix)
 
 | Yêu cầu của người dùng | Nhánh | Cần BA / Spec? | Cần Plan Gate? | Output bàn giao chính |
 |---|---|---|---|---|
+| Task gấp, hotfix, micro-feature | **Fast-Track** | Không | Không | Surgical Code + Local Test PASS + Chat Report |
 | Làm tính năng mới từ đầu | **Nhánh 1** | Có (Full Spec) | Có (Phased Plan) | Code + Tests + New Flow + Test Guide + Report |
 | Thêm 1 field hoặc rule nhỏ | **Nhánh 2** | Delta Spec nhẹ | Không (Mini plan) | Delta Code + Regression Test + Updated Report |
 | Sửa bug ném exception | **Nhánh 3** | Không | Không | Repro Test (Red $\rightarrow$ Green) + Surgical Patch |

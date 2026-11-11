@@ -16,8 +16,8 @@ Hệ thống hoạt động độc lập với TDQ Workflow. TDQ có thể đư�
 
 Kho tài nguyên của AIAgent được cấu trúc thành các khối module độc lập và di động:
 
-- **38 Kỹ Năng Kỹ Thuật (`skills/`)**:
-  - *Workflow Entrypoints & Setup (3)*: Điều phối toàn trình (`aiagent-flow`), rà soát 5 chiều (`aiagent-review`), cấu hình dự án (`aiagent-setup`).
+- **39 Kỹ Năng Kỹ Thuật (`skills/`)**:
+  - *Workflow Entrypoints & Setup (4)*: Lập trình khẩn cấp (`aiagent-fast`), điều phối toàn trình (`aiagent-flow`), rà soát 5 chiều (`aiagent-review`), cấu hình dự án (`aiagent-setup`).
   - *Operating Procedure (5)*: Khảo sát dự án (`ops-project-discovery`), tái sử dụng hạ tầng (`ops-facade-reuse`), thiết kế giải pháp (`ops-solution-design`), quy ước thông điệp (`ops-message-convention`), checklist kiểm duyệt (`ops-code-review-checklist`).
   - *Coding Techniques (10)*: Chuẩn viết code (`code-clean-pragmatic`), API (`code-api-design`), cấu trúc module (`code-module-structure`), DI (`code-dependency-injection`), Repository & UnitOfWork (`code-repository`), EF Core (`code-ef-core`), Validation (`code-validations`), Concurrency (`code-concurrency-patterns`), AutoMapper (`code-automapper`), Unit Test (`code-unit-test`).
   - *Infrastructure & Multi-Node (9)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`).
@@ -162,7 +162,12 @@ AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude C
 
 ### 5.1. Chế Độ 1: Workflow Tự Động (Điều Phối Toàn Trình - Khuyên Dùng)
 
-Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 3 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 38 skills** mà bạn không cần nhớ từng lệnh lẻ:
+Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 4 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 39 skills** mà bạn không cần nhớ từng lệnh lẻ:
+
+- **Lập trình khẩn cấp (Fast-Track / Code Nhanh)**:
+  - Claude Code: `/aiagent-fast [yêu cầu]`
+  - Codex: `$aiagent:aiagent-fast [yêu cầu]` *(hoặc gõ: `Code nhanh...`)*
+  - *Chức năng*: Xử lý khẩn cấp các task gấp, hotfix production, micro-feature với zero-doc footprint, bỏ qua các tầng tài liệu trung gian cồng kềnh nhưng vẫn giữ trọn vẹn an toàn mã nguồn.
 
 - **Điều phối toàn trình**:
   - Claude Code: `/aiagent-flow [yêu cầu]`
@@ -191,14 +196,15 @@ Khi cần xử lý ngay một tác vụ kỹ thuật cụ thể mà không cần
 
 ---
 
-### 5.3. Bảng Tra Cứu Toàn Bộ 38 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
+### 5.3. Bảng Tra Cứu Toàn Bộ 39 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
 
-Kho 38 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác:
+Kho 39 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác:
 
-#### Nhóm Entrypoints: Điều Phối Luồng & Thiết Lập (3 Entrypoint Skills)
+#### Nhóm Entrypoints: Điều Phối Luồng & Thiết Lập (4 Entrypoint Skills)
 
 | Lệnh Gọi (Claude / Codex) | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
 | :--- | :--- | :--- | :--- |
+| `/aiagent-fast`<br>`$aiagent:aiagent-fast` | AIAgent Fast-Track (Code Nhanh) | Quy trình Fast-Track giải quyết task khẩn cấp, hotfix, micro-feature với zero-doc footprint. | Khi cần xử lý gấp sự cố production, hotfix hoặc thay đổi nhỏ cần code ngay. |
 | `/aiagent-flow`<br>`$aiagent:aiagent-flow` | AIAgent Flow Orchestration | Kích hoạt cây quyết định động 6 nhánh, tự động nạp các skill chuyên môn theo quy trình. | Khi bắt đầu làm tính năng mới, sửa bug, refactor hoặc khảo sát. |
 | `/aiagent-review`<br>`$aiagent:aiagent-review` | AIAgent 5D Code Review | Rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế độ Read-Only an toàn tuyệt đối. | Khi muốn kiểm tra chất lượng code diff hoặc trước khi merge PR. |
 | `/aiagent-setup`<br>`$aiagent:aiagent-setup` | AIAgent Setup & Binding | Cấu hình nhanh Project Binding, nhận diện Base classes và cấp quyền cho dự án mới. | Khi mới mở một dự án C# mới chưa cấu hình AIAgent. |
