@@ -94,17 +94,22 @@ Mỗi nền tảng có cơ chế gọi skill khác nhau:
 ### Cách 1: Sử Dụng Lệnh Điều Phối Tự Động (Khuyên Dùng Hàng Ngày)
 Bạn không cần nhớ từng kỹ năng lẻ, Agent sẽ tự động nạp đúng các skill cần thiết:
 
-1. **Phát triển tính năng / Sửa lỗi / Refactor (Toàn trình)**:
+1. **Lập trình khẩn cấp (Fast-Track / Code Nhanh)**:
+   - **Claude Code**: `/aiagent-fast [yêu cầu]`
+   - **Codex**: `$aiagent:aiagent-fast [yêu cầu]` *(hoặc gõ: `Code nhanh...`)*
+   *Xử lý khẩn cấp các task gấp, hotfix production, micro-feature với zero-doc footprint, bỏ qua các tầng tài liệu trung gian cồng kềnh nhưng vẫn giữ trọn vẹn an toàn mã nguồn.*
+
+2. **Phát triển tính năng / Sửa lỗi / Refactor (Toàn trình)**:
    - **Claude Code**: `/aiagent-flow Thêm chức năng phân trang và lọc cho hóa đơn`
    - **Codex**: `$aiagent:aiagent-flow Thêm chức năng phân trang và lọc cho hóa đơn` *(hoặc gõ: `Dùng aiagent flow để...`)*
    *Agent sẽ tự động nhận diện 1 trong 6 nhánh, khảo sát kiến trúc, chia phase và tự nạp các skill như `code-ef-core`, `code-api-design`, `code-unit-test`.*
 
-2. **Soát lỗi & Review chất lượng mã nguồn (5 chiều Read-Only)**:
+3. **Soát lỗi & Review chất lượng mã nguồn (5 chiều Read-Only)**:
    - **Claude Code**: `/aiagent-review`
    - **Codex**: `$aiagent:aiagent-review` *(hoặc gõ: `Chạy aiagent review trên diff hiện tại`)*
    *Agent sẽ quét toàn bộ git diff qua 5 chiều và xuất báo cáo xếp hạng Critical $\rightarrow$ Low.*
 
-3. **Cấu hình & Tích hợp nhanh**:
+4. **Cấu hình & Tích hợp nhanh**:
    - **Claude Code**: `/aiagent-setup`
    - **Codex**: `$aiagent:aiagent-setup`
 
@@ -123,7 +128,7 @@ Ví dụ:
 - `$aiagent:code-validations` / `/aiagent:code-validations`: Viết bộ validator FluentValidation chuẩn `CascadeMode.Stop`.
 - `$aiagent:code-unit-test` / `/aiagent:code-unit-test`: Viết 3-5 unit tests focused cho logic nghiệp vụ.
 
-*(Xem danh mục và công dụng chi tiết của toàn bộ 38 kỹ năng tại [README.md - Mục 5.3](../README.md#53-b%E1%BA%A3ng-tra-c%E1%BB%A9u-to%C3%A0n-b%E1%BB%99-38-k%E1%BB%B9-n%C4%83ng-k%E1%BB%B9-thu%E1%BA%ADt-full-skills-catalog) hoặc `rules/skills-routing.md`).*
+*(Xem danh mục và công dụng chi tiết của toàn bộ 39 kỹ năng tại [README.md - Mục 5.3](../README.md#53-b%E1%BA%A3ng-tra-c%E1%BB%A9u-to%C3%A0n-b%E1%BB%99-39-k%E1%BB%B9-n%C4%83ng-k%E1%BB%B9-thu%E1%BA%ADt-full-skills-catalog) hoặc `rules/skills-routing.md`).*
 
 ---
 

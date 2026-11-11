@@ -1,0 +1,62 @@
+---
+name: aiagent-fast
+description: Quy trình Fast-Track (Code Nhanh) giải quyết task khẩn cấp, hotfix, micro-feature, rút gọn flow và zero-doc footprint nhưng vẫn giữ an toàn mã nguồn.
+---
+
+# AIAgent Fast-Track (Code Nhanh)
+
+Skill chuyên trách xử lý các task khẩn cấp, hotfix, micro-feature hoặc chỉnh sửa logic ngắn mà không cần đi qua toàn bộ quy trình nhiều tầng tài liệu (BA, brainstorm, requirement, plan).
+
+## Khi nào nên dùng
+
+- **Sửa lỗi khẩn cấp (Hotfix)**: Lỗi xảy ra trên production hoặc staging cần vá ngay lập tức.
+- **Tính năng nhỏ (Micro-feature)**: Thêm 1 field, bổ sung 1 endpoint đơn giản, cập nhật 1 mapper/validator.
+- **Sửa logic cục bộ**: Điều chỉnh hằng số, thông báo lỗi, cấu hình hoặc sửa cú pháp.
+- **Thử nghiệm nhanh (Prototype / POC)**: Kiểm chứng nhanh một ý tưởng mà không muốn sinh file tài liệu trung gian.
+
+## Cách gọi
+
+- **Trên Codex**: Gõ `$aiagent:aiagent-fast <yêu cầu>` hoặc tự nhiên `Code nhanh <yêu cầu>`.
+- **Trên Claude Code**: Gõ `/aiagent-fast <yêu cầu>` hoặc `/aiagent:aiagent-fast <yêu cầu>`.
+
+---
+
+## Giao thức 4 bước thực thi (Fast Protocol)
+
+### Bước 1 — Scope & Guardrail Triage (Xác định mục tiêu & Ranh giới an toàn)
+- Tiếp nhận yêu cầu từ người dùng và cô lập chính xác mục tiêu trong 1 lượt.
+- **Guardrail an toàn**:
+  - Nếu task chỉ chạm 1-3 file cục bộ $\rightarrow$ Tiếp tục thực thi ngay.
+  - Nếu task chạm > 3 bounded context hoặc yêu cầu thay đổi kiến trúc/database lớn $\rightarrow$ Cảnh báo ngay trong chat: *"Task này có phạm vi lớn/chạm kiến trúc. Khuyến nghị dùng `$aiagent:aiagent-flow` để kiểm soát chặt chẽ. Bạn có muốn tiếp tục chế độ nhanh không?"*.
+- **Quy ước Zero-Doc Footprint**: Mặc định **KHÔNG** tạo các file tài liệu trung gian (`docs/requirements/`, `docs/plans/`, `docs/Test/`). Mọi trao đổi và kết quả diễn ra trực tiếp trong hội thoại.
+
+### Bước 2 — Quick Blast Radius & LSP Scan (Quét nhanh vùng ảnh hưởng)
+- Sử dụng LSP (`find_references`, `callers`) hoặc Grep để quét nhanh các hàm đang gọi vào vị trí dự kiến thay đổi.
+- Xác định các bất biến (invariants) bắt buộc phải bảo toàn:
+  - Kiểu dữ liệu và hợp đồng API (API contracts).
+  - Trạng thái DB và ràng buộc dữ liệu (DB constraints).
+  - Không phá vỡ chữ ký hàm (signature) công khai đang có nhiều caller.
+
+### Bước 3 — Surgical Code Edit (Phẫu thuật mã nguồn chính xác)
+- Thực hiện chỉnh sửa mã nguồn với diff tối thiểu (Surgical diff).
+- Áp dụng nguyên tắc Clean Code và Flatten Code:
+  - Tránh lồng ghép điều kiện hoặc `try-catch` nhiều tầng.
+  - Không thêm dead code, không để lại comment TODO dang dở.
+  - Tận dụng code có sẵn (helper, utility, extension) thay vì viết lặp.
+
+### Bước 4 — Local Verification & Direct Chat Report (Xác minh tại chỗ & Báo cáo chat)
+- Chạy ngay lệnh build, linter, hoặc unit test liên quan của module bị ảnh hưởng.
+- Nếu test đỏ $\rightarrow$ Fix ngay tại chỗ hoặc khôi phục mã nguồn, tuyệt đối không bàn giao code lỗi.
+- Báo cáo kết quả trực tiếp trong chat theo mẫu ngắn gọn:
+  1. **Mục tiêu đã xong**: Tóm tắt 1 câu việc đã hoàn tất.
+  2. **File đã phẫu thuật**: Danh sách file kèm diff chính.
+  3. **Bằng chứng xác minh**: Output thực tế của lệnh test/build đã chạy (PASS).
+  4. **Lưu ý / Rủi ro còn lại**: Khuyến nghị kiểm thử thêm (nếu có).
+
+---
+
+## Done when:
+- Mã nguồn đã được phẫu thuật chính xác, build và unit test liên quan vượt qua thành công, báo cáo kết quả đầy đủ trực tiếp trong chat mà không sinh rác tài liệu trung gian.
+
+## Next step:
+- Người dùng kiểm tra mã nguồn, chạy thử nghiệm trên môi trường runtime và quyết định commit/push.

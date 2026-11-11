@@ -44,6 +44,7 @@ class PublicationDocumentationTests(unittest.TestCase):
         public_data_policy = (ROOT / "docs/PUBLIC_DATA_POLICY.md").read_text(
             encoding="utf-8"
         )
+        quickstart = (ROOT / "docs/QUICKSTART_INTEGRATION.md").read_text(encoding="utf-8")
 
         for section in (
             "Codex",
@@ -52,8 +53,12 @@ class PublicationDocumentationTests(unittest.TestCase):
             "diff",
             "rollback",
             "docs/references/README.md",
+            "aiagent-fast",
+            "39",
         ):
             self.assertIn(section, readme)
+        self.assertIn("aiagent-fast", quickstart)
+        self.assertIn("39", quickstart)
         self.assertIn("0.1.0", changelog)
         self.assertIn("MIT License", license_text)
         self.assertIn("must not include", public_data_policy)

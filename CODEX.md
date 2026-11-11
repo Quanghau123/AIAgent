@@ -176,6 +176,13 @@ Không log secret/PII và không hardcode credential/config nhạy cảm.
 - Chạy verify nhỏ nhất liên quan trước; chỉ mở rộng khi cần thêm tự tin.
 - Nếu không chạy được test/build, ghi rõ command, lỗi chính và blocker môi trường trong report.
 
+## Fast-Track & Hotfix Mode (`aiagent-fast`)
+
+Khi người dùng yêu cầu xử lý task gấp (hotfix, micro-feature, sửa logic khẩn cấp):
+- Kích hoạt qua skill `skills/aiagent-fast/SKILL.md` (Codex: `$aiagent:aiagent-fast`, Claude Code: `/aiagent:aiagent-fast`).
+- Bỏ qua các bước sinh tài liệu trung gian (`docs/requirements`, `docs/plans`, `docs/Test`).
+- Bắt buộc tuân thủ 3 chốt chặn an toàn: (1) Quét blast radius/LSP trước khi sửa; (2) Phẫu thuật mã nguồn chính xác (Surgical Edit); (3) Chạy test/build tại chỗ xác minh trước khi báo cáo kết quả trong chat.
+
 ## Artifact Naming
 
 Mọi artifact cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Ví dụ `media-owner-create` phải xuất hiện ở đầu BA, brainstorm, requirement, plan, test, new flow và report. Xem `docs/ARTIFACT_NAMING.md`.
