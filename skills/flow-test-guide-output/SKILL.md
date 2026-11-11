@@ -28,16 +28,13 @@ Không tự nghĩ format mới. Copy khung trong template, điền đủ section
 ## Output Path Và Naming
 
 ```text
-docs/Test/<PROJECT_KEY>/<artifact-group-slug>-test-guide.md
+docs/Test/<artifact-group-slug>-test-guide.md
 ```
 
 Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
-- Bắt buộc xác định `PROJECT_KEY` trước khi tạo/cập nhật file theo convention của repository hiện tại.
-- `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control.
-- Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/Test/`.
-- Nếu thư mục `docs/Test/<PROJECT_KEY>/` chưa tồn tại, tạo thư mục đó trước rồi mới lưu file.
+- Lưu file trực tiếp dưới `docs/Test/` theo cấu trúc phẳng để đồng bộ với toàn bộ hệ thống artifacts.
 - `<artifact-group-slug>` là slug chung của chức năng, ví dụ `media-owner-create`, phải trùng với BA/brainstorm/requirement/plan/new_flow/report liên quan.
 - Không thêm phase/action khác vào tên nếu đã có trong `artifact-group-slug`; chỉ thêm suffix khi thật sự cần phân biệt nhiều test guide trong cùng group.
 - Không đặt tên chung như `test.md`, `result.md`, `guide.md`.
@@ -73,8 +70,7 @@ Bắt buộc làm rõ:
 ## Checklist Trước Khi Lưu
 
 - [ ] Đã đọc `docs/Test/template-test-guide.md`.
-- [ ] Đã xác định và validate `PROJECT_KEY`.
-- [ ] Tên file đúng pattern `docs/Test/<PROJECT_KEY>/<artifact-group-slug>-test-guide.md`.
+- [ ] Tên file đúng pattern `docs/Test/<artifact-group-slug>-test-guide.md`.
 - [ ] Không ghi đè template.
 - [ ] Giữ đủ heading chính của template.
 - [ ] Có BA/requirement/plan/new flow liên quan hoặc `N/A`.
@@ -87,7 +83,7 @@ Bắt buộc làm rõ:
 ---
 
 ## Done when:
-- File hướng dẫn kiểm thử được lưu tại `docs/Test/<PROJECT_KEY>/<artifact-group-slug>-test-guide-YYYY-MM-DD.md` với đầy đủ các bước kiểm chứng tự động và thủ công.
+- File hướng dẫn kiểm thử được lưu tại `docs/Test/<artifact-group-slug>-test-guide.md` với đầy đủ các bước kiểm chứng tự động và thủ công.
 
 ## Next step:
 - Thực hiện kiểm chứng theo hướng dẫn và tiến hành lập báo cáo bàn giao qua `flow-delivery-report`.

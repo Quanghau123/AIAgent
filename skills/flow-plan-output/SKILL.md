@@ -16,18 +16,17 @@ description: >
 ## Điều kiện tiên quyết
 
 - Skill `task-breakdown` đã hoàn tất phân tích phase
-- Có requirement file tại `docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md`
-- Đã xác định `PROJECT_KEY` an toàn theo convention của repository hiện tại.
+- Có requirement file tại `docs/requirements/<artifact-group-slug>-requirement.md`
 
 ---
 
 ## Quy ước đường dẫn file
 
 ```
-docs/plans/<PROJECT_KEY>/<artifact-group-slug>-plan.md
+docs/plans/<artifact-group-slug>-plan.md
 ```
 
-`PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control. Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/plans/`.
+Lưu ý: Luôn lưu file trực tiếp dưới thư mục phẳng để các Agent dễ truy xuất. Không tạo thêm thư mục con trừ khi repository đích có quy ước phân nhóm riêng đã xác nhận.
 
 ---
 
@@ -46,7 +45,7 @@ placeholder text — nếu section nào không có dữ liệu thì xoá section
 
 After writing the file, notify in Vietnamese:
 
-> "Đã ghi plan tại `docs/plans/<PROJECT_KEY>/<artifact-group-slug>-plan.md`. Bạn có thể annotate trực tiếp vào file, sau đó gọi implement-agent để bắt đầu implement."
+> "Đã ghi plan tại `docs/plans/<artifact-group-slug>-plan.md`. Bạn có thể annotate trực tiếp vào file, sau đó gọi implement-agent để bắt đầu implement."
 
 ### Bước 4 — Dừng lại
 
@@ -60,7 +59,7 @@ Không bắt đầu implement. File plan là output cuối cùng của skill nà
 # Plan: [Tên Feature]
 
 **Ngày:** [YYYY-MM-DD]
-**Requirement:** docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md
+**Requirement:** docs/requirements/<artifact-group-slug>-requirement.md
 **Trạng thái:** Draft — chờ annotation từ user
 **Estimated phases:** [N]
 

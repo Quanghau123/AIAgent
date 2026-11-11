@@ -5,19 +5,19 @@
 Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/plans/<PROJECT_KEY>/<artifact-group-slug>-plan.md
+docs/plans/<artifact-group-slug>-plan.md
 ```
 
 ---
 # Plan: <Tên feature / task>
 
-**Ngày:** <YYYY-MM-DD>  
-**Artifact group slug:** <artifact-group-slug>  
-**Tác giả:** <Plan Agent>  
-**Requirement:** <Đường dẫn requirement hoặc link ticket>  
-**Trạng thái:** Draft | Reviewed | Approved | Updated theo requirement finalized  
-**Estimated phases:** <Số phase dự kiến>  
-**Target branch:** <optional>
+**Ngày:** <YYYY-MM-DD>.  
+**Artifact group slug:** <artifact-group-slug>.  
+**Tác giả:** <Plan Agent>.  
+**Requirement:** <Đường dẫn requirement hoặc link ticket>.  
+**Trạng thái:** Draft | Reviewed | Approved | Updated theo requirement finalized.  
+**Estimated phases:** <Số phase dự kiến>.  
+**Target branch:** <optional>.
 
 ---
 
@@ -25,7 +25,7 @@ docs/plans/<PROJECT_KEY>/<artifact-group-slug>-plan.md
 
 Trước khi bất kỳ code nào được viết từ plan này, các điều kiện sau phải đáp ứng:
 
-1. **Requirement đã rõ:** có file `docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md` ở trạng thái `Approved` hoặc user confirm không cần requirement file.
+1. **Requirement đã rõ:** có file `docs/requirements/<artifact-group-slug>-requirement.md` ở trạng thái `Approved` hoặc user confirm không cần requirement file.
 2. **Brainstorm đã đóng:** (nếu có) không còn open question cản trở implement.
 3. **BA context đã nạp:** (nếu có business) agent đã đọc BA doc nhỏ đúng module/action và không còn ambiguity về slug.
 4. **User confirm:** user review plan và annotate (nếu cần); không implement nếu user chưa approve plan.

@@ -25,17 +25,17 @@ Ghi một project risk đã được user xác nhận vào file markdown dưới
 ## Quy ước đường dẫn file
 
 ```text
-docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md
+docs/risks/<artifact-group-slug>-risk.md
 ```
 
 **Slug rules:** lowercase, hyphen-separated, concise, based on the risk title.
 
-**PROJECT_KEY rules:** bắt buộc xác định project trước khi tạo/cập nhật file theo convention của repository hiện tại. `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control. Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/risks/`.
+Lưu ý: Luôn lưu file trực tiếp dưới thư mục `docs/risks/` theo cấu trúc phẳng để đồng bộ với toàn bộ hệ thống artifacts, không tạo thêm thư mục con.
 
 Example:
 
 ```text
-docs/risks/<project-scope>/2026-04-15-rounding-risk.md
+docs/risks/2026-04-15-rounding-risk.md
 ```
 
 ---
@@ -127,14 +127,14 @@ Create the file name using today's date and a concise slug derived from the risk
 Pattern:
 
 ```text
-docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md
+docs/risks/<artifact-group-slug>-risk.md
 ```
 
 If a file with the same slug already exists for the same date, append a short numeric suffix.
 
 ### Step 4 — Write the risk file
 
-Write the markdown file under `docs/risks/<PROJECT_KEY>/` using the required structure.
+Write the markdown file under `docs/risks/` using the required structure.
 Do not omit the `Status` field.
 Do not leave placeholders in the final file.
 
@@ -145,7 +145,7 @@ After writing the file, reply with only the created file path in Vietnamese.
 Format:
 
 ```text
-Tạo file docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md
+Tạo file docs/risks/<artifact-group-slug>-risk.md
 ```
 
 Do not add extra summary, analysis, or implementation suggestions unless the user asks.
@@ -162,7 +162,7 @@ The file creation is the final output of this skill.
 - The output is a markdown tracking document only, not a requirement file and not a plan file.
 - Keep the content concise and directly actionable.
 - Use Vietnamese for section content when the user communicates in Vietnamese.
-- Do not create extra folders outside `docs/risks/<PROJECT_KEY>/`.
+- Do not create extra folders outside `docs/risks/`.
 - Because this is a slash-command logging workflow, it should activate only from explicit user intent, not by passive mention of a risk.
 
 ---
@@ -176,7 +176,7 @@ The file creation is the final output of this skill.
 ### Expected output
 
 ```text
-Tạo file docs/risks/<project-scope>/2026-04-15-rounding-risk.md
+Tạo file docs/risks/2026-04-15-rounding-risk.md
 ```
 
 ### Example file content
@@ -219,7 +219,7 @@ Chưa xác định
 - Leaving placeholder text in the generated markdown
 
 ## Done when:
-- File rủi ro đã được tạo tại `docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md` hoặc đã chuyển giao thành công sang `aiagent-review`.
+- File rủi ro đã được tạo tại `docs/risks/<artifact-group-slug>-risk.md` hoặc đã chuyển giao thành công sang `aiagent-review`.
 
 ## Next step:
 - Báo cáo đường dẫn file cho người dùng hoặc thực thi quy trình review 5 chiều.

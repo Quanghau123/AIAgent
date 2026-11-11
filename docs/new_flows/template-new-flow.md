@@ -7,10 +7,10 @@
 Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/new_flows/<PROJECT_KEY>/<artifact-group-slug>-new-flow.md
+docs/new_flows/<artifact-group-slug>-new-flow.md
 ```
 
-Ví dụ: `docs/new_flows/<project-scope>/media-owner-create-new-flow.md`.
+Ví dụ: `docs/new_flows/media-owner-create-new-flow.md`.
 
 ---
 
@@ -18,8 +18,7 @@ Ví dụ: `docs/new_flows/<project-scope>/media-owner-create-new-flow.md`.
 
 ## Metadata
 
-- **File:** `docs/new_flows/<PROJECT_KEY>/<artifact-group-slug>-new-flow.md`
-- **Project key:** `<PROJECT_KEY>`
+- **File:** `docs/new_flows/<artifact-group-slug>-new-flow.md`
 - **Artifact group slug:** `<artifact-group-slug>`
 - **Ngày tạo:** `YYYY-MM-DD`
 - **Ngày cập nhật:** `YYYY-MM-DD`
@@ -137,7 +136,7 @@ Ví dụ: `docs/new_flows/<project-scope>/media-owner-create-new-flow.md`.
 
 ## 14. Checklist Trước Khi Lưu
 
-- [ ] Tên file đúng `docs/new_flows/<PROJECT_KEY>/<artifact-group-slug>-new-flow.md`.
+- [ ] Tên file đúng `docs/new_flows/<artifact-group-slug>-new-flow.md`.
 - [ ] Dùng cùng `artifact-group-slug` với BA/brainstorm/requirement/plan/test/report liên quan.
 - [ ] Flow đọc độc lập được, không cần mở code mới hiểu ý chính.
 - [ ] Có nguồn/file liên quan và trạng thái xác minh.

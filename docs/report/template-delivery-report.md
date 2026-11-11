@@ -7,10 +7,10 @@
 Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
+docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
 ```
 
-Ví dụ: `docs/report/<project-scope>/media-owner-create-delivery-report-YYYY-MM-DD.md`.
+Ví dụ: `docs/report/media-owner-create-delivery-report-YYYY-MM-DD.md`.
 
 ---
 
@@ -18,8 +18,7 @@ Ví dụ: `docs/report/<project-scope>/media-owner-create-delivery-report-YYYY-M
 
 ## Metadata
 
-- **File:** `docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`
-- **Project key:** `<PROJECT_KEY>`
+- **File:** `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`
 - **Artifact group slug:** `<artifact-group-slug>`
 - **Ngày tạo:** `YYYY-MM-DD`
 - **Ngày cập nhật:** `YYYY-MM-DD`
@@ -127,7 +126,7 @@ Ví dụ: `docs/report/<project-scope>/media-owner-create-delivery-report-YYYY-M
 
 ## 15. Checklist Trước Khi Lưu
 
-- [ ] Tên file đúng `docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.
+- [ ] Tên file đúng `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.
 - [ ] Dùng cùng `artifact-group-slug` với BA/brainstorm/requirement/plan/test/new_flow liên quan.
 - [ ] Status không ghi `Done` nếu còn hạng mục bắt buộc chưa làm hoặc verify chưa rõ.
 - [ ] Artifact consistency/clarification sync đã pass hoặc có blocker rõ.

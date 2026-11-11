@@ -5,18 +5,18 @@
 Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md
+docs/requirements/<artifact-group-slug>-requirement.md
 ```
 
 ---
 # <Tên feature / Requirement title>
 
-**Ngày tạo:** <YYYY-MM-DD>  
-**Artifact group slug:** <artifact-group-slug>  
-**Tác giả:** <BA Agent>  
-**Trạng thái:** Draft | Reviewed | Approved | Updated  
-**Nguồn yêu cầu:** <ticket/link/user request/meeting note nếu có>  
-**Module/Area liên quan:** <Module/Feature/Business area>
+**Ngày tạo:** <YYYY-MM-DD>.  
+**Artifact group slug:** <artifact-group-slug>.  
+**Tác giả:** <BA Agent>.  
+**Trạng thái:** Draft | Reviewed | Approved | Updated.  
+**Nguồn yêu cầu:** <ticket/link/user request/meeting note nếu có>.  
+**Module/Area liên quan:** <Module/Feature/Business area>.
 
 ---
 

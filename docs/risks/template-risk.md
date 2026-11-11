@@ -5,21 +5,21 @@
 Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md
+docs/risks/<artifact-group-slug>-risk.md
 ```
 
 ---
 # <Risk / Issue title>
 
-**Date:** <YYYY-MM-DD>  
-**Artifact group slug:** <artifact-group-slug>  
-**Status:** Open | In Review | Mitigated | Accepted | Closed  
-**Owner:** <Tên người/agent/team chịu trách nhiệm | Unassigned>  
-**Severity:** Low | Medium | High | Critical  
-**Area:** <Module/Feature/Architecture/Data/API/Security/Performance/etc.>  
-**Related requirement:** <path/link | N/A>  
-**Related plan:** <path/link | N/A>  
-**Related ticket:** <ticket/link | N/A>
+**Date:** <YYYY-MM-DD>.  
+**Artifact group slug:** <artifact-group-slug>.  
+**Status:** Open | In Review | Mitigated | Accepted | Closed.  
+**Owner:** <Tên người/agent/team chịu trách nhiệm | Unassigned>.  
+**Severity:** Low | Medium | High | Critical.  
+**Area:** <Module/Feature/Architecture/Data/API/Security/Performance/etc.>.  
+**Related requirement:** <path/link | N/A>.  
+**Related plan:** <path/link | N/A>.  
+**Related ticket:** <ticket/link | N/A>.
 
 ---
 

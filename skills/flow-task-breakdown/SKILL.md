@@ -464,4 +464,4 @@ Mỗi phase nhỏ phải có `Goal`, `Files`, `Verify by` riêng. Không chuyể
 - Thứ tự các phase tuân thủ đúng chiều phụ thuộc kiến trúc (Database/Persistence -> Domain/Service -> Contracts -> Web/API -> Side effects).
 
 ## Next step:
-- Chuyển sang `flow-plan-output` để định dạng và ghi kế hoạch ra file `docs/plans/<PROJECT_KEY>/<artifact-group-slug>-plan.md`.
+- Chuyển sang `flow-plan-output` để định dạng và ghi kế hoạch ra file `docs/plans/<artifact-group-slug>-plan.md`.

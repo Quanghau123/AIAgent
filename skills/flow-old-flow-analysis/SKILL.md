@@ -27,12 +27,12 @@ phải load skill này.
 Khi user yêu cầu **viết ra file**, **lưu old_flow**, hoặc cần artifact bền vững để review/handover:
 
 ```text
-docs/old_flows/<PROJECT_KEY>/<artifact-group-slug>-old-flow.md
+docs/old_flows/<artifact-group-slug>-old-flow.md
 ```
 
 **Slug rules:** lowercase, hyphen-separated, ngắn gọn, phản ánh đúng flow đang trace.
 
-**PROJECT_KEY rules:** bắt buộc xác định project trước khi tạo/cập nhật file theo convention của repository hiện tại. `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control. Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/old_flows/`.
+Lưu ý: Luôn lưu file trực tiếp dưới thư mục `docs/old_flows/` theo cấu trúc phẳng để đồng bộ với toàn bộ hệ thống artifacts, không tạo thêm thư mục con.
 
 ## Quy tắc chung bắt buộc
 
@@ -402,7 +402,7 @@ Không được hard-code các absolute path của một dự án vào phần co
 - Nếu flow là HTTP/API, dùng Mode 1
 - Nếu flow là worker/message/job/stream, dùng Mode 2
 - Nếu project có yêu cầu trace đặc thù, thêm `[PROJECT OVERLAY]` ngắn ở đầu phiên phân tích
-- Nếu cần ghi artifact bền vững, lưu tại `docs/old_flows/<PROJECT_KEY>/<artifact-group-slug>-old-flow.md`
+- Nếu cần ghi artifact bền vững, lưu tại `docs/old_flows/<artifact-group-slug>-old-flow.md`
 - Nếu request không cung cấp entry point đủ rõ, phải xác định `entry point` trước rồi mới trace
 - Không kết thúc ở mức controller/service naming; phải trace đến persistence/finalize thật sự
 
@@ -416,4 +416,12 @@ Không được hard-code các absolute path của một dự án vào phần co
 - Không nói rõ response/build publish/ack/finalize ở đâu
 - Gộp nhiều bước làm người đọc không lần lại được code
 - Kết luận không có căn cứ từ code
+
+---
+
+## Done when:
+- File phân tích luồng cũ được lưu chuẩn xác tại `docs/old_flows/<artifact-group-slug>-old-flow.md` phản ánh đầy đủ call chain thực tế trong code.
+
+## Next step:
+- Chuyển sang `flow-requirements-output` hoặc `flow-plan-output` để tiếp tục quy trình phát triển chức năng.
 

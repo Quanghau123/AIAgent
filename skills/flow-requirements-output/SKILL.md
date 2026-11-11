@@ -23,14 +23,14 @@ description: >
 ## File Path Convention
 
 ```
-docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md
+docs/requirements/<artifact-group-slug>-requirement.md
 ```
 
 **Slug rules:** lowercase, hyphen-separated, short description of the feature.
 
 Examples: `coupon-creation`, `referral-tracking`
 
-**PROJECT_KEY rules:** bắt buộc xác định project trước khi tạo/cập nhật file theo convention của repository hiện tại. `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control. Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/requirements/`.
+Lưu ý: Luôn lưu file trực tiếp dưới thư mục phẳng để các Agent dễ truy xuất. Không tạo thêm thư mục con trừ khi repository đích có quy ước phân nhóm riêng đã xác nhận.
 
 ---
 
@@ -65,7 +65,7 @@ When adding new Business Rules:
 
 After writing the file, notify the user in Vietnamese:
 
-> "Đã ghi output tại `docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md`"
+> "Đã ghi output tại `docs/requirements/<artifact-group-slug>-requirement.md`"
 
 ### Step 5 — Stop
 
@@ -184,7 +184,7 @@ Bước tiếp theo: Plan Agent đọc file này để lên plan.*
 ---
 
 ## Done when:
-- File requirement hoàn chỉnh được lưu tại `docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md` với đầy đủ 6 chiều khám phá và Acceptance Criteria rõ ràng.
+- File requirement hoàn chỉnh được lưu tại `docs/requirements/<artifact-group-slug>-requirement.md` với đầy đủ 6 chiều khám phá và Acceptance Criteria rõ ràng.
 
 ## Next step:
 - Chuyển sang `flow-task-breakdown` và `ops-solution-design` để phân tích kiến trúc và phân rã các phase thực thi sau khi người dùng duyệt requirement.

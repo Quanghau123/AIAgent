@@ -5,20 +5,20 @@
 Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/old_flows/<PROJECT_KEY>/<artifact-group-slug>-old-flow.md
+docs/old_flows/<artifact-group-slug>-old-flow.md
 ```
 
 ---
 # <Tên flow / old flow title>
 
-**Ngày tạo:** <YYYY-MM-DD>  
-**Artifact group slug:** <artifact-group-slug>  
-**Tác giả:** <Old Flow Analyst>  
-**Trạng thái:** Draft | Reviewed | Updated  
-**Flow type:** CRUD/API | Background/Consumer/Queue/Stream  
-**Module/Area liên quan:** <Module/Feature/Business area>  
-**Entry point gốc:** <Route/Controller method | Worker/Consumer method | Scheduler/Handler>  
-**Nguồn yêu cầu:** <ticket/link/user request nếu có>  
+**Ngày tạo:** <YYYY-MM-DD>.  
+**Artifact group slug:** <artifact-group-slug>.  
+**Tác giả:** <Old Flow Analyst>.  
+**Trạng thái:** Draft | Reviewed | Updated.  
+**Flow type:** CRUD/API | Background/Consumer/Queue/Stream.  
+**Module/Area liên quan:** <Module/Feature/Business area>.  
+**Entry point gốc:** <Route/Controller method | Worker/Consumer method | Scheduler/Handler>.  
+**Nguồn yêu cầu:** <ticket/link/user request nếu có>.  
 
 ---
 

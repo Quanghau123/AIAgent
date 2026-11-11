@@ -7,10 +7,10 @@
 Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/brainstorms/<PROJECT_KEY>/<artifact-group-slug>-brainstorm.md
+docs/brainstorms/<artifact-group-slug>-brainstorm.md
 ```
 
-Ví dụ: `docs/brainstorms/<project-scope>/media-owner-create-brainstorm.md`.
+Ví dụ: `docs/brainstorms/media-owner-create-brainstorm.md`.
 
 ---
 
@@ -18,8 +18,7 @@ Ví dụ: `docs/brainstorms/<project-scope>/media-owner-create-brainstorm.md`.
 
 ## Metadata
 
-- **File:** `docs/brainstorms/<PROJECT_KEY>/<artifact-group-slug>-brainstorm.md`
-- **Project key:** `<PROJECT_KEY>`
+- **File:** `docs/brainstorms/<artifact-group-slug>-brainstorm.md`
 - **Artifact group slug:** `<artifact-group-slug>`
 - **Ngày tạo:** `YYYY-MM-DD`
 - **Ngày cập nhật:** `YYYY-MM-DD`
@@ -123,7 +122,7 @@ Ví dụ: `docs/brainstorms/<project-scope>/media-owner-create-brainstorm.md`.
 
 ## 13. Checklist Trước Khi Lưu
 
-- [ ] Tên file đúng `docs/brainstorms/<PROJECT_KEY>/<artifact-group-slug>-brainstorm.md`.
+- [ ] Tên file đúng `docs/brainstorms/<artifact-group-slug>-brainstorm.md`.
 - [ ] Không ghi đè `docs/brainstorms/template-brainstorm.md`.
 - [ ] Dùng cùng `artifact-group-slug` với BA/requirement/plan/test/report liên quan.
 - [ ] Có requirement summary, rule/convention, impact, reuse, design, task breakdown, test strategy, flow-risk và next step.

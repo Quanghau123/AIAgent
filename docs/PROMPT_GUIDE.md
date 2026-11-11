@@ -159,9 +159,9 @@ Yêu cầu:
 Output mong đợi:
 
 ```text
-docs/ba/<PROJECT_KEY>/<artifact-group-slug>-ba.md
-docs/ba/<PROJECT_KEY>/<source-slug>-split-index.md
-docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md nếu có risk/open decision cần theo dõi riêng
+docs/ba/<artifact-group-slug>-ba.md
+docs/ba/<source-slug>-split-index.md
+docs/risks/<artifact-group-slug>-risk.md nếu có risk/open decision cần theo dõi riêng
 ```
 
 ---
@@ -202,10 +202,10 @@ Yêu cầu:
 Output mong đợi:
 
 ```text
-docs/brainstorms/<PROJECT_KEY>/<artifact-group-slug>-brainstorm.md nếu cần
-docs/requirements/<PROJECT_KEY>/<artifact-group-slug>-requirement.md
-docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md nếu có risk/open decision
-docs/plans/<PROJECT_KEY>/<artifact-group-slug>-plan.md
+docs/brainstorms/<artifact-group-slug>-brainstorm.md nếu cần
+docs/requirements/<artifact-group-slug>-requirement.md
+docs/risks/<artifact-group-slug>-risk.md nếu có risk/open decision
+docs/plans/<artifact-group-slug>-plan.md
 ```
 
 ---
@@ -290,9 +290,9 @@ Yêu cầu:
 Output mong đợi:
 
 ```text
-docs/new_flows/<PROJECT_KEY>/<artifact-group-slug>-new-flow.md nếu behavior thay đổi
-docs/Test/<PROJECT_KEY>/<artifact-group-slug>-test-guide.md
-docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
+docs/new_flows/<artifact-group-slug>-new-flow.md nếu behavior thay đổi
+docs/Test/<artifact-group-slug>-test-guide.md
+docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
 ```
 
 ---
@@ -399,7 +399,7 @@ Requirement/plan/new flow liên quan: <path>.
 Code đã đổi: <path hoặc tóm tắt>.
 
 Yêu cầu:
-- Tạo/cập nhật docs/Test/<PROJECT_KEY>/<artifact-group-slug>-test-guide.md theo template.
+- Tạo/cập nhật docs/Test/<artifact-group-slug>-test-guide.md theo template.
 - Liệt kê precondition, seed/mock/stub, test data, step-by-step, expected result.
 - Ghi rõ API/permission/cache/background/migration note nếu liên quan.
 - Nếu chưa thể verify, ghi blocker môi trường và cách verify sau.
@@ -417,7 +417,7 @@ Artifact liên quan: <BA/brainstorm/requirement/plan/risk/test/new_flow>.
 Verify đã chạy: <command/kết quả hoặc blocker>.
 
 Yêu cầu:
-- Tạo/cập nhật docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md theo template.
+- Tạo/cập nhật docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md theo template.
 - Tóm tắt scope, file đã đổi, behavior thay đổi, verify, blocker, flow-risk còn mở và next step.
 - Không báo Done nếu còn blocker hoặc artifact chưa sync.
 ```

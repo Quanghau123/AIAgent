@@ -7,10 +7,10 @@
 Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Xem `docs/ARTIFACT_NAMING.md`.
 
 ```text
-docs/Test/<PROJECT_KEY>/<artifact-group-slug>-test-guide.md
+docs/Test/<artifact-group-slug>-test-guide.md
 ```
 
-Ví dụ: `docs/Test/<project-scope>/media-owner-create-test-guide.md`.
+Ví dụ: `docs/Test/media-owner-create-test-guide.md`.
 
 ---
 
@@ -18,8 +18,7 @@ Ví dụ: `docs/Test/<project-scope>/media-owner-create-test-guide.md`.
 
 ## Metadata
 
-- **File:** `docs/Test/<PROJECT_KEY>/<artifact-group-slug>-test-guide.md`
-- **Project key:** `<PROJECT_KEY>`
+- **File:** `docs/Test/<artifact-group-slug>-test-guide.md`
 - **Artifact group slug:** `<artifact-group-slug>`
 - **Ngày tạo:** `YYYY-MM-DD`
 - **Ngày cập nhật:** `YYYY-MM-DD`
@@ -130,7 +129,7 @@ Dùng khi API mới kế thừa logic/filter/search từ API cũ hoặc cần đ
 
 ## 15. Checklist Trước Khi Lưu
 
-- [ ] Tên file đúng `docs/Test/<PROJECT_KEY>/<artifact-group-slug>-test-guide.md`.
+- [ ] Tên file đúng `docs/Test/<artifact-group-slug>-test-guide.md`.
 - [ ] Dùng cùng `artifact-group-slug` với BA/requirement/plan/new_flow/report liên quan.
 - [ ] Có expected/actual/status/evidence cho các case đã chạy.
 - [ ] Nếu API mới reuse logic API cũ, có compare matrix hoặc ghi rõ lý do không cần.

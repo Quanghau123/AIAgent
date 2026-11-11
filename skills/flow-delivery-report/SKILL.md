@@ -5,7 +5,7 @@ description: Chuẩn hóa báo cáo cuối phase/task trong `docs/report`. Load 
 
 # Delivery Report
 
-Skill này dùng để viết report đủ chi tiết để người khác biết task/phase nào đã hoàn thành, dựa trên nguồn nào, đã làm việc gì, test ra sao, còn thiếu gì, rủi ro gì và bước tiếp theo là gì.
+Skill này dùng để viết report rõ ràng và chi tiết cho từng task hoặc phase. Report nêu rõ nguồn dữ liệu, việc đã làm, kết quả test, phần còn thiếu, rủi ro và bước tiếp theo.
 
 ## Khi Bắt Buộc Dùng
 
@@ -43,16 +43,13 @@ Không bịa nguồn. Nếu chưa đọc hoặc không tìm thấy nguồn, ghi 
 ## Output Path Và Naming
 
 ```text
-docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
+docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
 ```
 
 Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
-- Bắt buộc xác định `PROJECT_KEY` trước khi tạo/cập nhật file. Dùng một mã scope do repository hiện tại quy định.
-- `PROJECT_KEY` chỉ được dùng làm tên thư mục con an toàn: không chứa `..`, `/`, `\`, dấu cách, path tuyệt đối hoặc ký tự control.
-- Nếu chưa xác định được `PROJECT_KEY`, phải dừng và hỏi user; không tạo file trực tiếp dưới `docs/report/`.
-- Nếu thư mục `docs/report/<PROJECT_KEY>/` chưa tồn tại, tạo thư mục đó trước rồi mới lưu file.
+- Lưu file trực tiếp dưới `docs/report/` theo cấu trúc phẳng để đồng bộ với toàn bộ hệ thống artifacts.
 - `<artifact-group-slug>` là slug chung của chức năng, ví dụ `media-owner-create`, phải trùng với BA/brainstorm/requirement/plan/test/new_flow liên quan.
 - `YYYY-MM-DD` là ngày tạo/cập nhật report theo timezone hiện tại.
 - Không đặt tên chung như `report.md`, `delivery.md`, `result.md`.
@@ -94,8 +91,7 @@ Bắt buộc làm rõ:
 ## Checklist Trước Khi Lưu
 
 - [ ] Đã đọc `docs/report/template-delivery-report.md`.
-- [ ] Đã xác định và validate `PROJECT_KEY`.
-- [ ] Tên file đúng pattern `docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.
+- [ ] Tên file đúng pattern `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.
 - [ ] Không ghi đè template.
 - [ ] Giữ đủ heading chính của template.
 - [ ] Status không ghi `Done` nếu còn hạng mục bắt buộc chưa làm hoặc verify chưa rõ.
@@ -113,7 +109,7 @@ Bắt buộc làm rõ:
 ---
 
 ## Done when:
-- Báo cáo bàn giao được lưu tại `docs/report/<PROJECT_KEY>/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md` tổng kết trung thực trạng thái mã nguồn, kết quả build/test và các rủi ro vận hành.
+- Báo cáo bàn giao được lưu tại `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md` tổng kết trung thực trạng thái mã nguồn, kết quả build/test và các rủi ro vận hành.
 
 ## Next step:
 - Hoàn tất nhiệm vụ, thông báo cho người dùng và chờ lệnh commit/push hoặc chuyển sang task tiếp theo.
