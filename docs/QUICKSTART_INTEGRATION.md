@@ -86,7 +86,7 @@ AIAgent là bộ kỹ năng di động (Portable). Để Agent viết code chu�
 ## 4. Cách Sử Dụng: Trên Claude Code (Dấu `/`) vs Trên Codex (Dấu `$`)
 
 Mỗi nền tảng có cơ chế gọi skill khác nhau:
-- **Claude Code**: Dùng dấu `/` để mở menu lệnh và kỹ năng.
+- **Claude Code**: Dùng dấu `/` để mở menu lệnh và kỹ năng. Lệnh chuẩn là `/aiagent:<tên-lệnh>` (ví dụ: `/aiagent:aiagent-flow`), một số môi trường hỗ trợ dạng viết tắt `/aiagent-flow`.
 - **Codex**: Dùng dấu `$` để mở menu skill (dấu `/` trên Codex dành riêng cho lệnh hệ thống client). Bạn cũng có thể yêu cầu bằng ngôn ngữ tự nhiên.
 
 ---
@@ -95,22 +95,22 @@ Mỗi nền tảng có cơ chế gọi skill khác nhau:
 Bạn không cần nhớ từng kỹ năng lẻ, Agent sẽ tự động nạp đúng các skill cần thiết:
 
 1. **Lập trình khẩn cấp (Fast-Track / Code Nhanh)**:
-   - **Claude Code**: `/aiagent-fast [yêu cầu]`
+   - **Claude Code**: `/aiagent:aiagent-fast [yêu cầu]` *(hoặc `/aiagent-fast`)*
    - **Codex**: `$aiagent:aiagent-fast [yêu cầu]` *(hoặc gõ: `Code nhanh...`)*
    *Xử lý khẩn cấp các task gấp, hotfix production, micro-feature với zero-doc footprint, bỏ qua các tầng tài liệu trung gian cồng kềnh nhưng vẫn giữ trọn vẹn an toàn mã nguồn.*
 
 2. **Phát triển tính năng / Sửa lỗi / Refactor (Toàn trình)**:
-   - **Claude Code**: `/aiagent-flow Thêm chức năng phân trang và lọc cho hóa đơn`
-   - **Codex**: `$aiagent:aiagent-flow Thêm chức năng phân trang và lọc cho hóa đơn` *(hoặc gõ: `Dùng aiagent flow để...`)*
+   - **Claude Code**: `/aiagent:aiagent-flow [yêu cầu]` *(hoặc `/aiagent-flow`)*
+   - **Codex**: `$aiagent:aiagent-flow [yêu cầu]` *(hoặc gõ: `Dùng aiagent flow để...`)*
    *Agent sẽ tự động nhận diện 1 trong 6 nhánh, khảo sát kiến trúc, chia phase và tự nạp các skill như `code-ef-core`, `code-api-design`, `code-unit-test`.*
 
 3. **Soát lỗi & Review chất lượng mã nguồn (5 chiều Read-Only)**:
-   - **Claude Code**: `/aiagent-review`
-   - **Codex**: `$aiagent:aiagent-review` *(hoặc gõ: `Chạy aiagent review trên diff hiện tại`)*
+   - **Claude Code**: `/aiagent:aiagent-review [phạm vi]` *(hoặc `/aiagent-review`)*
+   - **Codex**: `$aiagent:aiagent-review [phạm vi]` *(hoặc gõ: `Chạy aiagent review trên diff hiện tại`)*
    *Agent sẽ quét toàn bộ git diff qua 5 chiều và xuất báo cáo xếp hạng Critical $\rightarrow$ Low.*
 
 4. **Cấu hình & Tích hợp nhanh**:
-   - **Claude Code**: `/aiagent-setup`
+   - **Claude Code**: `/aiagent:aiagent-setup` *(hoặc `/aiagent-setup`)*
    - **Codex**: `$aiagent:aiagent-setup`
 
 ---

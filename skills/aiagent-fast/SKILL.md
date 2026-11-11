@@ -17,7 +17,7 @@ Skill chuyên trách xử lý các task khẩn cấp, hotfix, micro-feature ho�
 ## Cách gọi
 
 - **Trên Codex**: Gõ `$aiagent:aiagent-fast <yêu cầu>` hoặc tự nhiên `Code nhanh <yêu cầu>`.
-- **Trên Claude Code**: Gõ `/aiagent-fast <yêu cầu>` hoặc `/aiagent:aiagent-fast <yêu cầu>`.
+- **Trên Claude Code**: Gõ `/aiagent:aiagent-fast <yêu cầu>` (hoặc dạng ngắn `/aiagent-fast <yêu cầu>`).
 
 ---
 

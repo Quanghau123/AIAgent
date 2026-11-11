@@ -28,10 +28,11 @@ Kho tài nguyên của AIAgent được cấu trúc thành các khối module đ
   - `plan-agent`: Thiết kế giải pháp kiến trúc và lập kế hoạch thực thi theo phase.
   - `implement-agent`: Viết mã nguồn kèm unit test bám sát kế hoạch.
   - `old-flow-analyst`: Dò vết chuỗi gọi hàm và phân tích luồng thực thi kế thừa.
-- **3 Lệnh Slash Command Trực Tiếp (`commands/`)**:
-  - `/aiagent-flow`: Kích hoạt định tuyến theo cây quyết định động 6 nhánh.
-  - `/aiagent-review`: Khởi chạy review code 5 chiều ở chế độ Read-Only.
-  - `/aiagent-setup`: Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án hiện tại.
+- **4 Lệnh Slash Command Trực Tiếp (`commands/`)**:
+  - `/aiagent:aiagent-fast` (hoặc `/aiagent-fast`): Quy trình Fast-Track giải quyết task khẩn cấp, hotfix, micro-feature với zero-doc footprint.
+  - `/aiagent:aiagent-flow` (hoặc `/aiagent-flow`): Kích hoạt định tuyến theo cây quyết định động 6 nhánh.
+  - `/aiagent:aiagent-review` (hoặc `/aiagent-review`): Khởi chạy review code 5 chiều ở chế độ Read-Only.
+  - `/aiagent:aiagent-setup` (hoặc `/aiagent-setup`): Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án hiện tại.
 - **Quy Chuẩn Kiến Trúc & Định Tuyến (`rules/`)**:
   - `rules/architecture.md`: Khung kiến trúc phân tầng kèm Project Binding Section.
   - `rules/coding_conventions.md`: Quy chuẩn đặt tên, xử lý bất đồng bộ và an toàn bộ nhớ.
@@ -155,7 +156,7 @@ Luôn ghim mã release tag hoặc commit hash cố định (`version pin`) trong
 AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude Code và Codex.
 
 > **Lưu ý cú pháp giữa 2 nền tảng**:
-> - **Trên Claude Code**: Kích hoạt bằng dấu `/` (ví dụ: `/aiagent-flow` hoặc `/aiagent:code-ef-core`).
+> - **Trên Claude Code**: Kích hoạt bằng dấu `/` kèm tiền tố plugin `aiagent:` (ví dụ: `/aiagent:aiagent-flow` hoặc dạng ngắn `/aiagent-flow`, gọi trực tiếp skill kỹ thuật: `/aiagent:code-ef-core`).
 > - **Trên Codex**: Kích hoạt bằng dấu `$` (ví dụ: `$aiagent:aiagent-flow` hoặc `$aiagent:code-ef-core`). Bạn cũng có thể yêu cầu bằng ngôn ngữ tự nhiên: *"Dùng aiagent flow để..."*, *"Rà soát code theo chuẩn aiagent-review..."*. Dấu `/` trong Codex là menu lệnh hệ thống của client.
 
 ---
@@ -165,22 +166,22 @@ AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude C
 Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 4 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 39 skills** mà bạn không cần nhớ từng lệnh lẻ:
 
 - **Lập trình khẩn cấp (Fast-Track / Code Nhanh)**:
-  - Claude Code: `/aiagent-fast [yêu cầu]`
+  - Claude Code: `/aiagent:aiagent-fast [yêu cầu]` *(hoặc `/aiagent-fast`)*
   - Codex: `$aiagent:aiagent-fast [yêu cầu]` *(hoặc gõ: `Code nhanh...`)*
   - *Chức năng*: Xử lý khẩn cấp các task gấp, hotfix production, micro-feature với zero-doc footprint, bỏ qua các tầng tài liệu trung gian cồng kềnh nhưng vẫn giữ trọn vẹn an toàn mã nguồn.
 
 - **Điều phối toàn trình**:
-  - Claude Code: `/aiagent-flow [yêu cầu]`
+  - Claude Code: `/aiagent:aiagent-flow [yêu cầu]` *(hoặc `/aiagent-flow`)*
   - Codex: `$aiagent:aiagent-flow [yêu cầu]` *(hoặc gõ: `Dùng aiagent flow để...`)*
   - *Chức năng*: Tự động phân tích yêu cầu vào đúng 1 trong 6 nhánh xử lý (Tính năng mới, Mở rộng, Bugfix, Refactor, Review, Khảo sát). Tự động điều phối từ khâu BA, thiết kế giải pháp, lập plan, viết code, chạy test cho đến xuất báo cáo bàn giao.
 
 - **Rà soát chất lượng 5 chiều (Read-Only)**:
-  - Claude Code: `/aiagent-review [phạm vi]`
+  - Claude Code: `/aiagent:aiagent-review [phạm vi]` *(hoặc `/aiagent-review`)*
   - Codex: `$aiagent:aiagent-review [phạm vi]` *(hoặc gõ: `Chạy aiagent review trên diff hiện tại`)*
   - *Chức năng*: Thực hiện rà soát chất lượng mã nguồn 5 chiều (Kiến trúc, Hiệu năng, Bảo mật, Độc lập luồng, Cú pháp) trên working diff hoặc PR ở chế độ Read-Only an toàn tuyệt đối.
 
 - **Cấu hình & Tích hợp nhanh**:
-  - Claude Code: `/aiagent-setup`
+  - Claude Code: `/aiagent:aiagent-setup` *(hoặc `/aiagent-setup`)*
   - Codex: `$aiagent:aiagent-setup`
   - *Chức năng*: Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án C# hiện tại.
 
@@ -204,10 +205,10 @@ Kho 39 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên bi�
 
 | Lệnh Gọi (Claude / Codex) | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
 | :--- | :--- | :--- | :--- |
-| `/aiagent-fast`<br>`$aiagent:aiagent-fast` | AIAgent Fast-Track (Code Nhanh) | Quy trình Fast-Track giải quyết task khẩn cấp, hotfix, micro-feature với zero-doc footprint. | Khi cần xử lý gấp sự cố production, hotfix hoặc thay đổi nhỏ cần code ngay. |
-| `/aiagent-flow`<br>`$aiagent:aiagent-flow` | AIAgent Flow Orchestration | Kích hoạt cây quyết định động 6 nhánh, tự động nạp các skill chuyên môn theo quy trình. | Khi bắt đầu làm tính năng mới, sửa bug, refactor hoặc khảo sát. |
-| `/aiagent-review`<br>`$aiagent:aiagent-review` | AIAgent 5D Code Review | Rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế độ Read-Only an toàn tuyệt đối. | Khi muốn kiểm tra chất lượng code diff hoặc trước khi merge PR. |
-| `/aiagent-setup`<br>`$aiagent:aiagent-setup` | AIAgent Setup & Binding | Cấu hình nhanh Project Binding, nhận diện Base classes và cấp quyền cho dự án mới. | Khi mới mở một dự án C# mới chưa cấu hình AIAgent. |
+| `/aiagent:aiagent-fast`<br>*(hoặc `/aiagent-fast`)*<br>`$aiagent:aiagent-fast` | AIAgent Fast-Track (Code Nhanh) | Quy trình Fast-Track giải quyết task khẩn cấp, hotfix, micro-feature với zero-doc footprint. | Khi cần xử lý gấp sự cố production, hotfix hoặc thay đổi nhỏ cần code ngay. |
+| `/aiagent:aiagent-flow`<br>*(hoặc `/aiagent-flow`)*<br>`$aiagent:aiagent-flow` | AIAgent Flow Orchestration | Kích hoạt cây quyết định động 6 nhánh, tự động nạp các skill chuyên môn theo quy trình. | Khi bắt đầu làm tính năng mới, sửa bug, refactor hoặc khảo sát. |
+| `/aiagent:aiagent-review`<br>*(hoặc `/aiagent-review`)*<br>`$aiagent:aiagent-review` | AIAgent 5D Code Review | Rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế độ Read-Only an toàn tuyệt đối. | Khi muốn kiểm tra chất lượng code diff hoặc trước khi merge PR. |
+| `/aiagent:aiagent-setup`<br>*(hoặc `/aiagent-setup`)*<br>`$aiagent:aiagent-setup` | AIAgent Setup & Binding | Cấu hình nhanh Project Binding, nhận diện Base classes và cấp quyền cho dự án mới. | Khi mới mở một dự án C# mới chưa cấu hình AIAgent. |
 
 #### Nhóm A: Kỹ Thuật Viết Code & Mẫu Cấu Trúc (10 Coding Skills)
 

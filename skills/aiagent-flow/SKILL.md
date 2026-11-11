@@ -10,7 +10,7 @@ Skill điều phối và định tuyến toàn trình theo cây quyết định 
 ## Cách sử dụng
 
 - **Trên Codex**: Gõ `$aiagent:aiagent-flow <yêu cầu>` hoặc `Dùng aiagent flow để <yêu cầu>`.
-- **Trên Claude Code**: Gõ `/aiagent-flow <yêu cầu>` hoặc `/aiagent:aiagent-flow <yêu cầu>`.
+- **Trên Claude Code**: Gõ `/aiagent:aiagent-flow <yêu cầu>` (hoặc dạng ngắn `/aiagent-flow <yêu cầu>`).
 
 ## Quy trình xử lý
 
