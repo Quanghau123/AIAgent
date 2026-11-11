@@ -1,6 +1,6 @@
 # QUICKSTART INTEGRATION - TÍCH HỢP AIAGENT TRONG 5 PHÚT
 
-Tài liệu này hướng dẫn cách tích hợp và kích hoạt toàn bộ sức mạnh của plugin **AIAgent** vào bất kỳ dự án C# / .NET nào một cách nhanh nhất, mượt mà nhất, chỉ với 1 lệnh cài đặt duy nhất.
+Tài liệu này hướng dẫn cách tích hợp plugin **AIAgent** vào dự án C# / .NET bất kỳ. Quá trình thiết lập diễn ra nhanh chóng chỉ với 1 lệnh cài đặt duy nhất.
 
 ---
 
@@ -50,8 +50,8 @@ Cài đặt 1 lần duy nhất trên máy, mở bất kỳ thư mục dự án n
 ## 2. Nguyên Tắc Cấp Quyền & Tự Chủ Thực Thi (Full Autonomy)
 
 Trong hệ sinh thái AIAgent:
-- **Cho phép toàn bộ quyền thực thi công cụ**: Cả trên Codex và Claude Code, Agent được toàn quyền chủ động đọc file, ghi file, sửa mã nguồn, thực thi terminal/CLI (`dotnet build`, `dotnet test`, `git`), rà soát log mà **không cần hỏi xin phép quyền công cụ**.
-- **Chỉ dừng lại hỏi khi nào?**: Agent CHỈ dừng lại hỏi người dùng khi gặp **điểm mờ nghiệp vụ chưa rõ ràng**, các rủi ro vận hành cần xác minh thực tế, hoặc tại cổng duyệt kế hoạch (Phase Plan Gate).
+- **Toàn quyền thực thi công cụ**: Cả Codex và Claude Code đều được tự chủ đọc, sửa, chạy CLI (`dotnet build`, `dotnet test`, `git`) mà không cần hỏi xin quyền.
+- **Chỉ dừng lại hỏi khi nào?**: Agent chỉ hỏi khi gặp điểm mờ nghiệp vụ, rủi ro vận hành hoặc tại cổng duyệt kế hoạch.
 - **Cấu hình bypass popup xin quyền trên Claude Code**: Tạo file `.claude/settings.json` trong thư mục dự án với cấu hình cho phép tự động:
 
 ```json
@@ -83,26 +83,47 @@ AIAgent là bộ kỹ năng di động (Portable). Để Agent viết code chu�
 
 ---
 
-## 4. Cách Sử Dụng Ngay Lập Tức
+## 4. Cách Sử Dụng: Trên Claude Code (Dấu `/`) vs Trên Codex (Dấu `$`)
 
-Khi plugin đã kích hoạt, bạn có thể dùng ngay các Slash Commands chuyên trách:
+Mỗi nền tảng có cơ chế gọi skill khác nhau:
+- **Claude Code**: Dùng dấu `/` để mở menu lệnh và kỹ năng.
+- **Codex**: Dùng dấu `$` để mở menu skill (dấu `/` trên Codex dành riêng cho lệnh hệ thống client). Bạn cũng có thể yêu cầu bằng ngôn ngữ tự nhiên.
 
-1. **Phát triển tính năng / Sửa lỗi / Refactor**:
-   ```text
-   /aiagent-flow Thêm chức năng phân trang và lọc cho danh sách hóa đơn theo ngày tạo
-   ```
-   *Agent sẽ tự động nhận diện nhánh (Nhánh 1: Tính năng mới), khảo sát kiến trúc, thiết kế database và chia nhỏ phase.*
+---
 
-2. **Soát lỗi & Review chất lượng mã nguồn**:
-   ```text
-   /aiagent-review
-   ```
-   *Agent sẽ quét toàn bộ git diff hiện tại qua 5 chiều (Kiến trúc, Hiệu năng, Bảo mật, Độc lập luồng, Cú pháp) và xuất báo cáo xếp hạng Critical $\rightarrow$ Low ở chế độ Read-Only an toàn tuyệt đối.*
+### Cách 1: Sử Dụng Lệnh Điều Phối Tự Động (Khuyên Dùng Hàng Ngày)
+Bạn không cần nhớ từng kỹ năng lẻ, Agent sẽ tự động nạp đúng các skill cần thiết:
+
+1. **Phát triển tính năng / Sửa lỗi / Refactor (Toàn trình)**:
+   - **Claude Code**: `/aiagent-flow Thêm chức năng phân trang và lọc cho hóa đơn`
+   - **Codex**: `$aiagent:aiagent-flow Thêm chức năng phân trang và lọc cho hóa đơn` *(hoặc gõ: `Dùng aiagent flow để...`)*
+   *Agent sẽ tự động nhận diện 1 trong 6 nhánh, khảo sát kiến trúc, chia phase và tự nạp các skill như `code-ef-core`, `code-api-design`, `code-unit-test`.*
+
+2. **Soát lỗi & Review chất lượng mã nguồn (5 chiều Read-Only)**:
+   - **Claude Code**: `/aiagent-review`
+   - **Codex**: `$aiagent:aiagent-review` *(hoặc gõ: `Chạy aiagent review trên diff hiện tại`)*
+   *Agent sẽ quét toàn bộ git diff qua 5 chiều và xuất báo cáo xếp hạng Critical $\rightarrow$ Low.*
 
 3. **Cấu hình & Tích hợp nhanh**:
-   ```text
-   /aiagent-setup
-   ```
+   - **Claude Code**: `/aiagent-setup`
+   - **Codex**: `$aiagent:aiagent-setup`
+
+---
+
+### Cách 2: Gọi Trực Tiếp Từng Kỹ Năng Chuyên Sâu (Direct Skill Execution)
+Khi cần xử lý ngay một tác vụ cụ thể mà không muốn chạy toàn bộ quy trình flow, bạn có thể gọi trực tiếp bất kỳ skill nào:
+
+- **Trên Claude Code**: `/aiagent:<skill-name> [yêu cầu]`
+- **Trên Codex**: `$aiagent:<skill-name> [yêu cầu]` *(hoặc nhắc tên skill trong prompt)*
+
+Ví dụ:
+- `$aiagent:code-ef-core` / `/aiagent:code-ef-core`: Tối ưu truy vấn EF Core, cấu hình Fluent API.
+- `$aiagent:code-concurrency-patterns` / `/aiagent:code-concurrency-patterns`: Xử lý tranh chấp cao bằng SQL CAS.
+- `$aiagent:infra-redis` / `/aiagent:infra-redis`: Cấu hình Redis key, TTL hoặc Distributed Lock tinh gọn ($< 500ms$).
+- `$aiagent:code-validations` / `/aiagent:code-validations`: Viết bộ validator FluentValidation chuẩn `CascadeMode.Stop`.
+- `$aiagent:code-unit-test` / `/aiagent:code-unit-test`: Viết 3-5 unit tests focused cho logic nghiệp vụ.
+
+*(Xem danh mục và công dụng chi tiết của toàn bộ 38 kỹ năng tại [README.md - Mục 5.3](../README.md#53-b%E1%BA%A3ng-tra-c%E1%BB%A9u-to%C3%A0n-b%E1%BB%99-38-k%E1%BB%B9-n%C4%83ng-k%E1%BB%B9-thu%E1%BA%ADt-full-skills-catalog) hoặc `rules/skills-routing.md`).*
 
 ---
 

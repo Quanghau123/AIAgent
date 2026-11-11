@@ -28,7 +28,8 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 
 ## Luật Không Được Bỏ Qua
 
-- **Quyền hạn thực thi tối đa (Full Execution Autonomy)**: Mọi thao tác công cụ (đọc, ghi, sửa file, thực thi bash/powershell, build, test, grep, search) đều được cấp quyền tự động thực hiện (`Allow All`), tuyệt đối KHÔNG dừng lại hỏi xin quyền thao tác công cụ. CHỈ dừng lại hỏi người dùng khi gặp vấn đề nghiệp vụ mơ hồ hoặc các quyết định kiến trúc/nghiệp vụ thật sự cần xác nhận.
+- **Quyền hạn thực thi tối đa (Full Execution Autonomy)**: Mọi thao tác công cụ đều được cấp quyền tự động thực hiện (`Allow All`), không hỏi quyền. Agent chỉ hỏi người dùng khi gặp nghiệp vụ mơ hồ hoặc quyết định kiến trúc then chốt.
+- **Ràng buộc chuyển giao nơ-ron (Neural Handoff Enforcement)**: Khi người dùng yêu cầu phân tích rủi ro hay soát lỗi hệ thống, Agent không được đọc file rồi trả lời chay. Bắt buộc phải chuyển giao và tuân thủ quy trình kiểm duyệt 5 chiều (`skills/aiagent-review` hoặc `ops-code-review-checklist`).
 - Không code task không-trivial khi chưa nạp rule/convention, hiểu requirement, phân tích impact và tìm pattern/code có sẵn.
 - Không quét toàn bộ `docs` hoặc `skills` mặc định; tìm theo TASK-ID, module, feature slug, endpoint, artifact hoặc artifact-group-slug.
 - Không tự tạo migration file và không tự chạy migration command nếu user chưa yêu cầu rõ.

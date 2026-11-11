@@ -1,0 +1,30 @@
+---
+name: aiagent-review
+description: Khởi chạy review mã nguồn 5 chiều ở chế độ Read-Only an toàn (Kiến trúc, Hiệu năng, Bảo mật, Độc lập luồng, Cú pháp).
+---
+
+# AIAgent Code Review
+
+Skill rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế độ Read-Only.
+
+## Cách sử dụng
+
+- **Trên Codex**: Gõ `$aiagent:aiagent-review [phạm vi]` hoặc `Chạy aiagent review trên git diff`.
+- **Trên Claude Code**: Gõ `/aiagent-review [phạm vi]` hoặc `/aiagent:aiagent-review [phạm vi]`.
+
+## Quy trình rà soát
+
+1. Quét git diff hiện tại hoặc commit chỉ định (chế độ Read-Only, không sửa code).
+2. Đối soát qua 5 chiều kỹ thuật theo `skills/ops-code-review-checklist/SKILL.md`:
+   - Kiến trúc & Layering: Dependency direction, không rò rỉ abstraction.
+   - Hiệu năng: N+1 query, tracking dư thừa, boxing/unboxing, khóa tranh chấp lâu.
+   - Bảo mật: Hardcoded secret, SQL Injection, thiếu xác thực/ủy quyền.
+   - Concurrency & Luồng: Race condition, Atomic CAS, TTL lock phân tán.
+   - Cú pháp & Clean Code: Flat code, triệt tiêu try-catch & if-else lồng nhau.
+3. Xuất báo cáo xếp hạng mức độ nghiêm trọng từ Critical -> Low.
+
+## Done when:
+- Toàn bộ working diff hoặc phạm vi commit chỉ định đã được kiểm duyệt qua 5 chiều và có báo cáo xếp hạng.
+
+## Next step:
+- Người dùng duyệt báo cáo hoặc chuyển sang nhánh Bugfix/Refactor nếu có phát hiện Critical.

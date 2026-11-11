@@ -82,6 +82,12 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 
 ## Danh Sách Skills
 
+### Workflow Entrypoints & Setup
+
+- `skills/aiagent-flow/SKILL.md` — Định tuyến và thực thi yêu cầu theo cây quyết định động 6 nhánh trong `FLOW.md`.
+- `skills/aiagent-review/SKILL.md` — Khởi chạy rà soát chất lượng mã nguồn 5 chiều ở chế độ Read-Only an toàn.
+- `skills/aiagent-setup/SKILL.md` — Khởi tạo nhanh cấu hình Project Binding và cấp quyền chạy cho AIAgent.
+
 ### Operating Procedure
 
 

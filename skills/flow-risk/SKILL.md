@@ -90,9 +90,15 @@ Default to `Open` if the user does not specify a status.
 
 Only continue if the user is proactively logging a remaining risk for later handling.
 
-Do NOT use this skill when:
-- The user is only describing a bug or issue without asking to log it.
-- The user wants immediate implementation, fixing, planning, or analysis.
+**Quy tắc điều hướng nơ-ron (Neural Handoff Rule):**
+Nếu người dùng gọi skill này nhưng nội dung câu hỏi là **phân tích, rà soát mã nguồn, tìm kiếm rủi ro/lỗi tiềm ẩn của hệ thống vừa viết**:
+- **TUYỆT ĐỐI KHÔNG** từ chối cụt lủn rồi tự do đọc code trả lời chay trong chat.
+- **BẮT BUỘC TỰ ĐỘNG CHUYỂN GIAO** sang quy trình rà soát 5 chiều của `skills/aiagent-review/SKILL.md` (hoặc `ops-code-review-checklist`).
+- Thông báo rõ ràng: *"Yêu cầu của bạn là phân tích/rà soát rủi ro thực tế trên mã nguồn. Đang tự động kích hoạt quy trình Review 5 chiều chuẩn của AIAgent..."* và thực hiện kiểm duyệt đầy đủ 5 trụ cột (Kiến trúc, Hiệu năng, Bảo mật, Luồng chạy, Cú pháp).
+
+Do NOT use this logging skill directly when:
+- The user is asking to analyze/audit/find risks or bugs in code $\rightarrow$ Hand off to `aiagent-review` immediately.
+- The user wants immediate implementation, fixing, or planning $\rightarrow$ Hand off to `aiagent-flow` immediately.
 - The note is only a temporary personal reminder with no project tracking value.
 
 ### Step 2 — Collect missing required fields
@@ -211,4 +217,11 @@ Chưa xác định
 - Returning a long explanation instead of only the created file path
 - Mixing risk logging with requirement, planning, or implementation work
 - Leaving placeholder text in the generated markdown
+
+## Done when:
+- File rủi ro đã được tạo tại `docs/risks/<PROJECT_KEY>/<artifact-group-slug>-risk.md` hoặc đã chuyển giao thành công sang `aiagent-review`.
+
+## Next step:
+- Báo cáo đường dẫn file cho người dùng hoặc thực thi quy trình review 5 chiều.
+
 

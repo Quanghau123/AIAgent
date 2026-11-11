@@ -16,7 +16,8 @@ Hệ thống hoạt động độc lập với TDQ Workflow. TDQ có thể đư�
 
 Kho tài nguyên của AIAgent được cấu trúc thành các khối module độc lập và di động:
 
-- **35 Kỹ Năng Kỹ Thuật (`skills/`)**:
+- **38 Kỹ Năng Kỹ Thuật (`skills/`)**:
+  - *Workflow Entrypoints & Setup (3)*: Điều phối toàn trình (`aiagent-flow`), rà soát 5 chiều (`aiagent-review`), cấu hình dự án (`aiagent-setup`).
   - *Operating Procedure (5)*: Khảo sát dự án (`ops-project-discovery`), tái sử dụng hạ tầng (`ops-facade-reuse`), thiết kế giải pháp (`ops-solution-design`), quy ước thông điệp (`ops-message-convention`), checklist kiểm duyệt (`ops-code-review-checklist`).
   - *Coding Techniques (10)*: Chuẩn viết code (`code-clean-pragmatic`), API (`code-api-design`), cấu trúc module (`code-module-structure`), DI (`code-dependency-injection`), Repository & UnitOfWork (`code-repository`), EF Core (`code-ef-core`), Validation (`code-validations`), Concurrency (`code-concurrency-patterns`), AutoMapper (`code-automapper`), Unit Test (`code-unit-test`).
   - *Infrastructure & Multi-Node (9)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`).
@@ -30,7 +31,7 @@ Kho tài nguyên của AIAgent được cấu trúc thành các khối module đ
 - **3 Lệnh Slash Command Trực Tiếp (`commands/`)**:
   - `/aiagent-flow`: Kích hoạt định tuyến theo cây quyết định động 6 nhánh.
   - `/aiagent-review`: Khởi chạy review code 5 chiều ở chế độ Read-Only.
-  - `/aiagent-bootstrap`: Tự động khởi tạo bộ quy tắc vào dự án mục tiêu.
+  - `/aiagent-setup`: Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án hiện tại.
 - **Quy Chuẩn Kiến Trúc & Định Tuyến (`rules/`)**:
   - `rules/architecture.md`: Khung kiến trúc phân tầng kèm Project Binding Section.
   - `rules/coding_conventions.md`: Quy chuẩn đặt tên, xử lý bất đồng bộ và an toàn bộ nhớ.
@@ -104,18 +105,24 @@ Hệ thống từ bỏ quy trình thác nước cồng kềnh để vận hành 
 Để cài đặt 1 lần duy nhất cho toàn bộ máy tính, mọi thư mục và dự án C# mở lên đều tự động có sẵn AIAgent:
 
 #### Trên Claude Code:
+
 Cài đặt trực tiếp vào scope người dùng toàn cục:
+
 ```bash
 claude plugin install aiagent --marketplace Quanghau123/AIAgent --scope user
 ```
+
 *(Hoặc gõ trực tiếp trong cửa sổ Claude Code: `/plugin install aiagent --marketplace Quanghau123/AIAgent --scope user`)*
 
 #### Trên Codex:
+
 Codex sử dụng lệnh `plugin marketplace add` và `plugin add`:
+
 ```bash
 codex plugin marketplace add Quanghau123/AIAgent
 codex plugin add aiagent@aiagent
 ```
+
 *(Lệnh này tải marketplace và cài đặt plugin `aiagent` vào cache người dùng tại `~/.codex/plugins/cache/`, áp dụng cho toàn bộ workspace).*
 
 ---
@@ -126,6 +133,7 @@ codex plugin add aiagent@aiagent
   ```bash
   /plugin install aiagent --marketplace Quanghau123/AIAgent
   ```
+
   *(Dùng thử local: `claude --plugin-dir /path/to/AIAgent`)*
 - **Codex**: Thêm vào `.agents/plugins/marketplace.json` của workspace hiện tại:
   ```json
@@ -144,24 +152,125 @@ Luôn ghim mã release tag hoặc commit hash cố định (`version pin`) trong
 
 ## 5. Hướng Dẫn Sử Dụng (Usage Guide)
 
-### 5.1. Sử dụng Slash Commands (Trên Claude Code)
+AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude Code và Codex.
 
-Khi plugin đã được kích hoạt, bạn có thể gõ trực tiếp các lệnh sau trên cửa sổ chat:
+> **Lưu ý cú pháp giữa 2 nền tảng**:
+> - **Trên Claude Code**: Kích hoạt bằng dấu `/` (ví dụ: `/aiagent-flow` hoặc `/aiagent:code-ef-core`).
+> - **Trên Codex**: Kích hoạt bằng dấu `$` (ví dụ: `$aiagent:aiagent-flow` hoặc `$aiagent:code-ef-core`). Bạn cũng có thể yêu cầu bằng ngôn ngữ tự nhiên: *"Dùng aiagent flow để..."*, *"Rà soát code theo chuẩn aiagent-review..."*. Dấu `/` trong Codex là menu lệnh hệ thống của client.
 
-- `/aiagent-flow [yêu cầu]`: Tự động phân tích và đưa yêu cầu vào đúng nhánh xử lý trong 6 nhánh của `FLOW.md`.
-- `/aiagent-review [phạm vi]`: Thực hiện rà soát chất lượng mã nguồn 5 chiều trên working diff hoặc pull request.
-- `/aiagent-setup`: Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án hiện tại.
+---
 
-### 5.2. Hướng dẫn tích hợp nhanh 5 phút (Quickstart)
+### 5.1. Chế Độ 1: Workflow Tự Động (Điều Phối Toàn Trình - Khuyên Dùng)
+
+Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 3 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 38 skills** mà bạn không cần nhớ từng lệnh lẻ:
+
+- **Điều phối toàn trình**:
+  - Claude Code: `/aiagent-flow [yêu cầu]`
+  - Codex: `$aiagent:aiagent-flow [yêu cầu]` *(hoặc gõ: `Dùng aiagent flow để...`)*
+  - *Chức năng*: Tự động phân tích yêu cầu vào đúng 1 trong 6 nhánh xử lý (Tính năng mới, Mở rộng, Bugfix, Refactor, Review, Khảo sát). Tự động điều phối từ khâu BA, thiết kế giải pháp, lập plan, viết code, chạy test cho đến xuất báo cáo bàn giao.
+
+- **Rà soát chất lượng 5 chiều (Read-Only)**:
+  - Claude Code: `/aiagent-review [phạm vi]`
+  - Codex: `$aiagent:aiagent-review [phạm vi]` *(hoặc gõ: `Chạy aiagent review trên diff hiện tại`)*
+  - *Chức năng*: Thực hiện rà soát chất lượng mã nguồn 5 chiều (Kiến trúc, Hiệu năng, Bảo mật, Độc lập luồng, Cú pháp) trên working diff hoặc PR ở chế độ Read-Only an toàn tuyệt đối.
+
+- **Cấu hình & Tích hợp nhanh**:
+  - Claude Code: `/aiagent-setup`
+  - Codex: `$aiagent:aiagent-setup`
+  - *Chức năng*: Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án C# hiện tại.
+
+---
+
+### 5.2. Chế Độ 2: Gọi Trực Tiếp Kỹ Năng Chuyên Sâu (Direct Skill Execution)
+
+Khi cần xử lý ngay một tác vụ kỹ thuật cụ thể mà không cần chạy full workflow, bạn có thể gọi trực tiếp từng skill qua cú pháp:
+- **Trên Claude Code**: `/aiagent:<tên-skill> [yêu cầu]`
+- **Trên Codex**: `$aiagent:<tên-skill> [yêu cầu]` *(hoặc nhắc tên skill trong prompt)*
+
+*(Ví dụ: `$aiagent:code-ef-core Tối ưu hóa truy vấn lấy danh sách đơn hàng kèm phân trang không tracking` hoặc `$aiagent:code-concurrency-patterns Viết hàm trừ tồn kho chống bán âm bằng SQL CAS`)*
+
+---
+
+### 5.3. Bảng Tra Cứu Toàn Bộ 38 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
+
+Kho 38 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác:
+
+#### Nhóm Entrypoints: Điều Phối Luồng & Thiết Lập (3 Entrypoint Skills)
+
+| Lệnh Gọi (Claude / Codex) | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
+| :--- | :--- | :--- | :--- |
+| `/aiagent-flow`<br>`$aiagent:aiagent-flow` | AIAgent Flow Orchestration | Kích hoạt cây quyết định động 6 nhánh, tự động nạp các skill chuyên môn theo quy trình. | Khi bắt đầu làm tính năng mới, sửa bug, refactor hoặc khảo sát. |
+| `/aiagent-review`<br>`$aiagent:aiagent-review` | AIAgent 5D Code Review | Rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế độ Read-Only an toàn tuyệt đối. | Khi muốn kiểm tra chất lượng code diff hoặc trước khi merge PR. |
+| `/aiagent-setup`<br>`$aiagent:aiagent-setup` | AIAgent Setup & Binding | Cấu hình nhanh Project Binding, nhận diện Base classes và cấp quyền cho dự án mới. | Khi mới mở một dự án C# mới chưa cấu hình AIAgent. |
+
+#### Nhóm A: Kỹ Thuật Viết Code & Mẫu Cấu Trúc (10 Coding Skills)
+
+| Lệnh Gọi Trực Tiếp | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
+| :--- | :--- | :--- | :--- |
+| `/aiagent:code-clean-pragmatic` | Clean & Pragmatic Code | Chuẩn viết code phẳng (Flat code), triệt tiêu if-else và try-catch lồng nhau, ghi chú tiếng Anh $\le$ 4 dòng bảo vệ bất biến. | Khi viết code mới hoặc refactor để code dễ đọc, dễ maintain. |
+| `/aiagent:code-api-design` | API & Controller Design | Chuẩn thiết kế REST API, Controller routing, binding DTO, response wrapper chuẩn và phân quyền endpoint. | Khi tạo mới hoặc chuẩn hóa các API Controller/Endpoints. |
+| `/aiagent:code-module-structure` | Module Structure | Chuẩn tổ chức thư mục theo Bounded Context (Entities, Requests, Responses, Services, Validations, Mappings). | Khi tạo module mới hoặc tái cấu trúc project tránh God Class. |
+| `/aiagent:code-ef-core` | EF Core Data Access | Chuẩn cấu hình Fluent API, quan hệ 1-N/N-N, tối ưu `AsNoTracking`, `ProjectTo`, bulk delete/update và chặn lỗi N+1. | Khi thiết kế Entity, cấu hình DbContext hoặc tối ưu query DB. |
+| `/aiagent:code-repository` | Repository & UnitOfWork | Phân định ranh giới transaction, chuẩn hóa các thao tác CRUD và bảo vệ tính toàn vẹn dữ liệu. | Khi thao tác truy xuất dữ liệu qua lớp Repository. |
+| `/aiagent:code-validations` | FluentValidation Rules | Chuẩn hóa validation với `CascadeMode.Stop`, tách biệt Input validation (format/rỗng) và Business validation (tồn tại DB). | Khi kiểm tra tính hợp lệ của Request DTO đầu vào. |
+| `/aiagent:code-concurrency-patterns` | Concurrency & Race Condition | Chống race condition: 100% SQL Atomic CAS cho đơn DB, In-Memory Queue, phân biệt rõ Local Lock vs Distributed Lock. | Khi xử lý trừ tồn kho, số dư ví, đặt vé, chống click đúp. |
+| `/aiagent:code-automapper` | AutoMapper Profiles | Chuẩn hóa ánh xạ Entity $\leftrightarrow$ DTO, tối ưu chiếu dữ liệu với `ProjectTo<T>` trực tiếp xuống DB. | Khi chuyển đổi dữ liệu giữa các tầng mà không tốn RAM. |
+| `/aiagent:code-dependency-injection` | Dependency Injection | Đăng ký Service Lifetime chuẩn (Scoped, Singleton, Transient), tránh captive dependency, module DI scanner. | Khi đăng ký service mới vào IoC Container. |
+| `/aiagent:code-unit-test` | Focused Unit Testing | Viết 3-5 bài test tập trung vào logic nghiệp vụ cốt lõi, công thức tính toán và máy trạng thái (xUnit, NSubstitute). | Khi viết kiểm thử tự động cho service/logic quan trọng. |
+
+#### Nhóm B: Hạ Tầng Phân Tán & Đa Cụm (9 Infrastructure Skills)
+
+| Lệnh Gọi Trực Tiếp | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
+| :--- | :--- | :--- | :--- |
+| `/aiagent:infra-redis` | Redis & Lock Tinh Gọn | Định dạng Redis Key chuẩn, TTL an toàn, Atomic Counter, Lock phân tán tinh gọn ($< 500ms$), chống Zombie Lock. | Khi cần cache phân tán, đếm rate limit hoặc khóa đa node. |
+| `/aiagent:infra-cache` | Cache Invalidation & Stampede | Chiến lược Cache-Aside, Single-Flight Lock bảo vệ Hot Key, xóa cache 1-lần sau commit transaction. | Khi xây dựng tầng cache hiệu năng cao, chống sập DB khi hết hạn. |
+| `/aiagent:infra-background-jobs` | Background Jobs & Worker | Thiết kế Hangfire/Quartz/BackgroundService với cơ chế retry an toàn, idempotency key chống chạy trùng lặp. | Khi xử lý tác vụ chạy ngầm, gửi email, đồng bộ dữ liệu định kỳ. |
+| `/aiagent:infra-distributed-sync` | Distributed Data Sync | Đồng bộ dữ liệu đa cụm / Offline POS, Outbox pattern, truyền tải batch NDJSON stream nén an toàn. | Khi đồng bộ dữ liệu giữa POS offline và Cloud server. |
+| `/aiagent:infra-elasticsearch` | Elasticsearch Search & Index | Thiết kế Index Mapping, Alias xoay vòng, Bulk indexing và đồng bộ ranh giới dữ liệu từ SQL sang ES. | Khi cần tìm kiếm toàn văn (full-text search) tốc độ cao. |
+| `/aiagent:infra-file-storage` | Object Storage & Upload | Xử lý upload/download file an toàn qua S3/MinIO, pre-signed URL, kiểm tra mime-type và đồng bộ metadata. | Khi xây dựng tính năng upload ảnh, tài liệu, video. |
+| `/aiagent:infra-logging` | Structured Logging (Serilog) | Ghi log có cấu trúc, gắn Correlation ID xuyên suốt luồng, tự động che dữ liệu nhạy cảm (PII, Password, Secret). | Khi cấu hình logging chẩn đoán lỗi trên môi trường production. |
+| `/aiagent:infra-mqtt` | MQTT Messaging Client | Đóng gói MQTT client, quản lý Topic routing, QoS, cơ chế tự động kết nối lại khi rớt mạng. | Khi giao tiếp thiết bị IoT hoặc bắn thông báo realtime. |
+| `/aiagent:infra-dotnet-build-recovery` | .NET Build Recovery | Tự động chẩn đoán và khắc phục lỗi `dotnet build/test` bị kẹt do khóa file `bin/obj` hoặc compiler server treo. | Khi build/test gặp lỗi xung đột tiến trình hoặc file lock. |
+
+#### Nhóm C: Quy Trình Vận Hành & Thiết Kế (5 Operating Procedures)
+
+| Lệnh Gọi Trực Tiếp | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
+| :--- | :--- | :--- | :--- |
+| `/aiagent:ops-project-discovery` | Khảo Sát Kiến Trúc Dự Án | Đọc và lập ma trận quy ước hiện có của dự án (Base classes, DB, Wrapper, Logger), giải quyết xung đột rule. | Khi bắt đầu làm việc trên một codebase mới. |
+| `/aiagent:ops-facade-reuse` | Tái Sử Dụng Hạ Tầng Sẵn Có | Dò tìm và tái sử dụng các facade, helper, service dùng chung có sẵn trong repo; ngăn chặn viết code trùng lặp. | Trước khi định viết mới một service hay utility chung. |
+| `/aiagent:ops-solution-design` | Thiết Kế Giải Pháp Kỹ Thuật | Phân tích bài toán, đánh giá độ phức tạp $O(n)$, rủi ro vận hành, cân nhắc trade-off và chia nhỏ phase thực thi. | Trước khi bắt tay vào triển khai các tính năng lớn, phức tạp. |
+| `/aiagent:ops-message-convention` | Quy Ước Thông Điệp & Mã Lỗi | Chuẩn hóa thông báo lỗi/thành công, tích hợp `Messages<T>` hoặc Localizer, ngăn chặn hardcode chuỗi ký tự. | Khi viết response API, bẫy lỗi exception hoặc thông báo. |
+| `/aiagent:ops-code-review-checklist` | Checklist Kiểm Duyệt 15 Tiêu Chí | Bảng đối soát 15 tiêu chí khắt khe về Kiến trúc, Hiệu năng, Bảo mật, N+1 query, Race condition, Memory leak. | Khi review code trước khi tạo PR hoặc merge code. |
+
+#### Nhóm D: Phân Tích Luồng & Hồ Sơ Bàn Giao (11 Flow & Documentation Skills)
+
+| Lệnh Gọi Trực Tiếp | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
+| :--- | :--- | :--- | :--- |
+| `/aiagent:flow-requirements-elicitation` | Thu Thập & Làm Rõ Yêu Cầu | Đặt câu hỏi chất vấn sâu theo vai trò BA để làm rõ nghiệp vụ, trường hợp biên (edge cases) và quy tắc ngầm. | Khi yêu cầu của người dùng còn sơ sài hoặc chưa rõ ràng. |
+| `/aiagent:flow-task-breakdown` | Phân Rã Công Việc | Bóc tách yêu cầu nghiệp vụ thành các task kỹ thuật độc lập, có thể build và test độc lập theo từng phase. | Khi lập kế hoạch thi công chi tiết. |
+| `/aiagent:flow-old-flow-analysis` | Phân Tích Dò Vết Luồng Cũ | Dò chuỗi gọi hàm kế thừa (Call chain), các điểm chạm DB/Redis, luồng dữ liệu vào-ra của mã nguồn hiện tại. | Khi sửa bug hoặc mở rộng chức năng trên luồng code cũ. |
+| `/aiagent:flow-plan-output` | Xuất Kế Hoạch Thi Công | Chuẩn hóa file kế hoạch thi công vào `docs/plans/<slug>-plan.md` kèm theo cổng duyệt (Gate Review). | Khi hoàn tất thiết kế và sẵn sàng cho user duyệt plan. |
+| `/aiagent:flow-requirements-output` | Xuất Đặc Tả Yêu Cầu | Chuẩn hóa tài liệu nghiệp vụ vào `docs/requirements/<slug>-requirement.md`. | Khi cần lưu trữ tài liệu đặc tả chức năng. |
+| `/aiagent:flow-new-flow-output` | Xuất Mô Tả Luồng Mới | Chuẩn hóa tài liệu mô tả luồng thực thi mới vào `docs/new_flows/<slug>-new-flow.md`. | Sau khi triển khai xong tính năng để team nắm luồng. |
+| `/aiagent:flow-test-guide-output` | Xuất Hướng Dẫn Kiểm Thử | Xuất tài liệu hướng dẫn test thực chiến (cURL, DB seed, Expected result) vào `docs/Test/<slug>-test-guide.md`. | Khi bàn giao cho QA hoặc lập quy trình tự nghiệm thu. |
+| `/aiagent:flow-delivery-report` | Xuất Báo Cáo Bàn Giao | Xuất báo cáo nghiệm thu tổng kết (những gì đã làm, kết quả test, git diff, blocker) vào `docs/report/<slug>.md`. | Khi kết thúc một task/phiên làm việc. |
+| `/aiagent:flow-risk` | Quản Lý Rủi Ro Kỹ Thuật | Ghi nhận các rủi ro kỹ thuật, quyết định mở và phương án dự phòng vào `docs/risks/`. | Khi gặp vấn đề kỹ thuật lớn cần theo dõi. |
+| `/aiagent:flow-humanizer` | Tối Ưu Hóa Giao Tiếp | Tinh chỉnh câu trả lời súc tích, tự nhiên, mang tính chuyên gia công nghệ, loại bỏ văn phong máy móc. | Khi trao đổi và trình bày thông tin với người dùng. |
+| `/aiagent:flow-skill-creator` | Bộ Khuôn Mẫu Tạo Skill Mới | Hướng dẫn định dạng và chuẩn mực để người dùng tạo thêm kỹ năng mới cho AIAgent. | Khi muốn mở rộng thêm kỹ năng mới vào plugin. |
+
+---
+
+### 5.4. Hướng dẫn tích hợp nhanh 5 phút (Quickstart)
 
 Xem chi tiết hướng dẫn cài đặt và cấu hình cấp quyền tự động cho dự án C# tại:
 👉 [QUICKSTART_INTEGRATION.md](docs/QUICKSTART_INTEGRATION.md)
 
-### 5.3. Nâng cấp phiên bản mới (Update Guide)
+### 5.5. Nâng cấp phiên bản mới (Update Guide)
 
 Khi repository AIAgent có các tính năng hoặc cải tiến mới được push lên GitHub, chạy các lệnh sau để cập nhật phiên bản mới nhất trên máy:
 
 #### Trên Claude Code:
+
 1. Cập nhật cache marketplace:
    ```bash
    claude plugin marketplace update aiagent
@@ -170,9 +279,11 @@ Khi repository AIAgent có các tính năng hoặc cải tiến mới được p
    ```bash
    claude plugin update aiagent --scope user
    ```
+
    *(Hoặc gõ trực tiếp trong cửa sổ chat: `/plugin update aiagent`)*
 
 #### Trên Codex:
+
 1. Kéo bản cập nhật mới nhất từ Git marketplace:
    ```bash
    codex plugin marketplace upgrade aiagent
@@ -183,6 +294,7 @@ Khi repository AIAgent có các tính năng hoặc cải tiến mới được p
    ```
 
 #### Hoàn tác an toàn (rollback):
+
 Khi cần quay về phiên bản cũ, chỉ cần chỉ định release tag hoặc commit hash cố định (`version pin`) trong cấu hình để đưa plugin về bản ổn định mà không ảnh hưởng tới mã nguồn dự án. Lệnh diff và đối soát được quản lý an toàn qua Git.
 
 ---
