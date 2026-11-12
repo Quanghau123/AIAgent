@@ -7,6 +7,8 @@ description: "Cẩm nang Unit Test thực chiến: tối giản số lượng b�
 
 Skill này hướng dẫn xây dựng các bài Unit Test chất lượng cao, tối ưu thời gian thực thi và chi phí token. Mục tiêu cốt lõi: **Viết ít test nhưng bắt trúng lỗi thật, bảo vệ đúng bất biến nghiệp vụ, tránh bẫy brittle test.**
 
+> **Liên kết nơ-ron:** Skill này là thành phần thực thi Unit Test trong kiến trúc Cổng Kép. Trước khi code hoặc viết test, Agent bắt buộc kích hoạt Gate 1 của `skills/aiagent-test-crafting` để quét sạch Bán Kính Vỡ Lan (Blast Radius) và rà soát Bộ Lọc Bắt Bệnh Nghiệp Vụ 6 Chiều.
+
 ---
 
 ## 1. Nỗi đau cần loại bỏ: "AI Test Slop"

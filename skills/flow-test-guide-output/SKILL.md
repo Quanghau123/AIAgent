@@ -7,6 +7,8 @@ description: Chuẩn hóa tài liệu `docs/Test`. Load khi cần viết hoặc 
 
 Skill này dùng để tạo/cập nhật test guide và test evidence đủ rõ để người khác verify lại task/phase mà không cần đọc toàn bộ chat.
 
+> **Liên kết nơ-ron (Khóa Ràng Buộc Hộp Đen Cơ Học - Mechanical Enforcement Gate):** Skill này nhận đầu vào trực tiếp từ **Gate 2 (Pre-QC Gate)** của `skills/aiagent-test-crafting`. Toàn bộ bằng chứng thực thi hộp đen (Black-box assertions, State Entity, DB Record, Outbox Event) và evidence log từ test runner phải được tổng hợp vào đây để làm biên bản bàn giao nghiệm thu cho đội ngũ QC. **BẮT BUỘC:** Nếu thiếu dữ liệu thực chứng từ Gate 2, tiến trình xuất bản test guide bị khóa cưỡng bức để ngăn ngừa bàn giao dựa trên phỏng đoán.
+
 ## Khi Bắt Buộc Dùng
 
 - Sau khi implement task/phase có behavior, API, service, query, validation, state transition hoặc integration thay đổi.

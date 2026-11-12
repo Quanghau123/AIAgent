@@ -59,11 +59,12 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
                                             │
                                             ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ 4. KIỂM THỬ, REVIEW & BÀN GIAO (Verification, Review & Delivery)                       │
-│    code-unit-test ──► ops-code-review-checklist ──► flow-new-flow-output                │
-│                            │                              │                            │
-│                            ▼                              ▼                            ▼
-│                  ops-message-convention        flow-test-guide-output ──► flow-delivery-report
+│ 4. KIỂM THỬ, REVIEW & BÀN GIAO (Verification, Review & Delivery - Neural Mesh)         │
+│    aiagent-test-crafting (Gate 1: Pre-Code) ──► code-unit-test ──► aiagent-test-crafting (Gate 2: Pre-QC)
+│         ▲                     │                                       │            │   ▲
+│         │ (PoC Failing Test)   ▼                                       ▼            ▼   │ (Feedback Loop)
+│         │           ops-code-review-checklist                    flow-new-flow  flow-test-guide (Khóa cơ học)
+│         └─────────────────────────────────────────────────────────────── aiagent-review ───► delivery-report
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -76,9 +77,12 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
    - Phase 2 (Hạ tầng & Đồng thời): `ops-facade-reuse` kết nối với `code-concurrency-patterns`, `infra-redis`, `infra-cache`, `infra-background-jobs`.
    - Phase 3 (Logic & Mapping): `code-validations` $\rightarrow$ `code-automapper` $\rightarrow$ `code-dependency-injection`.
    - Phase 4 (Cửa ngõ API): `code-api-design` phối hợp với `ops-message-convention` để đảm bảo API contract và mã lỗi chuẩn xác.
-3. **Từ Thi công sang Nghiệm thu (Code $\rightarrow$ Test $\rightarrow$ Report)**:
-   - Sau khi code xong: `code-unit-test` viết 3-5 bài test focused $\rightarrow$ `ops-code-review-checklist` rà soát 15 anti-patterns.
-   - Khi luồng thay đổi: tự động chuyển tiếp chuỗi bàn giao: `flow-new-flow-output` $\rightarrow$ `flow-test-guide-output` $\rightarrow$ `flow-delivery-report`.
+3. **Từ Thi công sang Nghiệm thu (Autonomous Neural Mesh: Code $\rightarrow$ Test $\rightarrow$ Report)**:
+   - Trước khi sửa code: `aiagent-test-crafting` (Gate 1) kích hoạt **Adaptive Latency Reflex**:
+     - *Full-Scan Mode (Nhánh 1, 2, 4)*: Quét blast radius qua LSP và rào 6 chiều nghiệp vụ $\rightarrow$ `code-unit-test` viết test focused theo ma trận.
+     - *Rapid-Synapse Mode (Fast-Track/Hotfix)*: Quét nhanh callers (≤ 30s) + viết 1 test tái hiện lỗi (Red), zero-doc footprint.
+   - Sau khi code xong: `aiagent-test-crafting` (Gate 2) xác minh thực chứng (Black-box state mutation) $\rightarrow$ kích hoạt **Mechanical Enforcement Gate** khóa cứng chuyển tiếp sang `flow-test-guide-output` nếu thiếu log thực chứng.
+   - **Bidirectional Feedback Loop**: `aiagent-review` khi phát hiện defect Critical/High lập tức kích hoạt `aiagent-test-crafting` sinh testcase phản chứng thực tế $\rightarrow$ `flow-delivery-report` xuất bản kết quả cuối cùng.
 
 ## Danh Sách Skills
 
@@ -88,6 +92,7 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 - `skills/aiagent-flow/SKILL.md` — Định tuyến và thực thi yêu cầu theo cây quyết định động 6 nhánh trong `FLOW.md`.
 - `skills/aiagent-review/SKILL.md` — Khởi chạy rà soát chất lượng mã nguồn 5 chiều ở chế độ Read-Only an toàn.
 - `skills/aiagent-setup/SKILL.md` — Khởi tạo nhanh cấu hình Project Binding và cấp quyền chạy cho AIAgent.
+- `skills/aiagent-test-crafting/SKILL.md` — Nhạc trưởng thiết kế kiểm thử 2 cổng (Gate 1 Pre-Code & Gate 2 Pre-QC) và bộ lọc bắt bệnh nghiệp vụ 6 chiều.
 
 ### Operating Procedure
 

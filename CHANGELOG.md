@@ -2,6 +2,14 @@
 
 All notable changes to AIAgent are documented here.
 
+## 0.1.2 - 2026-11-12
+
+### Added
+
+- `aiagent-test-crafting` skill and slash command `/aiagent:aiagent-test-crafting`: Dual-Gate testing framework and 6-dimension business omission hunter.
+- Mandatory Dual-Gate testing mandate in `FLOW.md` for all code modification workflows (Pre-Code impact analysis and Pre-QC black-box verification).
+- Integration into Neural Handoff Matrix (Chặng 4) in `rules/skills-routing.md` and expanded catalog to 40 skills.
+
 ## 0.1.1 - 2026-11-10
 
 ### Added

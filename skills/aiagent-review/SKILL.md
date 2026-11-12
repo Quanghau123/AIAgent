@@ -22,9 +22,12 @@ Skill rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế đ�
    - Concurrency & Luồng: Race condition, Atomic CAS, TTL lock phân tán.
    - Cú pháp & Clean Code: Flat code, triệt tiêu try-catch & if-else lồng nhau.
 3. Xuất báo cáo xếp hạng mức độ nghiêm trọng từ Critical -> Low.
+4. **Vòng Lặp Phản Hồi Hai Chiều (Bidirectional Neural Synapse Loop)**:
+   - Khi phát hiện lỗi `Critical` hoặc `High` (nghi vấn logic/concurrency/IDOR), hệ thống kích hoạt `aiagent-test-crafting`.
+   - `aiagent-test-crafting` thiết kế kịch bản test phản chứng (Proof-of-Concept Failing Test) để xác minh trên code thật, loại bỏ hoàn toàn phán đoán cảm tính.
 
 ## Done when:
-- Toàn bộ working diff hoặc phạm vi commit chỉ định đã được kiểm duyệt qua 5 chiều và có báo cáo xếp hạng.
+- Toàn bộ working diff hoặc phạm vi commit chỉ định đã được kiểm duyệt qua 5 chiều và có báo cáo xếp hạng (kèm kịch bản test phản chứng nếu có lỗi Critical/High).
 
 ## Next step:
 - Người dùng duyệt báo cáo hoặc chuyển sang nhánh Bugfix/Refactor nếu có phát hiện Critical.
