@@ -54,11 +54,13 @@ class PublicationDocumentationTests(unittest.TestCase):
             "rollback",
             "docs/references/README.md",
             "aiagent-fast",
-            "39",
+            "aiagent-test-crafting",
+            "40",
         ):
             self.assertIn(section, readme)
         self.assertIn("aiagent-fast", quickstart)
-        self.assertIn("39", quickstart)
+        self.assertIn("aiagent-test-crafting", quickstart)
+        self.assertIn("40", quickstart)
         self.assertIn("0.1.0", changelog)
         self.assertIn("MIT License", license_text)
         self.assertIn("must not include", public_data_policy)

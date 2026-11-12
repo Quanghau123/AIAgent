@@ -16,8 +16,8 @@ Hệ thống hoạt động độc lập với TDQ Workflow. TDQ có thể đư�
 
 Kho tài nguyên của AIAgent được cấu trúc thành các khối module độc lập và di động:
 
-- **39 Kỹ Năng Kỹ Thuật (`skills/`)**:
-  - *Workflow Entrypoints & Setup (4)*: Lập trình khẩn cấp (`aiagent-fast`), điều phối toàn trình (`aiagent-flow`), rà soát 5 chiều (`aiagent-review`), cấu hình dự án (`aiagent-setup`).
+- **40 Kỹ Năng Kỹ Thuật (`skills/`)**:
+  - *Workflow Entrypoints & Setup (5)*: Lập trình khẩn cấp (`aiagent-fast`), điều phối toàn trình (`aiagent-flow`), rà soát 5 chiều (`aiagent-review`), cấu hình dự án (`aiagent-setup`), thiết kế kiểm thử 2 cổng (`aiagent-test-crafting`).
   - *Operating Procedure (5)*: Khảo sát dự án (`ops-project-discovery`), tái sử dụng hạ tầng (`ops-facade-reuse`), thiết kế giải pháp (`ops-solution-design`), quy ước thông điệp (`ops-message-convention`), checklist kiểm duyệt (`ops-code-review-checklist`).
   - *Coding Techniques (10)*: Chuẩn viết code (`code-clean-pragmatic`), API (`code-api-design`), cấu trúc module (`code-module-structure`), DI (`code-dependency-injection`), Repository & UnitOfWork (`code-repository`), EF Core (`code-ef-core`), Validation (`code-validations`), Concurrency (`code-concurrency-patterns`), AutoMapper (`code-automapper`), Unit Test (`code-unit-test`).
   - *Infrastructure & Multi-Node (9)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`).
@@ -28,9 +28,10 @@ Kho tài nguyên của AIAgent được cấu trúc thành các khối module đ
   - `plan-agent`: Thiết kế giải pháp kiến trúc và lập kế hoạch thực thi theo phase.
   - `implement-agent`: Viết mã nguồn kèm unit test bám sát kế hoạch.
   - `old-flow-analyst`: Dò vết chuỗi gọi hàm và phân tích luồng thực thi kế thừa.
-- **4 Lệnh Slash Command Trực Tiếp (`commands/`)**:
+- **5 Lệnh Slash Command Trực Tiếp (`commands/`)**:
   - `/aiagent:aiagent-fast` (hoặc `/aiagent-fast`): Quy trình Fast-Track giải quyết task khẩn cấp, hotfix, micro-feature với zero-doc footprint.
   - `/aiagent:aiagent-flow` (hoặc `/aiagent-flow`): Kích hoạt định tuyến theo cây quyết định động 6 nhánh.
+  - `/aiagent:aiagent-test-crafting` (hoặc `/aiagent-test-crafting`): Nhạc trưởng thiết kế kiểm thử 2 cổng và săn lỗi nghiệp vụ.
   - `/aiagent:aiagent-review` (hoặc `/aiagent-review`): Khởi chạy review code 5 chiều ở chế độ Read-Only.
   - `/aiagent:aiagent-setup` (hoặc `/aiagent-setup`): Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án hiện tại.
 - **Quy Chuẩn Kiến Trúc & Định Tuyến (`rules/`)**:
@@ -70,7 +71,80 @@ Hệ thống từ bỏ quy trình thác nước cồng kềnh để vận hành 
     • Code & Delivery  • Sync Delivery Doc   • 3-line RCA Note     • Clean Architecture• (Không sinh doc ảo)
 ```
 
-### 3.2. Cơ Chế Xử Lý Đồng Thời & Đồng Bộ Đa Cụm (Multi-Node Safety)
+### 3.2. Mạng Lưới Dẫn Truyền Thần Kinh Hệ Thống (Autonomous Neural Mesh Architecture)
+
+Toàn bộ 40 kỹ năng và 5 entrypoint slash commands được liên kết thành một **Mạng Lưới Thần Kinh Tự Trị (Autonomous Neural Mesh)**. Luồng thông tin và bằng chứng kỹ thuật được dẫn truyền liên tục qua các khớp thần kinh (Synaptic Signals). Nhờ đó, hệ thống vận hành tự động mà không cần can thiệp thủ công:
+
+```text
+                                  ┌──────────────────────────────────────────────┐
+                                  │      CENTRAL NERVOUS SYSTEM (aiagent-flow)   │
+                                  │    Định tuyến 6 nhánh & Lập bản đồ tri thức  │
+                                  └──────────────────────┬───────────────────────┘
+                                                         │
+                             [Synaptic Signal Handoff: Shift-Left Invariant Probing]
+                                                         │
+                                                         ▼
+                                  ┌──────────────────────────────────────────────┐
+                                  │  CỔNG ĐẦU: aiagent-test-crafting (Gate 1)    │
+                                  │  - Quét LSP Callers & Cross-Impact Matrix    │
+                                  │  - Bộ Lọc Bắt Bệnh Nghiệp Vụ 6 Chiều         │
+                                  │  - Ambiguity Gate: Chốt điểm mù trước code   │
+                                  └──────────────────────┬───────────────────────┘
+                                                         │
+                             ┌───────────────────────────┴───────────────────────────┐
+                             │                                                       │
+         [Rapid-Synapse Mode: Latency ≤ 30s]                    [Full-Scan Mode: Deep Probing]
+                             │                                                       │
+                             ▼                                                       ▼
+            ┌─────────────────────────────────┐                     ┌─────────────────────────────────┐
+            │   LÀN KHẨN CẤP (Fast-Track)     │                     │     LÀN TIÊU CHUẨN (Nhánh 1-4)  │
+            │   - 1 Failing Repro Test        │                     │     - Pre-Code Test Case Matrix │
+            │   - Surgical Patch (Zero-Doc)   │                     │     - code-unit-test thi công   │
+            │   - Micro-Gate Verification     │                     │     - Domain Layer Invariants   │
+            └────────────────┬────────────────┘                     └────────────────┬────────────────┘
+                             │                                                       │
+                             └───────────────────────────┬───────────────────────────┘
+                                                         │
+                                   [Synaptic Signal Handoff: Pre-QC Verification]
+                                                         │
+                                                         ▼
+                                  ┌──────────────────────────────────────────────┐
+                                  │  CỔNG CUỐI: aiagent-test-crafting (Gate 2)   │
+                                  │  - Black-Box State Mutation Assertion        │
+                                  │  - Database / Outbox Event Verification      │
+                                  │  - Idempotency & Fault Injection Resilience  │
+                                  └───────┬───────────────────────────────▲──────┘
+                                          │                               │
+        [Mechanical Black-Box Enforcement]│                               │ [Bidirectional Feedback Loop:
+                                          ▼                               │  PoC Failing Test Validation]
+                       ┌───────────────────────────────────┐              │
+                       │     flow-test-guide-output        │              │
+                       │     - Biên bản nghiệm thu QC      │              │
+                       │     - Payload thực chứng & State  │              │
+                       └──────────────────┬────────────────┘              │
+                                          │                               │
+                                          ▼                               │
+                       ┌───────────────────────────────────┐              │
+                       │       aiagent-review              ├──────────────┘
+                       │       - Rà soát 5 chiều Read-Only │
+                       │       - Critical Defect Signals   │
+                       └───────────────────────────────────┘
+```
+
+#### Các Đặc Tính Kỹ Thuật Chuyên Sâu Của Mạng Lưới (Mesh Architecture Invariants):
+1. **Shift-Left Invariant Probing (Thăm Dò Bất Biến Nghiệp Vụ Cổng Đầu)**:  
+   Trước khi viết mã, `aiagent-test-crafting` (Gate 1) phân tích đồ thị phụ thuộc qua LSP. Hệ thống kích hoạt **Bộ Lọc Nghiệp Vụ 6 Chiều** (Invariants, State, IDOR, Limits, Saga, Ambiguity). Khi phát hiện điểm mờ nghiệp vụ, hệ thống dừng lại để tham vấn PO thay vì phán đoán cảm tính.
+2. **Adaptive Latency Reflex / Tiered Throttle Gate (Phản Xạ Thích Ứng Phân Tầng)**:  
+   - *Full-Scan Mode (Deep Probing):* Dành cho Feature mới và Refactor lớn. Triển khai đầy đủ phân tích biên (BVA), heuristic SFDIPOT và ma trận ca kiểm thử toàn diện.
+   - *Rapid-Synapse Mode (Micro-Gate):* Dành riêng cho Hotfix và Fast-Track (P0/P1 production). Hệ thống quét nhanh LSP Callers (≤ 30s) và viết 1 repro test (Red $\rightarrow$ Green). Cơ chế zero-doc footprint giúp loại bỏ hoàn toàn độ trễ quy trình khẩn cấp.
+3. **Mechanical Black-Box Enforcement Gate (Khóa Ràng Buộc Hộp Đen Cơ Học)**:  
+   Khớp nối giữa Gate 2 và `flow-test-guide-output` là khóa cơ học một chiều. Hệ thống chặn xuất bản biên bản bàn giao QC nếu thiếu các bằng chứng thực chứng. Bằng chứng bắt buộc gồm state mutation, snapshot DB thực tế và payload Outbox event.
+4. **Bidirectional Neural Synapse Loop (Vòng Lặp Phản Hồi Hai Chiều)**:  
+   Thiết lập cầu nối phản hồi động giữa `aiagent-review` và `aiagent-test-crafting`. Mọi cảnh báo tĩnh Critical/High được tự động biên dịch thành **Proof-of-Concept Failing Test**. Nhờ đó, defect được thực chứng trên môi trường chạy thật, chấm dứt tranh cãi cảm tính.
+
+---
+
+### 3.3. Cơ Chế Xử Lý Đồng Thời & Đồng Bộ Đa Cụm (Multi-Node Safety)
 
 ```text
  [Client / POS Offline]                     [Cloud Cluster / Hangfire]
@@ -163,7 +237,7 @@ AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude C
 
 ### 5.1. Chế Độ 1: Workflow Tự Động (Điều Phối Toàn Trình - Khuyên Dùng)
 
-Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 4 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 39 skills** mà bạn không cần nhớ từng lệnh lẻ:
+Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 5 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 40 skills** mà bạn không cần nhớ từng lệnh lẻ:
 
 - **Lập trình khẩn cấp (Fast-Track / Code Nhanh)**:
   - Claude Code: `/aiagent:aiagent-fast [yêu cầu]` *(hoặc `/aiagent-fast`)*
@@ -174,6 +248,11 @@ AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude C
   - Claude Code: `/aiagent:aiagent-flow [yêu cầu]` *(hoặc `/aiagent-flow`)*
   - Codex: `$aiagent:aiagent-flow [yêu cầu]` *(hoặc gõ: `Dùng aiagent flow để...`)*
   - *Chức năng*: Tự động phân tích yêu cầu vào đúng 1 trong 6 nhánh xử lý (Tính năng mới, Mở rộng, Bugfix, Refactor, Review, Khảo sát). Tự động điều phối từ khâu BA, thiết kế giải pháp, lập plan, viết code, chạy test cho đến xuất báo cáo bàn giao.
+
+- **Thiết kế kiểm thử 2 cổng & Săn lỗi nghiệp vụ**:
+  - Claude Code: `/aiagent:aiagent-test-crafting [yêu cầu]` *(hoặc `/aiagent-test-crafting`)*
+  - Codex: `$aiagent:aiagent-test-crafting [yêu cầu]` *(hoặc gõ: `Thiết kế testcase...`)*
+  - *Chức năng*: Đóng vai trò Test Architect & Bug Hunter. Rào trước kịch bản lỗi, quét vỡ lan và làm rõ nghiệp vụ ở Gate 1 (Pre-Code), nghiệm thu hộp đen thực chứng ở Gate 2 (Pre-QC).
 
 - **Rà soát chất lượng 5 chiều (Read-Only)**:
   - Claude Code: `/aiagent:aiagent-review [phạm vi]` *(hoặc `/aiagent-review`)*
@@ -197,16 +276,17 @@ Khi cần xử lý ngay một tác vụ kỹ thuật cụ thể mà không cần
 
 ---
 
-### 5.3. Bảng Tra Cứu Toàn Bộ 39 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
+### 5.3. Bảng Tra Cứu Toàn Bộ 40 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
 
-Kho 39 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác:
+Kho 40 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác:
 
-#### Nhóm Entrypoints: Điều Phối Luồng & Thiết Lập (4 Entrypoint Skills)
+#### Nhóm Entrypoints: Điều Phối Luồng & Thiết Lập (5 Entrypoint Skills)
 
 | Lệnh Gọi (Claude / Codex) | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
 | :--- | :--- | :--- | :--- |
 | `/aiagent:aiagent-fast`<br>*(hoặc `/aiagent-fast`)*<br>`$aiagent:aiagent-fast` | AIAgent Fast-Track (Code Nhanh) | Quy trình Fast-Track giải quyết task khẩn cấp, hotfix, micro-feature với zero-doc footprint. | Khi cần xử lý gấp sự cố production, hotfix hoặc thay đổi nhỏ cần code ngay. |
 | `/aiagent:aiagent-flow`<br>*(hoặc `/aiagent-flow`)*<br>`$aiagent:aiagent-flow` | AIAgent Flow Orchestration | Kích hoạt cây quyết định động 6 nhánh, tự động nạp các skill chuyên môn theo quy trình. | Khi bắt đầu làm tính năng mới, sửa bug, refactor hoặc khảo sát. |
+| `/aiagent:aiagent-test-crafting`<br>*(hoặc `/aiagent-test-crafting`)*<br>`$aiagent:aiagent-test-crafting` | AIAgent Test Crafting & Dual-Gate | Nhạc trưởng thiết kế kiểm thử 2 cổng, quét vỡ lan và săn lỗi nghiệp vụ chống lọt bug sang QC. | Khi chuẩn bị sửa code, thiết kế testcase, hoặc nghiệm thu trước khi bàn giao QC. |
 | `/aiagent:aiagent-review`<br>*(hoặc `/aiagent-review`)*<br>`$aiagent:aiagent-review` | AIAgent 5D Code Review | Rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế độ Read-Only an toàn tuyệt đối. | Khi muốn kiểm tra chất lượng code diff hoặc trước khi merge PR. |
 | `/aiagent:aiagent-setup`<br>*(hoặc `/aiagent-setup`)*<br>`$aiagent:aiagent-setup` | AIAgent Setup & Binding | Cấu hình nhanh Project Binding, nhận diện Base classes và cấp quyền cho dự án mới. | Khi mới mở một dự án C# mới chưa cấu hình AIAgent. |
 

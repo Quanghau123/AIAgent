@@ -33,7 +33,80 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
 
 ---
 
-## 2. Quy Chuẩn Vận Hành Chi Tiết Cho Từng Nhánh
+## 2. Kiến Trúc Mạng Lưới Dẫn Truyền Thần Kinh (Autonomous Neural Mesh Architecture)
+
+Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân Tán (Autonomous Neural Mesh)**. Các kỹ năng (skills) không hoạt động rời rạc mà liên tục trao đổi các xung tín hiệu thần kinh (Synaptic Signals). Nhờ đó, hệ thống tự điều phối, tự kiểm chứng và tự thích ứng linh hoạt theo độ khẩn cấp của bài toán.
+
+```text
+                                  ┌──────────────────────────────────────────────┐
+                                  │      CENTRAL NERVOUS SYSTEM (aiagent-flow)   │
+                                  │    Định tuyến 6 nhánh & Lập bản đồ tri thức  │
+                                  └──────────────────────┬───────────────────────┘
+                                                         │
+                             [Synaptic Signal Handoff: Shift-Left Invariant Probing]
+                                                         │
+                                                         ▼
+                                  ┌──────────────────────────────────────────────┐
+                                  │  CỔNG ĐẦU: aiagent-test-crafting (Gate 1)    │
+                                  │  - Quét LSP Callers & Cross-Impact Matrix    │
+                                  │  - Bộ Lọc Bắt Bệnh Nghiệp Vụ 6 Chiều         │
+                                  │  - Ambiguity Gate: Chốt điểm mù trước code   │
+                                  └──────────────────────┬───────────────────────┘
+                                                         │
+                             ┌───────────────────────────┴───────────────────────────┐
+                             │                                                       │
+         [Rapid-Synapse Mode: Latency ≤ 30s]                    [Full-Scan Mode: Deep Probing]
+                             │                                                       │
+                             ▼                                                       ▼
+            ┌─────────────────────────────────┐                     ┌─────────────────────────────────┐
+            │   LÀN KHẨN CẤP (Fast-Track)     │                     │     LÀN TIÊU CHUẨN (Nhánh 1-4)  │
+            │   - 1 Failing Repro Test        │                     │     - Pre-Code Test Case Matrix │
+            │   - Surgical Patch (Zero-Doc)   │                     │     - code-unit-test thi công   │
+            │   - Micro-Gate Verification     │                     │     - Domain Layer Invariants   │
+            └────────────────┬────────────────┘                     └────────────────┬────────────────┘
+                             │                                                       │
+                             └───────────────────────────┬───────────────────────────┘
+                                                         │
+                                   [Synaptic Signal Handoff: Pre-QC Verification]
+                                                         │
+                                                         ▼
+                                  ┌──────────────────────────────────────────────┐
+                                  │  CỔNG CUỐI: aiagent-test-crafting (Gate 2)   │
+                                  │  - Black-Box State Mutation Assertion        │
+                                  │  - Database / Outbox Event Verification      │
+                                  │  - Idempotency & Fault Injection Resilience  │
+                                  └───────┬───────────────────────────────▲──────┘
+                                          │                               │
+        [Mechanical Black-Box Enforcement]│                               │ [Bidirectional Feedback Loop:
+                                          ▼                               │  PoC Failing Test Validation]
+                       ┌───────────────────────────────────┐              │
+                       │     flow-test-guide-output        │              │
+                       │     - Biên bản nghiệm thu QC      │              │
+                       │     - Payload thực chứng & State  │              │
+                       └──────────────────┬────────────────┘              │
+                                          │                               │
+                                          ▼                               │
+                       ┌───────────────────────────────────┐              │
+                       │       aiagent-review              ├──────────────┘
+                       │       - Rà soát 5 chiều Read-Only │
+                       │       - Critical Defect Signals   │
+                       └───────────────────────────────────┘
+```
+
+### Các Khớp Nối Thần Kinh Cốt Lõi (Core Neural Synapses):
+1. **Shift-Left Invariant Probing (Thăm Dò Bất Biến Nghiệp Vụ Sớm)**: 
+   Trước khi bất kỳ dòng code nào được viết, `Gate 1` kích hoạt Bộ Lọc 6 Chiều và đo đạc Call Chain qua LSP để khóa cứng các điều kiện biên. Nếu phát hiện điểm mờ nghiệp vụ, hệ thống kích hoạt **Ambiguity Gate** để tham vấn kiến trúc/PO ngay lập tức.
+2. **Adaptive Latency Reflex / Tiered Throttle Gate (Phản Xạ Thích Ứng Phân Tầng)**:
+   - *Full-Scan Mode (Deep Probing):* Dành cho Feature/Refactor. Phân tích đầy đủ 6 trục, BVA, SFDIPOT, sinh ma trận kiểm thử chi tiết.
+   - *Rapid-Synapse Mode (Micro-Gate):* Dành riêng cho Hotfix/Fast-Track (P0/P1). Tự động co ngắn quy trình: chỉ quét LSP callers (≤ 30s) + viết 1 bài test tái hiện lỗi (Red $\rightarrow$ Green), zero-doc footprint, loại bỏ hoàn toàn nguy cơ làm chậm tiến độ khẩn cấp.
+3. **Mechanical Black-Box Enforcement Gate (Khóa Ràng Buộc Hộp Đen Cơ Học)**:
+   Khớp nối giữa `Gate 2` và `flow-test-guide-output` là khóa cơ học một chiều. Hệ thống chặn xuất bản tài liệu bàn giao QC nếu thiếu bằng chứng thực chứng. Bằng chứng bắt buộc gồm Entity state mutation, DB snapshot và Outbox event thật.
+4. **Bidirectional Neural Synapse Loop (Vòng Lặp Phản Hồi Hai Chiều)**:
+   Thiết lập liên kết sống giữa `aiagent-review` $\leftrightarrow$ `aiagent-test-crafting`. Khi review phát hiện nghi vấn Critical/High về Race Condition, IDOR hay Data Leak, hệ thống không chỉ ghi nhận bằng chữ. Xung thần kinh lập tức kích hoạt `aiagent-test-crafting` sinh testcase phản chứng thực nghiệm (Proof-of-Concept Failing Test) để xác minh trên code thật.
+
+---
+
+## 3. Quy Chuẩn Vận Hành Chi Tiết Cho Từng Nhánh
 
 ### 🌿 Nhánh 1: TÍNH NĂNG MỚI (New Feature / Non-Trivial)
 - **Dấu hiệu**: Feature hoàn toàn mới, module mới, schema DB mới, nghiệp vụ phức tạp.
@@ -117,10 +190,24 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
 
 ---
 
-## 3. Bảng Ma Trận Định Tuyến Nhanh (Quick Routing Matrix)
+### 🛡️ Ràng Buộc Kiểm Thử 2 Cổng (The Dual-Gate Testing Mandate — `skills/aiagent-test-crafting`)
+**Nguyên tắc thép:** Cứ đụng đến sửa code là phải kiểm thử có phương pháp. Mọi nhánh có tác động mã nguồn (Nhánh 1, Nhánh 2, Nhánh 3, Nhánh 4, Fast-Track) BẮT BUỘC tuân thủ Kiến trúc Cổng Kép:
+1. **Gate 1 — Cổng Đầu (Pre-Code Gate / Shift-Left Invariant Probing)**:
+   - **Chế độ Phản xạ Thích ứng (Adaptive Latency Reflex)**:
+     - *Nhánh 1, 2, 4 (Full-Scan Mode)*: Quét Bán Kính Vỡ Lan (Blast Radius qua LSP) và soi chiếu 6 chiều nghiệp vụ. Dừng lại làm rõ nếu còn điểm mờ. Thiết kế trước Ma Trận Test Case (BVA & SFDIPOT).
+     - *Fast-Track / Hotfix (Rapid-Synapse Mode)*: Quét nhanh callers qua LSP trong ≤ 30s để bảo vệ API contract. Viết 1 test tái hiện lỗi (Red). Bỏ qua toàn bộ ma trận lý thuyết và giữ zero-doc footprint để tối ưu tốc độ.
+2. **Gate 2 — Cổng Cuối (Pre-QC Gate / Black-Box Verification)**:
+   - Triệt tiêu "AI Test Slop": Cấm assert mock gọi hàm nội bộ (`Received(1)`). Bắt buộc assert hộp đen thực chứng: State biến đổi của Entity, DB record thật, Outbox event phát ra, và tính toán toàn vẹn khi rollback exception.
+   - Chạy thực thi 100% test suite tự động đạt kết quả PASS kèm evidence log.
+   - **Khóa Ràng Buộc Hộp Đen Cơ Học (Mechanical Enforcement Gate)**: Khóa cứng tiến trình xuất bản sang `flow-test-guide-output` nếu thiếu dữ liệu thực chứng từ test runner thật.
+
+---
+
+## 4. Bảng Ma Trận Định Tuyến Nhanh (Quick Routing Matrix)
 
 | Yêu cầu của người dùng | Nhánh | Cần BA / Spec? | Cần Plan Gate? | Output bàn giao chính |
 |---|---|---|---|---|
+| Thiết kế testcase & săn lỗi 2 cổng | **Test Crafting** | Không | Không | Pre-Code Matrix + Pre-QC Black-Box Verification |
 | Task gấp, hotfix, micro-feature | **Fast-Track** | Không | Không | Surgical Code + Local Test PASS + Chat Report |
 | Làm tính năng mới từ đầu | **Nhánh 1** | Có (Full Spec) | Có (Phased Plan) | Code + Tests + New Flow + Test Guide + Report |
 | Thêm 1 field hoặc rule nhỏ | **Nhánh 2** | Delta Spec nhẹ | Không (Mini plan) | Delta Code + Regression Test + Updated Report |
@@ -131,7 +218,7 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
 
 ---
 
-## 4. Bảng Quy Chuẩn Template Artifacts
+## 5. Bảng Quy Chuẩn Template Artifacts
 
 | Loại Artifact | Template bắt buộc | Nhánh áp dụng |
 |---|---|---|
@@ -149,7 +236,7 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
 
 ---
 
-## 5. Nguyên Tắc Cốt Lõi Không Được Bỏ Qua
+## 6. Nguyên Tắc Cốt Lõi Không Được Bỏ Qua
 
 - **Không code khi chưa rõ nhánh**: Xác định rõ yêu cầu thuộc nhánh nào để áp dụng đúng mức độ thủ tục.
 - **Discovery trước khi tạo mới**: Luôn tìm base class, helper, repository, mapper có sẵn trước khi viết mới.
