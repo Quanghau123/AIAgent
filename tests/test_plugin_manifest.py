@@ -18,6 +18,7 @@ class PluginManifestTests(unittest.TestCase):
         self.assertIn("description", manifest)
         self.assertEqual(manifest["skills"], "./skills/")
         self.assertEqual(manifest["commands"], "./commands/")
+        self.assertEqual(manifest["agents"], "./agents/")
         self.assertIsInstance(manifest["keywords"], list)
         self.assertGreater(len(manifest["keywords"]), 0)
 
@@ -43,7 +44,7 @@ class PluginManifestTests(unittest.TestCase):
             latest_changelog_version,
             f"Manifest version {manifest['version']} does not match CHANGELOG.md version {latest_changelog_version}",
         )
-        self.assertEqual(manifest["version"], "0.1.2")
+        self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
 
     def test_slash_commands_have_required_metadata(self) -> None:
         commands_dir = ROOT / "commands"

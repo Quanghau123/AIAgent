@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import unittest
 
 
@@ -7,6 +8,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CoreLayoutTests(unittest.TestCase):
+    _PROHIBITED_RELEASE_MARKERS = (
+        "C:/Users/",
+        "C:\\Users\\",
+        "D:/works/",
+        "D:\\works\\",
+        "D:\\optimized",
+        ".claude/plugins/cache/",
+        "be-booking",
+        "MTC",
+        "APSP",
+    )
+    _TRACKED_FILE_EXEMPTIONS = {
+        Path("tests/test_core_layout.py"),
+        Path("tests/test_publication_docs.py"),
+    }
+
     def test_core_contains_portable_sources(self) -> None:
         for directory in ("skills", "rules", "agents", "commands"):
             self.assertTrue((ROOT / directory).is_dir(), directory)
@@ -77,6 +94,36 @@ class CoreLayoutTests(unittest.TestCase):
                         any(value in content for value in prohibited),
                         path.relative_to(ROOT),
                     )
+
+    def test_tracked_git_files_do_not_contain_machine_paths_or_secrets(self) -> None:
+        result = subprocess.run(
+            ["git", "ls-files"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        violations: list[str] = []
+
+        for relative_path_text in result.stdout.splitlines():
+            relative_path = Path(relative_path_text)
+            if relative_path in self._TRACKED_FILE_EXEMPTIONS:
+                continue
+
+            path = ROOT / relative_path
+            if not path.is_file():
+                continue
+
+            try:
+                content = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+
+            for marker in self._PROHIBITED_RELEASE_MARKERS:
+                if marker in content:
+                    violations.append(f"{relative_path}: {marker}")
+
+        self.assertEqual([], violations, "Tracked files contain prohibited release markers")
 
     def test_legacy_root_agent_is_absent_from_release_tree(self) -> None:
         self.assertFalse((ROOT / "agent").exists())
