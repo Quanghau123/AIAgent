@@ -178,11 +178,12 @@ public class OrderServiceTests
         _paymentGateway.ChargeAsync(Arg.Any<decimal>(), Arg.Any<CancellationToken>())
                        .Returns(PaymentResult.Success());
 
-        // Act: Gọi liên tiếp 2 lần
-        var firstCall = await _sut.CheckoutAsync(order.Id, CancellationToken.None);
-        var secondCall = await _sut.CheckoutAsync(order.Id, CancellationToken.None);
+        // Act: Gọi đồng thời 2 lần để kiểm tra race condition thật.
+        var (firstCall, secondCall) = await Task.WhenAll(
+            _sut.CheckoutAsync(order.Id, CancellationToken.None),
+            _sut.CheckoutAsync(order.Id, CancellationToken.None));
 
-        // Assert: Lần 2 nhận biết đơn đã xử lý, không trừ tiền 2 lần
+        // Assert: Cả hai request thành công nhưng chỉ được trừ tiền một lần.
         firstCall.IsSuccess.Should().BeTrue();
         secondCall.IsSuccess.Should().BeTrue();
         await _paymentGateway.Received(1).ChargeAsync(Arg.Any<decimal>(), Arg.Any<CancellationToken>());

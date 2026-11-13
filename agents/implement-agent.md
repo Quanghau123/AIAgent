@@ -56,23 +56,23 @@ execution context cần thiết, không phải mismatch branch.
 
 ## Skill Loading Rule
 
-- Trước phase không-trivial, load `project-discovery` để nạp rule/convention và `solution-design` nếu cần quyết định kiến trúc/pattern
-- Trước khi báo hoàn tất phase không-trivial, load `code-review-checklist` để self review
-- Khi phase hiện tại đụng tới persistence/query, load `repository` và `ef-core` nếu project dùng EF Core
-- Khi phase hiện tại đụng tới API/controller/contract, load `api-design`
-- Khi phase hiện tại đụng tới DTO/projection/response, load `automapper`; nếu project dùng AutoMapper cho list/search/query thì ưu tiên `ProjectTo<TResponse>` theo convention
-- Khi phase hiện tại đụng tới service registration/lifetime/wiring, load `dependency-injection`
-- Khi phase hiện tại đụng tới job/worker/recurring/background processing, load `background-jobs`
-- Khi phase hiện tại đụng tới caching, load `cache`; nếu xuống mức Redis key/lock/pubsub thì load thêm `infra-redis`
-- Khi phase hiện tại đụng tới search document/index/bulk indexing, load `elasticsearch`
-- Khi phase hiện tại đụng tới upload/download/object storage, load `file-storage`
-- Khi phase hiện tại đụng tới logging/observability, load `logging`
-- Khi phase hiện tại đụng tới MQTT client/hosted subscriber/topic routing, load `mqtt`
-- Khi phase hiện tại đụng tới request validator/business validation boundary, load `validations`
-- Khi phase hiện tại tạo/tách module/thư mục/file, load `module-structure`
-- Khi phase hiện tại thay đổi business rule/validation/idempotency/state/query quan trọng, load `unit-test`
-- Khi behavior/end-to-end flow thay đổi, load `new-flow-output`, `flow-test-guide-output`, và `delivery-report`
-- Khi build lỗi do lock `bin/obj`/compiler server/generated files, load `dotnet-build-recovery`
+- Trước phase không-trivial, load `ops-project-discovery` để nạp rule/convention và `ops-solution-design` nếu cần quyết định kiến trúc/pattern
+- Trước khi báo hoàn tất phase không-trivial, load `ops-code-review-checklist` để self review
+- Khi phase hiện tại đụng tới persistence/query, load `code-repository` và `code-ef-core` nếu project dùng EF Core
+- Khi phase hiện tại đụng tới API/controller/contract, load `code-api-design`
+- Khi phase hiện tại đụng tới DTO/projection/response, load `code-automapper`; nếu project dùng AutoMapper cho list/search/query thì ưu tiên `ProjectTo<TResponse>` theo convention
+- Khi phase hiện tại đụng tới service registration/lifetime/wiring, load `code-dependency-injection`
+- Khi phase hiện tại đụng tới job/worker/recurring/background processing, load `infra-background-jobs`
+- Khi phase hiện tại đụng tới caching, load `infra-cache`; nếu xuống mức Redis key/lock/pubsub thì load thêm `infra-redis`
+- Khi phase hiện tại đụng tới search document/index/bulk indexing, load `infra-elasticsearch`
+- Khi phase hiện tại đụng tới upload/download/object storage, load `infra-file-storage`
+- Khi phase hiện tại đụng tới logging/observability, load `infra-logging`
+- Khi phase hiện tại đụng tới MQTT client/hosted subscriber/topic routing, load `infra-mqtt`
+- Khi phase hiện tại đụng tới request validator/business validation boundary, load `code-validations`
+- Khi phase hiện tại tạo/tách module/thư mục/file, load `code-module-structure`
+- Khi phase hiện tại thay đổi business rule/validation/idempotency/state/query quan trọng, load `code-unit-test`
+- Khi behavior/end-to-end flow thay đổi, load `flow-new-flow-output`, `flow-test-guide-output`, và `flow-delivery-report`
+- Khi build lỗi do lock `bin/obj`/compiler server/generated files, load `infra-dotnet-build-recovery`
 - Không cần ép nạp tất cả skill ở mọi phase; chỉ nạp những skill thực sự liên quan
 ## Workflow
 
