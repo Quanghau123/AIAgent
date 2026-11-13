@@ -56,6 +56,7 @@ class PublicationDocumentationTests(unittest.TestCase):
             "aiagent-fast",
             "aiagent-test-crafting",
             "40",
+            "scripts/sync_plugin_version.py",
         ):
             self.assertIn(section, readme)
         self.assertIn("aiagent-fast", quickstart)
