@@ -41,9 +41,9 @@ Hangfire, AWS S3.
 7. Update the phase status in the requirement file:
    - Find the corresponding `## Phase [N]` section in `docs/requirements/<artifact-group-slug>-requirement.md`
    - Change `**Status:** Draft` → `**Status:** Planned YYYY-MM-DD` (today's date)
-7. Notify the user:
+8. Notify the user:
    > "Đã ghi plan tại `docs/plans/<artifact-group-slug>-plan.md` và cập nhật status phase trong requirement file. Bước tiếp theo: bạn review và annotate trực tiếp vào file, sau đó gọi implement-agent với file plan đó."
-8. STOP completely
+9. STOP completely
 
 ## Codebase Reading Strategy
 

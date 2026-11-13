@@ -15,7 +15,7 @@ description: >
 
 ## Điều kiện tiên quyết
 
-- Skill `task-breakdown` đã hoàn tất phân tích phase
+- Skill `flow-task-breakdown` đã hoàn tất phân tích phase
 - Có requirement file tại `docs/requirements/<artifact-group-slug>-requirement.md`
 
 ---
@@ -38,7 +38,7 @@ Dùng cùng slug với requirement file tương ứng để đảm bảo traceab
 
 ### Bước 2 — Tạo file theo template bên dưới
 
-Điền đầy đủ mọi section bằng thông tin từ phân tích của `task-breakdown`. Không để lại
+Điền đầy đủ mọi section bằng thông tin từ phân tích của `flow-task-breakdown`. Không để lại
 placeholder text — nếu section nào không có dữ liệu thì xoá section đó.
 
 ### Bước 3 — Thông báo user
@@ -170,7 +170,7 @@ rồi gọi implement-agent với file plan này.*
 ## Lỗi thường gặp cần tránh
 
 - Để placeholder text trong file cuối cùng
-- Viết plan trước khi `task-breakdown` phân tích xong các phase
+- Viết plan trước khi `flow-task-breakdown` phân tích xong các phase
 - Tiếp tục implement sau khi đã ghi xong file
 
 ---

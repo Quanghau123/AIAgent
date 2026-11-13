@@ -75,16 +75,16 @@ Ví dụ pattern thường gặp:
 [ApiController]
 public abstract class <BaseController> : ControllerBase
 {
-protected ActionResult<<SuccessWrapper<TData>>> <OkHelper><TData>(
+protected ActionResult<SuccessWrapper<TData>> <OkHelper><TData>(
 TData? data = default,
 string? message = default);
 
-    protected ActionResult<<SuccessWrapper<TData>>> <CreatedHelper><TData>(
+    protected ActionResult<SuccessWrapper<TData>> <CreatedHelper><TData>(
         string uri,
         TData? data = default,
         string? message = default);
 
-    protected ActionResult<<SuccessWrapper<TData>>> <AcceptedHelper><TData>(
+    protected ActionResult<SuccessWrapper<TData>> <AcceptedHelper><TData>(
         TData? data = default,
         string? message = default);
 
@@ -235,7 +235,7 @@ Tên method nên mô tả hành động nghiệp vụ/API, không mô tả công
 Ví dụ placeholder:
 
 [HttpGet("{id:guid}/<ChildResources>")]
-public async Task<ActionResult<<WrappedPaginationResponse>>> Search<ChildResources>Async(
+public async Task<ActionResult<WrappedPaginationResponse>> Search<ChildResources>Async(
 [FromRoute] Guid id,
 [FromQuery] <SearchChildResourcesRequest> request,
 CancellationToken cancellationToken)
@@ -273,7 +273,7 @@ Rule:
 Pattern thường gặp:
 
 [HttpGet]
-public async Task<ActionResult<<WrappedPaginationResponse>>> SearchAsync(
+public async Task<ActionResult<WrappedPaginationResponse>> SearchAsync(
 [FromQuery] <QueryRequest> request,
 CancellationToken cancellationToken)
 {
@@ -401,7 +401,7 @@ Controller thường không cần tự viết logic này nếu middleware/framew
 /// </summary>
 [HttpPost]
 [<AuthorizationAttribute>(<authorization-args>)]
-public async Task<ActionResult<<SuccessWrapper><<ResourceResponse>>>> CreateAsync(
+public async Task<ActionResult<SuccessWrapper<ResourceResponse>> CreateAsync(
 [<BindingSource>] <CreateResourceRequest> request,
 CancellationToken cancellationToken)
 {
@@ -423,7 +423,7 @@ Notes:
 /// </summary>
 [HttpPut("{id:guid}")]
 [<AuthorizationAttribute>(<authorization-args>)]
-public async Task<ActionResult<<SuccessWrapper><<ResourceResponse>>>> UpdateAsync(
+public async Task<ActionResult<SuccessWrapper<ResourceResponse>> UpdateAsync(
 [FromRoute] Guid id,
 [<BindingSource>] <UpdateResourceRequest> request,
 CancellationToken cancellationToken)
@@ -445,7 +445,7 @@ Notes:
 /// </summary>
 [HttpGet]
 [<AuthorizationAttribute>(<authorization-args>)]
-public async Task<ActionResult<<SuccessWrapper><<PaginationResponse><<ResourceResponse>>>>> SearchAsync(
+public async Task<ActionResult<SuccessWrapper<PaginationResponse<ResourceResponse>>> SearchAsync(
 [FromQuery] <SearchResourceRequest> request,
 CancellationToken cancellationToken)
 {
@@ -466,7 +466,7 @@ Notes:
 /// </summary>
 [HttpGet("{id:guid}")]
 [<AuthorizationAttribute>(<authorization-args>)]
-public async Task<ActionResult<<SuccessWrapper><<ResourceResponse>>>> GetAsync(
+public async Task<ActionResult<SuccessWrapper<ResourceResponse>> GetAsync(
 [FromRoute] Guid id,
 CancellationToken cancellationToken)
 {
@@ -487,7 +487,7 @@ Notes:
 /// </summary>
 [HttpDelete("{id:guid}")]
 [<AuthorizationAttribute>(<authorization-args>)]
-public async Task<ActionResult<<SuccessWrapper><<ResourceResponse>>>> DeleteAsync(
+public async Task<ActionResult<SuccessWrapper<ResourceResponse>> DeleteAsync(
 [FromRoute] Guid id,
 CancellationToken cancellationToken)
 {
@@ -508,7 +508,7 @@ Notes:
 /// </summary>
 [HttpPost("<BulkDeleteRoute>")]
 [<AuthorizationAttribute>(<authorization-args>)]
-public async Task<ActionResult<<SuccessWrapper><<BulkActionResponse>>>> DeleteRangeAsync(
+public async Task<ActionResult<SuccessWrapper<BulkActionResponse>>> DeleteRangeAsync(
 [<BindingSource>] <DeleteManyResourcesRequest> request,
 CancellationToken cancellationToken)
 {
@@ -530,7 +530,7 @@ Notes:
 /// </summary>
 [HttpPost("<ActionName>")]
 [<AuthorizationAttribute>(<authorization-args>)]
-public async Task<ActionResult<<SuccessWrapper><<ActionResponse>>>> <ActionName>Async(
+public async Task<ActionResult<SuccessWrapper<ActionResponse>>> <ActionName>Async(
 [<BindingSource>] <ActionRequest> request,
 CancellationToken cancellationToken)
 {
@@ -651,7 +651,7 @@ Pattern placeholder:
 /// </summary>
 [HttpGet("Me/<Resources>")]
 [<AuthorizationAttribute>(<authorization-args>)]
-public async Task<ActionResult<<SuccessWrapper><<ResourceResponse>>>> GetMyResourceAsync(
+public async Task<ActionResult<SuccessWrapper<ResourceResponse>> GetMyResourceAsync(
 CancellationToken cancellationToken)
 {
 return <OkHelper>(
@@ -675,7 +675,7 @@ Nếu project yêu cầu XML doc/comment cho public action, tất cả public ac
 /// <Mô tả ngắn gọn hành động bằng ngôn ngữ chuẩn của team>.
 /// </summary>
 [HttpGet]
-public async Task<ActionResult<<SuccessWrapper><<PaginationResponse><<ResourceResponse>>>>> SearchAsync(
+public async Task<ActionResult<SuccessWrapper<PaginationResponse<ResourceResponse>>> SearchAsync(
 [FromQuery] <SearchResourceRequest> request,
 CancellationToken cancellationToken)
 {
@@ -719,7 +719,7 @@ private readonly <IResourceService> resourceService;
     /// </summary>
     [HttpPost]
     [<AuthorizationAttribute>(<authorization-args-for-create>)]
-    public async Task<ActionResult<<SuccessWrapper><<ResourceResponse>>>> CreateAsync(
+    public async Task<ActionResult<SuccessWrapper<ResourceResponse>> CreateAsync(
         [<BindingSource>] <CreateResourceRequest> request,
         CancellationToken cancellationToken)
     {
@@ -733,7 +733,7 @@ private readonly <IResourceService> resourceService;
     /// </summary>
     [HttpGet]
     [<AuthorizationAttribute>(<authorization-args-for-view>)]
-    public async Task<ActionResult<<SuccessWrapper><<PaginationResponse><<ResourceResponse>>>>> SearchAsync(
+    public async Task<ActionResult<SuccessWrapper<PaginationResponse<ResourceResponse>>> SearchAsync(
         [FromQuery] <SearchResourceRequest> request,
         CancellationToken cancellationToken)
     {
@@ -747,7 +747,7 @@ private readonly <IResourceService> resourceService;
     /// </summary>
     [HttpGet("{id:guid}")]
     [<AuthorizationAttribute>(<authorization-args-for-detail>)]
-    public async Task<ActionResult<<SuccessWrapper><<ResourceResponse>>>> GetAsync(
+    public async Task<ActionResult<SuccessWrapper<ResourceResponse>> GetAsync(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
@@ -761,7 +761,7 @@ private readonly <IResourceService> resourceService;
     /// </summary>
     [HttpPut("{id:guid}")]
     [<AuthorizationAttribute>(<authorization-args-for-update>)]
-    public async Task<ActionResult<<SuccessWrapper><<ResourceResponse>>>> UpdateAsync(
+    public async Task<ActionResult<SuccessWrapper<ResourceResponse>> UpdateAsync(
         [FromRoute] Guid id,
         [<BindingSource>] <UpdateResourceRequest> request,
         CancellationToken cancellationToken)
@@ -776,7 +776,7 @@ private readonly <IResourceService> resourceService;
     /// </summary>
     [HttpPost("<BulkDeleteRoute>")]
     [<AuthorizationAttribute>(<authorization-args-for-delete>)]
-    public async Task<ActionResult<<SuccessWrapper><<BulkActionResponse>>>> DeleteRangeAsync(
+    public async Task<ActionResult<SuccessWrapper<BulkActionResponse>>> DeleteRangeAsync(
         [<BindingSource>] <DeleteManyResourcesRequest> request,
         CancellationToken cancellationToken)
     {

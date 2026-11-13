@@ -71,7 +71,15 @@ class CoreLayoutTests(unittest.TestCase):
 
     def test_runtime_state_paths_are_ignored_instead_of_packaged(self) -> None:
         ignore_file = (ROOT / ".gitignore").read_text(encoding="utf-8")
-        for path in (".dotnet_cli_home", "graphify-out/", "docs/tdq/", "docs/workinglog/"):
+        for path in (
+            ".claude/settings.local.json",
+            ".claude/worktrees/",
+            ".codex/",
+            ".dotnet_cli_home",
+            "graphify-out/",
+            "docs/tdq/",
+            "docs/workinglog/",
+        ):
             self.assertIn(path, ignore_file)
 
     def test_core_assets_do_not_contain_machine_paths_or_secrets(self) -> None:
