@@ -6,8 +6,9 @@
 # IntelliJ IDEA IDE
 .idea
 
-# Claude Code
+# Claude Code & Codex local settings / hooks
 .claude/setting.local.json
+.codex/
 
 # oh-my-claudecode
 .omc/
