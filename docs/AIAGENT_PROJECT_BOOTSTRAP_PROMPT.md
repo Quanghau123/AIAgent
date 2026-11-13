@@ -1,24 +1,19 @@
 # AIAgent Project Bootstrap Guide
 
-Use this guide to add an editable AIAgent project copy to a target repository. The installed plugin core remains read-only; project-specific rules and delivery artifacts remain in the target repository.
+Use this guide to configure an AIAgent project binding in a target repository. The installed plugin core remains read-only; project-specific rules and delivery artifacts remain in the target repository.
 
 ## Install and bootstrap
 
-Install a pinned AIAgent release with the host-specific workflow described in `README.md`. From an AIAgent checkout, create the local project payload once:
+Install a pinned AIAgent release with the host-specific workflow described in `README.md`. In a target repository, run the setup workflow once:
 
-```text
-python scripts/aiagent_project.py bootstrap <target-project>
-```
+- On Claude Code: `/aiagent:aiagent-setup` (or `/aiagent-setup`)
+- On Codex: `$aiagent:aiagent-setup`
 
-The command copies the approved template and refuses to overwrite an existing payload or bootstrap metadata.
+The setup workflow inspects the target repository structure, detects base classes and frameworks, and configures project binding in `rules/architecture.md` without overwriting existing custom configurations.
 
-Before adopting a newer release, compare the existing local copy without modifying it:
+Before adopting a newer release, compare the existing local configuration without modifying it:
 
-```text
-python scripts/aiagent_project.py diff <target-project>
-```
-
-Exit code `0` means no difference, `1` means a manual review is required, and `2` means the comparison could not safely inspect the project copy.
+- Run `/aiagent:aiagent-setup` to audit and verify project binding status.
 
 ## Prompt for a target repository
 
@@ -61,4 +56,4 @@ At the start of a non-trivial task, summarize the loaded rules, relevant project
 
 ## Manual upgrade and rollback
 
-Do not rerun bootstrap over an existing project copy. Use `diff` to identify template changes, then manually merge only the upstream changes that suit the target repository. To rollback, restore the earlier plugin version pin and keep the existing project copy; revert only the manually merged local changes that need to be undone.
+Do not rerun setup destructively over an existing project copy. Inspect differences to identify configuration changes, then manually merge only the upstream changes that suit the target repository. To rollback, restore the earlier plugin version pin and keep the existing project copy; revert only the manually merged local changes that need to be undone.

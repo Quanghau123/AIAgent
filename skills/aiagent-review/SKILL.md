@@ -16,18 +16,23 @@ Skill rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế đ�
 
 1. Quét git diff hiện tại hoặc commit chỉ định (chế độ Read-Only, không sửa code).
 2. Đối soát qua 5 chiều kỹ thuật theo `skills/ops-code-review-checklist/SKILL.md`:
-   - Kiến trúc & Layering: Dependency direction, không rò rỉ abstraction.
-   - Hiệu năng: N+1 query, tracking dư thừa, boxing/unboxing, khóa tranh chấp lâu.
-   - Bảo mật: Hardcoded secret, SQL Injection, thiếu xác thực/ủy quyền.
-   - Concurrency & Luồng: Race condition, Atomic CAS, TTL lock phân tán.
-   - Cú pháp & Clean Code: Flat code, triệt tiêu try-catch & if-else lồng nhau.
-3. Xuất báo cáo xếp hạng mức độ nghiêm trọng từ Critical -> Low.
-4. **Vòng Lặp Phản Hồi Hai Chiều (Bidirectional Neural Synapse Loop)**:
-   - Khi phát hiện lỗi `Critical` hoặc `High` (nghi vấn logic/concurrency/IDOR), hệ thống kích hoạt `aiagent-test-crafting`.
-   - `aiagent-test-crafting` thiết kế kịch bản test phản chứng (Proof-of-Concept Failing Test) để xác minh trên code thật, loại bỏ hoàn toàn phán đoán cảm tính.
+   - **Kiến trúc & Layering**: Dependency direction, không rò rỉ abstraction, module boundaries.
+   - **Hiệu năng**: N+1 query, tracking dư thừa, boxing/unboxing, khóa tranh chấp lâu.
+   - **Bảo mật**: Hardcoded secret, SQL Injection, thiếu xác thực/ủy quyền, IDOR, rò rỉ PII.
+   - **Concurrency & Luồng**: Race condition, Atomic CAS, TTL lock phân tán, deadlock.
+   - **Cú pháp & Clean Code**: Flat code, triệt tiêu try-catch & if-else lồng nhau.
+3. Xuất báo cáo xếp hạng mức độ nghiêm trọng từ 🔴 Critical $\rightarrow$ 🟠 High $\rightarrow$ 🟡 Medium $\rightarrow$ 🟢 Low/Nit kèm Before/After code fix.
+4. **Vòng Lặp Phản Hồi Hai Chiều & Ràng Buộc Kiểm Chứng Thực Nghiệm (Bidirectional Neural Synapse Loop & Empirical PoC Verification)**:
+   - Khi phát hiện nghi vấn lỗi `Critical` hoặc `High` (nghi vấn logic/concurrency/IDOR/data corruption), hệ thống kích hoạt `aiagent-test-crafting`.
+   - **ĐIỀU LUẬT BẮT BUỘC (MANDATORY EMPIRICAL PROOF)**:
+     - Agent BẮT BUỘC phải viết và chạy thử trực tiếp 1 testcase phản chứng (Proof-of-Concept Failing Test) trên mã nguồn thật của repository.
+     - **CẤM phán đoán cảm tính, CẤM chỉ đề xuất testcase trên giấy, và CẤM coi benchmark/kết quả cũ là bằng chứng xác nhận**.
+     - Nếu testcase phản chứng chạy thật và FAIL $\rightarrow$ Xác nhận lỗi là thật, giữ nguyên xếp hạng Critical/High kèm bằng chứng log thực thi.
+     - Nếu testcase không thể tái hiện lỗi (chạy PASS) hoặc không chứng minh được $\rightarrow$ Phải hạ xếp hạng (xuống Medium/Low/Note), nêu rõ kết quả kiểm chứng để tránh false positive.
 
 ## Done when:
-- Toàn bộ working diff hoặc phạm vi commit chỉ định đã được kiểm duyệt qua 5 chiều và có báo cáo xếp hạng (kèm kịch bản test phản chứng nếu có lỗi Critical/High).
+- Toàn bộ working diff hoặc phạm vi commit chỉ định đã được kiểm duyệt qua 5 chiều và có báo cáo xếp hạng.
+- 100% các nghi vấn lỗi Critical/High đều có kết quả chạy PoC testcase thực chứng trên code thật.
 
 ## Next step:
-- Người dùng duyệt báo cáo hoặc chuyển sang nhánh Bugfix/Refactor nếu có phát hiện Critical.
+- Người dùng duyệt báo cáo hoặc chuyển sang nhánh Bugfix/Refactor nếu có phát hiện Critical đã được kiểm chứng.

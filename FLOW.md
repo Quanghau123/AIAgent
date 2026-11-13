@@ -169,12 +169,15 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 ---
 
 ### 🌿 Nhánh 6: KHẢO SÁT / SPIKE / TƯ VẤN KỸ THUẬT (Exploration / Advisory)
-- **Dấu hiệu**: Hỏi đáp kiến trúc, khảo sát luồng code hiện có, đánh giá tính khả thi, so sánh thư viện.
-- **Tài liệu đọc**: Toàn bộ codebase liên quan qua LSP/Grep, `skills/ops-project-discovery`.
-- **Vòng đời thực thi**:
-  1. Khảo sát cấu trúc thực tế qua các lệnh CLI chuyên dụng.
-  2. Tổng hợp ưu/nhược điểm và lập ma trận đánh giá Trade-off.
-  3. Xuất kết quả tư vấn trực tiếp trong chat. **Tuyệt đối không sinh file tài liệu hay kế hoạch ảo**.
+- **Dấu hiệu**: Hỏi đáp kiến trúc, khảo sát luồng code hiện có, đánh giá tính khả thi, so sánh phương án/thư viện, rà soát rủi ro tiềm ẩn.
+- **Tài liệu đọc**: BẮT BUỘC nạp bộ tứ luật nền từ Plugin Core (`${CLAUDE_PLUGIN_ROOT}/AGENTS.md`, `${CLAUDE_PLUGIN_ROOT}/FLOW.md`, `${CLAUDE_PLUGIN_ROOT}/CODEX.md`, `${CLAUDE_PLUGIN_ROOT}/rules/skills-routing.md`). CẤM đọc file luật nền ở repository đích.
+- **Vòng đời thực thi tuần tự 6 bước (The 6-Step Sequential Pipeline)**:
+  1. *Bước 1 — Project Discovery*: BẮT BUỘC nạp `skills/ops-project-discovery` để quét và nhận diện cấu trúc thực tế của repository (framework, dependencies, modules, layers) qua LSP/CLI trước khi đi sâu vào code.
+  2. *Bước 2 — Old Flow & Call Chain Tracing*: Nếu yêu cầu có yếu tố khảo sát luồng thực thi, nạp `skills/flow-old-flow-analysis` để dò vết call chain qua LSP (`find_references`, `callers`), lập bản đồ chuỗi gọi hàm thực tế.
+  3. *Bước 3 — Solution Design & Trade-Off Matrix*: Nếu yêu cầu có so sánh giải pháp hoặc đánh giá kiến trúc, nạp `skills/ops-solution-design` để bóc tách ưu/nhược điểm và lập ma trận đánh giá Trade-off.
+  4. *Bước 4 — Chốt chặn chuyển giao Review 5 chiều (Risk & Defect Review Gate)*: Nếu bài toán khảo sát có chứa yếu tố **phân tích rủi ro, soát lỗi tiềm ẩn hoặc đánh giá độ ổn định/bảo mật**, Agent BẮT BUỘC chuyển giao sang `skills/aiagent-review` (hoặc `skills/ops-code-review-checklist`). Thực hiện rà soát Read-Only 5 chiều đầy đủ (Kiến trúc, Hiệu năng, Bảo mật, Luồng/Concurrency, Cú pháp) và xuất bảng xếp hạng lỗi từ 🔴 Critical $\rightarrow$ 🟢 Low. **TUYỆT ĐỐI CẤM nhận định cảm tính hoặc trả lời chay**.
+  5. *Bước 5 — Kiểm chứng thực nghiệm (Empirical Verification Gate)*: Mọi nghi vấn lỗi xếp hạng High/Critical bắt buộc phải có testcase phản chứng (Proof-of-Concept Failing Test) được viết và chạy thực tế trên code thật của repository để kiểm chứng. **CẤM phỏng đoán dựa trên lý thuyết hay coi benchmark cũ là bằng chứng xác nhận**. Nếu không tái hiện được, phải hạ mức độ lỗi và ghi rõ bằng chứng.
+  6. *Bước 6 — Kết luận tư vấn trực tiếp trong chat (Zero-Doc Footprint)*: Xuất toàn bộ kết luận tư vấn, bảng đối chiếu trade-off và khuyến nghị kiến trúc trực tiếp trong hội thoại chat. **Tuyệt đối không sinh file tài liệu hay kế hoạch ảo** vào repository của người dùng.
 
 ---
 
