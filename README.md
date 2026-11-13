@@ -387,6 +387,14 @@ Khi cần quay về phiên bản cũ, chỉ cần chỉ định release tag ho�
 
 - **Thư viện tham khảo kỹ thuật**: Các hướng dẫn xử lý sự cố Git, .NET, EF Core và PostgreSQL được lưu trữ tại [developer reference library](docs/references/README.md).
 - **Chính sách dữ liệu công khai**: Kho lưu trữ này tuân thủ nghiêm ngặt [public data policy](docs/PUBLIC_DATA_POLICY.md), không chứa secret, thông tin nội bộ hay đường dẫn máy cục bộ.
+- **Quy trình phát hành & đồng bộ phiên bản**: `CHANGELOG.md` là Single Source of Truth cho phiên bản release. Phiên bản chỉ được nâng khi có bản phát hành mới có chủ đích. Trước khi release, chạy script đồng bộ tự động để cập nhật manifest (`.claude-plugin/plugin.json` và `.codex-plugin/plugin.json`):
+  ```bash
+  # Kiểm tra đồng bộ trước khi phát hành
+  python scripts/sync_plugin_version.py --check
+
+  # Đồng bộ phiên bản sang cả hai manifest
+  python scripts/sync_plugin_version.py
+  ```
 - **Kiểm thử tự động**:
 
 ```bash
