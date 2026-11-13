@@ -38,9 +38,6 @@ Kho tài nguyên của AIAgent được cấu trúc thành các khối module đ
   - `rules/architecture.md`: Khung kiến trúc phân tầng kèm Project Binding Section.
   - `rules/coding_conventions.md`: Quy chuẩn đặt tên, xử lý bất đồng bộ và an toàn bộ nhớ.
   - `rules/skills-routing.md`: Bảng chỉ mục nạp kỹ năng tiết kiệm token.
-- **Công Cụ Quản Lý Bản Sao Dự Án (`scripts/`)**:
-  - `scripts/aiagent_project.py`: Script CLI hỗ trợ khởi tạo và đối soát an toàn.
-  - `templates/project/`: Bản mẫu cấu hình tối thiểu dành riêng cho dự án con.
 
 ---
 

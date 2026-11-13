@@ -111,13 +111,14 @@ class PublicationDocumentationTests(unittest.TestCase):
         )
 
         for expected in (
-            "python scripts/aiagent_project.py bootstrap <target-project>",
-            "python scripts/aiagent_project.py diff <target-project>",
+            "/aiagent:aiagent-setup",
+            "$aiagent:aiagent-setup",
             "untrusted",
             "artifact-group-slug",
         ):
             self.assertIn(expected, guide)
         for prohibited in (
+            "scripts/aiagent_project.py",
             "AIAgent Knowledge Base",
             "<AIAGENT_ROOT>",
             "<PROJECT_KEY>",

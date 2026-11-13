@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import unittest
 
 
@@ -28,17 +29,77 @@ class PluginManifestTests(unittest.TestCase):
         self.assertEqual(claude_manifest["version"], codex_manifest["version"])
         self.assertEqual(claude_manifest["skills"], codex_manifest["skills"])
 
+    def test_manifest_version_synchronized_with_changelog(self) -> None:
+        manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+        version_match = re.search(r"##\s*\[?(\d+\.\d+\.\d+)\]?", changelog)
+        self.assertIsNotNone(version_match, "No version header found in CHANGELOG.md")
+        assert version_match is not None
+        latest_changelog_version = version_match.group(1)
+
+        self.assertEqual(
+            manifest["version"],
+            latest_changelog_version,
+            f"Manifest version {manifest['version']} does not match CHANGELOG.md version {latest_changelog_version}",
+        )
+        self.assertEqual(manifest["version"], "0.1.2")
+
     def test_slash_commands_have_required_metadata(self) -> None:
         commands_dir = ROOT / "commands"
         self.assertTrue(commands_dir.is_dir())
-        command_files = list(commands_dir.glob("*.md"))
-        self.assertGreaterEqual(len(command_files), 3)
+        command_files = sorted(p.name for p in commands_dir.glob("*.md"))
+        expected_commands = [
+            "aiagent-fast.md",
+            "aiagent-flow.md",
+            "aiagent-review.md",
+            "aiagent-setup.md",
+            "aiagent-test-crafting.md",
+        ]
+        self.assertEqual(command_files, expected_commands)
 
-        for command_file in command_files:
+        for command_name in command_files:
+            command_file = commands_dir / command_name
             content = command_file.read_text(encoding="utf-8")
-            self.assertTrue(content.startswith("---"), f"{command_file.name} missing frontmatter start")
-            self.assertIn("description:", content, f"{command_file.name} missing description in frontmatter")
-            self.assertIn("argument-hint:", content, f"{command_file.name} missing argument-hint in frontmatter")
+            self.assertTrue(content.startswith("---"), f"{command_name} missing frontmatter start")
+            self.assertIn("description:", content, f"{command_name} missing description in frontmatter")
+            self.assertIn("argument-hint:", content, f"{command_name} missing argument-hint in frontmatter")
+
+    def test_all_agents_have_valid_frontmatter_and_clean_syntax(self) -> None:
+        agents_dir = ROOT / "agents"
+        self.assertTrue(agents_dir.is_dir())
+        agent_files = sorted(p.name for p in agents_dir.glob("*.md"))
+        expected_agents = [
+            "ba-analyst.md",
+            "implement-agent.md",
+            "old-flow-analyst.md",
+            "orchestrator-agent.md",
+            "plan-agent.md",
+        ]
+        self.assertEqual(agent_files, expected_agents)
+
+        for agent_name in agent_files:
+            agent_file = agents_dir / agent_name
+            content = agent_file.read_text(encoding="utf-8")
+            self.assertTrue(content.startswith("---"), f"{agent_name} missing frontmatter start")
+
+            lines = content.splitlines()
+            closing_delimiter_idx = None
+            for idx, line in enumerate(lines[1:], start=1):
+                if line.startswith("---"):
+                    self.assertEqual(
+                        line,
+                        "---",
+                        f"{agent_name} has invalid trailing characters or whitespace after frontmatter delimiter: '{line}'",
+                    )
+                    closing_delimiter_idx = idx
+                    break
+
+            self.assertIsNotNone(closing_delimiter_idx, f"{agent_name} missing closing frontmatter delimiter")
+            frontmatter_text = "\n".join(lines[1:closing_delimiter_idx])
+            self.assertIn("name:", frontmatter_text, f"{agent_name} missing name in frontmatter")
+            self.assertIn("description:", frontmatter_text, f"{agent_name} missing description in frontmatter")
+            self.assertIn("tools:", frontmatter_text, f"{agent_name} missing tools in frontmatter")
 
     def test_all_skills_have_valid_frontmatter_and_content(self) -> None:
         skills_dir = ROOT / "skills"
