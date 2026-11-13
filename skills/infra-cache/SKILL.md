@@ -50,7 +50,9 @@ public sealed class CacheManager(
     IDistributedCache distributedCache,
     ILogger<CacheManager> logger)
 {
-    // Lưu các Semaphore riêng cho từng key để không block chéo nhau
+    // Lưu ý: ConcurrentDictionary<string, SemaphoreSlim> KHÔNG tự dọn dẹp các key đã tạo.
+    // CHỈ áp dụng mẫu này cho tập hợp Hot Key hữu hạn, cố định (Catalog, Settings, Trang chủ).
+    // Với key động có cardinality cao (theo ID người dùng/session), xem hướng dẫn Striped Lock hoặc HybridCache bên dưới.
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> Locks = new();
 
     public async Task<T> GetOrCreateAsync<T>(
@@ -119,8 +121,10 @@ Không rải rác các lệnh xóa cache khắp các controller hoặc handler. 
 
 ## 5. Cân Bằng Giữa Hiệu Năng Và Độ Phức Tạp Của Cache
 
-1. **Chỉ áp dụng Single-Flight Lock cho Hot Keys**:
-   - Không bọc `SemaphoreSlim` cho tất cả các key động ngẫu nhiên theo ID người dùng (tránh rò rỉ bộ nhớ RAM). Chỉ dùng chống Stampede cho các tài nguyên đọc tập trung có lưu lượng truy cập cao (Catalog, Trang chủ, Cấu hình chung).
+1. **Chỉ áp dụng Single-Flight Lock cho Hot Keys hữu hạn (Tránh Rò Rỉ RAM)**:
+   - `ConcurrentDictionary<string, SemaphoreSlim>` không tự thu hồi key cũ. Tuyệt đối không dùng cho key có cardinality vô hạn (ví dụ `user:{guid}`, `search:{query}`) vì sẽ gây rò rỉ bộ nhớ (Unbounded Memory Leak).
+   - **Giải pháp 1 — Striped Lock (Khóa Băm Cố Định)**: Dùng một mảng cố định (ví dụ `SemaphoreSlim[64]`) và map key bằng `Math.Abs(key.GetHashCode()) % 64` để chặn stampede mà dung lượng RAM luôn cố định O(1).
+   - **Giải pháp 2 — .NET 9 HybridCache**: Với .NET 9+, ưu tiên sử dụng `HybridCache` chính chủ từ Microsoft. Thư viện này tích hợp sẵn L1 (Memory) + L2 (Redis) cùng cơ chế single-flight stampede protection hoàn toàn tự động, giải phóng lập trình viên khỏi việc tự quản lý semaphore thủ công.
 2. **Không áp dụng Dual-Delete nếu chỉ có Single Database**:
    - Kỹ thuật xóa cache 2 lần (Delay Dual Invalidation) chỉ có ý nghĩa khi hệ thống sử dụng cụm Database Master-Replica có độ trễ đồng bộ (Replication Lag). Với hệ thống 1 Database duy nhất, chỉ cần xóa cache 1 lần ngay sau khi transaction commit thành công.
 

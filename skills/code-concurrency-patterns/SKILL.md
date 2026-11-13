@@ -93,10 +93,18 @@ public sealed class ConcurrencyHandler : IConcurrencyHandler
         return await action();
     }
 
+    // Đồng bộ hóa cặp thao tác GetOrAdd+RefCount và RefCount+Remove để tránh TOCTOU.
+    private static readonly object LocalQueuesGate = new();
+
     private static async Task<LocalQueueLease> EnterLocalQueueAsync(string key, CancellationToken ct)
     {
-        var entry = LocalQueues.GetOrAdd(key, _ => new LocalQueueEntry());
-        Interlocked.Increment(ref entry.RefCount);
+        LocalQueueEntry entry;
+        lock (LocalQueuesGate)
+        {
+            entry = LocalQueues.GetOrAdd(key, _ => new LocalQueueEntry());
+            entry.RefCount++;
+        }
+
         try
         {
             await entry.Semaphore.WaitAsync(ct);
@@ -111,9 +119,14 @@ public sealed class ConcurrencyHandler : IConcurrencyHandler
 
     private static void ReleaseEntry(string key, LocalQueueEntry entry)
     {
-        if (Interlocked.Decrement(ref entry.RefCount) == 0)
+        lock (LocalQueuesGate)
         {
-            LocalQueues.TryRemove(new KeyValuePair<string, LocalQueueEntry>(key, entry));
+            if (--entry.RefCount == 0 &&
+                LocalQueues.TryGetValue(key, out var current) &&
+                ReferenceEquals(current, entry))
+            {
+                LocalQueues.TryRemove(key, out _);
+            }
         }
     }
 
@@ -148,6 +161,8 @@ public sealed class ConcurrencyHandler : IConcurrencyHandler
 }
 ```
 
+> **Lưu ý:** `GetOrAdd` và việc xóa entry khi `RefCount` về 0 phải chung một khóa bảo vệ. Nếu tách hai thao tác, request mới có thể lấy entry cũ ngay trước khi request cuối xóa nó, rồi bị kẹt trên một semaphore không còn nằm trong dictionary (TOCTOU). Với key động hoặc cardinality cao, ưu tiên dùng thư viện keyed-lock đã kiểm chứng như `AsyncKeyedLock`. Cấu hình cleanup hoặc pool theo tài liệu của thư viện.
+
 ---
 
 ## 5. Multi-Key Deterministic Sorting Tránh Deadlock
@@ -167,7 +182,7 @@ Nguyên tắc:
 
 ## 6. Quy Tắc Tinh Gọn Hiệu Năng: Ngăn Chặn Over-Engineering Trong Khóa Phân Tán
 
-Để tránh đưa các giải thuật phức tạp (như Lock Heartbeat Watchdog liên tục bắn Redis commands gây bão mạng, hay Semaphore Dictionary không đáy gây rò rỉ RAM), mọi giải pháp đồng thời phải tuân thủ 3 nguyên tắc bất biến:
+Mọi giải pháp đồng thời phải tuân thủ 3 nguyên tắc bất biến sau để tránh over-engineering (như Lock Watchdog gây bão mạng hay Dictionary rò rỉ RAM).
 
 1. **Giới hạn thời gian Critical Section ($< 500ms$)**:
    - Bên trong phạm vi giữ khóa phân tán, **tuyệt đối không gọi I/O bên ngoài** (không gọi HTTP API bên thứ ba, không render file, không gửi mail).

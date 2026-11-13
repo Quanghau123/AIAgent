@@ -29,6 +29,9 @@ Skill rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế đ�
      - **CẤM phán đoán cảm tính, CẤM chỉ đề xuất testcase trên giấy, và CẤM coi benchmark/kết quả cũ là bằng chứng xác nhận**.
      - Nếu testcase phản chứng chạy thật và FAIL $\rightarrow$ Xác nhận lỗi là thật, giữ nguyên xếp hạng Critical/High kèm bằng chứng log thực thi.
      - Nếu testcase không thể tái hiện lỗi (chạy PASS) hoặc không chứng minh được $\rightarrow$ Phải hạ xếp hạng (xuống Medium/Low/Note), nêu rõ kết quả kiểm chứng để tránh false positive.
+     - **Nguyên tắc bảo toàn môi trường Read-Only (Read-Only Isolation Guardrail)**:
+       - Khi review trên nhánh chỉ-đọc (PR review, audit branch): PoC test phải chạy trong scratchpad/worktree cô lập hoặc hoàn tác ngay sau khi chạy. TUYỆT ĐỐI không commit hoặc để lại file test rác trên nhánh review.
+       - Nếu thiếu test runner hoặc SDK để chạy cô lập: Đính kèm mã nguồn testcase PoC và phân tích luồng gãy trong báo cáo để người dùng tự kiểm chứng.
 
 ## Done when:
 - Toàn bộ working diff hoặc phạm vi commit chỉ định đã được kiểm duyệt qua 5 chiều và có báo cáo xếp hạng.

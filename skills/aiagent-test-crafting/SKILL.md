@@ -32,6 +32,7 @@ Skill chuyên trách đóng vai trò **Nhạc trưởng thiết kế kiểm th�
 │ 2. Triệt tiêu Mock Slop: Assert State thực tế của Entity, dữ liệu DB thật, Outbox Event │
 │ 3. Xác minh tính Lũy đẳng (Idempotency) & Hoàn tác sạch dữ liệu (Atomic Rollback)      │
 │ 4. Xuất bản QC Handoff Checklist kèm evidence log thực tế sang `docs/Test/`            │
+│    (Fast-Track: evidence được xuất trực tiếp trong chat, không tạo file)                │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -121,7 +122,7 @@ Trước khi chạm vào 1 file/hàm:
   - Request 2: Trả về kết quả của Request 1 hoặc báo `Conflict`, TUYỆT ĐỐI không thực hiện trừ tiền hoặc nhân bản record lần 2.
 
 ### Bước 2.3: Bộ Hồ Sơ Nghiệm Thu Bàn Giao QC (QC Handoff Checklist)
-Xuất bản nội dung nghiệm thu vào `docs/Test/<slug>-test-guide.md` với đầy đủ:
+Xuất bản nội dung nghiệm thu vào `docs/Test/<slug>-test-guide.md` (hoặc nhúng trực tiếp vào hội thoại chat nếu ở chế độ Fast-Track / Rapid-Synapse Mode) với đầy đủ:
 1. Ma trận đối chiếu: Yêu cầu AC $\rightarrow$ Mã Test Case $\rightarrow$ Trạng thái PASS.
 2. Log bằng chứng thực thi (Evidence Output) từ test runner thật (`dotnet test`, `pytest`, `npm test`).
 3. Danh sách các vùng ảnh hưởng (Blast Radius) đã kiểm tra an toàn.
@@ -130,6 +131,7 @@ Xuất bản nội dung nghiệm thu vào `docs/Test/<slug>-test-guide.md` với
 - Dây thần kinh chuyển tiếp sang kỹ năng `flow-test-guide-output` bị **khóa cưỡng bức (hard-locked)**:
   - Nếu thiếu log thực chứng từ test runner thật hoặc thiếu snapshot kiểm tra Entity/DB state biến đổi, hệ thống BỊ CHẶN xuất bản test guide.
   - Ngăn chặn tuyệt đối tình trạng lập trình viên/agent sinh tài liệu bàn giao QC dựa trên giả định hoặc suy luận cảm tính.
+  - **Ngoại lệ Fast-Track (Zero-Doc Footprint)**: Khi ở chế độ Fast-Track, bằng chứng thực chứng của Gate 2 (lệnh chạy, kết quả pass/fail, log thực thi) được xuất trực tiếp trong tin nhắn chat (chat-embedded evidence). Khóa cứng này KHÔNG ép buộc tạo file vật lý `docs/Test/` trong các tình huống hotfix/micro-patch khẩn cấp.
 
 ### Bước 2.5: Vòng Lặp Phản Hồi Hai Chiều (Bidirectional Neural Synapse Loop)
 - **Kết nối hai chiều với `aiagent-review`**:
