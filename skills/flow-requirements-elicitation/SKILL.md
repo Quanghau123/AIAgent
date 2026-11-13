@@ -33,9 +33,9 @@ Quy trình có cấu trúc để làm rõ yêu cầu theo phong cách Senior BA 
 
 ---
 
-## The 6 Exploration Dimensions
+## The 7 Exploration Dimensions
 
-Before writing output, ensure all 6 dimensions have been covered:
+Before writing output, ensure all 7 dimensions have been covered:
 
 | Dimension | Core Question | Signs It's Unclear |
 |-----------|---------------|-------------------|

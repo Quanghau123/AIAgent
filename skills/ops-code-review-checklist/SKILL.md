@@ -166,7 +166,7 @@ public async Task<PagedList<ProductDto>> GetProductsAsync(int page = 1, int page
 
 ### 11. Lệch Hợp Đồng Ngoại Lệ Giữa Service & Middleware (Exception Mapping Gap $\rightarrow$ Lỗi HTTP 500)
 - **Sai**: Controller khai báo `[ProducesResponseType(StatusCodes.Status404NotFound)]`, nhưng ở tầng Service lại `throw new CustomException(...)` (ngoại lệ chung không chứa HTTP StatusCode hoặc không được `ExceptionHandlerMiddleware` đăng ký).
-- **Hậu quả tai hại**: Middleware không nhận diện được loại ngoại lệ để map thành 404/400, mặc định coi là unhandled server error và trả về **HTTP 500**, làm sập hợp đồng API với client và phá vỡ tài liệu Swagger.
+- **Hậu quả tai hại**: Middleware không nhận diện được exception để map về 404/400 nên trả về **HTTP 500**. Lỗi này làm sập hợp đồng API với client và phá vỡ Swagger.
 - **Cách khắc phục**: Kiểm tra `ExceptionHandlerMiddleware` của dự án để ném đúng kiểu exception chuyên biệt (ví dụ `HttpCustomException(StatusCodes.Status404NotFound, ...)`).
 
 ---
@@ -175,6 +175,27 @@ public async Task<PagedList<ProductDto>> GetProductsAsync(int page = 1, int page
 - **Sai**: Thao tác cập nhật đơn lẻ qua Repository (vốn đã tự động `SaveChangesAsync`) nhưng lại tiện tay gọi thêm `await unitOfWork.CommitTransactionAsync()`.
 - **Hậu quả tai hại**: Npgsql / Database connection vật lý lập tức ném lỗi `The connection does not have any active transactions`, gây lỗi HTTP 500 trên server dù unit test mock in-memory vẫn xanh.
 - **Cách khắc phục**: Chỉ gọi `CommitTransactionAsync()` khi có `BeginTransactionAsync()` tường minh trong cùng scope.
+
+---
+
+### 13. Dùng `DateTime.Now` Thay Vì `DateTime.UtcNow` / `TimeProvider`
+- **Sai**: Ghi nhận thời gian audit, thời hạn voucher, hoặc expire date bằng `DateTime.Now` (hoặc phụ thuộc múi giờ máy chủ cục bộ).
+- **Hậu quả tai hại**: Gây lệch dữ liệu khi triển khai trên multi-region, container Docker (múi giờ UTC) so với database cục bộ; khiến unit test không thể mô phỏng hay freeze thời gian xác định.
+- **Cách khắc phục**: Luôn dùng `DateTime.UtcNow` hoặc inject `TimeProvider` (.NET 8+) để dễ dàng mock trong unit test.
+
+---
+
+### 14. Rò Rỉ Bộ Nhớ Do Không Hủy Đăng Ký Event / CancellationTokenRegistration
+- **Sai**: Đăng ký event handler dài hạn hoặc `cancellationToken.Register(...)` trên singleton service mà không bọc `using` hay hủy đăng ký (`-=`).
+- **Hậu quả tai hại**: GC không thể thu hồi các instance ngắn hạn (scoped/transient) vì chúng bị tham chiếu giữ chặt bởi event publisher singleton, dẫn tới rò rỉ RAM (Memory Leak) kéo dài.
+- **Cách khắc phục**: Luôn unregister event khi dispose hoặc bọc `using var reg = token.Register(...)`.
+
+---
+
+### 15. Cập Nhật Trực Tiếp Thiếu Optimistic Concurrency / Atomic CAS
+- **Sai**: Đọc entity lên, trừ tồn kho/số dư trong C#, rồi gọi `SaveChangesAsync()` mà không có Concurrency Token (RowVersion / xmin) hay Atomic CAS SQL.
+- **Hậu quả tai hại**: Khi 2 request đồng thời cùng đọc tồn kho = 1, cả 2 cùng tính toán còn 0 và lưu đè (Lost Update), dẫn đến bán âm kho hoặc thất thoát tài chính.
+- **Cách khắc phục**: Dùng `[Timestamp]` / `IsRowVersion()` trong EF Core hoặc câu lệnh SQL nguyên tử `UPDATE Products SET Stock = Stock - @qty WHERE Id = @id AND Stock >= @qty`.
 
 ---
 

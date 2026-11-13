@@ -27,11 +27,15 @@ Thực hiện lần lượt từ cấp độ nhẹ đến cấp độ triệt đ
 ### Cấp Độ 1: Giải Phóng Compiler Server & Tiến Trình Giữ Lock (Nhanh & An Toàn)
 Hầu hết các lỗi lock xuất phát từ trình biên dịch dùng chung (Shared Compilation) hoặc test runner bị treo.
 
+> **Cảnh báo an toàn tiến trình (Process Isolation Guardrail).**
+> - **Luôn ưu tiên `dotnet build-server shutdown` trước**. Lệnh này tắt an toàn tiến trình MSBuild, Roslyn và Razor của .NET CLI mà không ảnh hưởng IDE khác.
+> - **Thận trọng với `taskkill`**. Lệnh `taskkill /F /IM` diệt tiến trình toàn máy, dễ làm sập IDE đang mở. Chỉ dùng khi shutdown không giải phóng được lock.
+
 ```powershell
-# 1. Tắt toàn bộ build server nền của .NET CLI
+# 1. Tắt toàn bộ build server nền của .NET CLI (Ưu tiên số 1, an toàn tuyệt đối)
 dotnet build-server shutdown
 
-# 2. Dừng dứt điểm các tiến trình giữ lock build output trên Windows
+# 2. (Chỉ khi bước 1 không giải phóng được lock) Dừng tiến trình biên dịch bị treo
 taskkill /F /IM VBCSCompiler.exe 2>$null
 taskkill /F /IM testhost.exe 2>$null
 taskkill /F /IM csc.exe 2>$null
