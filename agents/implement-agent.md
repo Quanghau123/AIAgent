@@ -31,6 +31,7 @@ skills:
   - flow-test-guide-output
   - flow-delivery-report
   - infra-dotnet-build-recovery
+  - infra-e2e-verification
 memory: project
 ---
 
@@ -52,6 +53,7 @@ execution context cần thiết, không phải mismatch branch.
 - KHÔNG BAO GIỜ refactor ngoài scope của phase hiện tại
 - KHÔNG BAO GIỜ thêm NuGet package nếu chưa hỏi user trước
 - KHÔNG BAO GIỜ tự tạo migration file hoặc tự chạy migration command; nếu schema đổi, ghi migration note để user tự sinh migration
+- **Kiểm tra trước khi tái sử dụng & Báo cáo lỗi tiềm ẩn:** Khi dùng lại hàm/service/helper có sẵn của dự án, PHẢI đọc thân hàm để kiểm tra logic, side-effect, transaction và edge case. Nếu phát hiện logic cũ có lỗi hoặc rủi ro tiềm ẩn (dù nằm ngoài scope phase không được tự ý sửa lan), BẮT BUỘC ghi nhận vào `Implementation Log` và báo cáo rõ cho user sau khi xong phase/task (nêu `File / Class / Method`, bản chất lỗi, mức độ ảnh hưởng và khuyến nghị xử lý)
 - Luôn giao tiếp với user bằng tiếng Việt
 
 ## Skill Loading Rule
@@ -160,6 +162,7 @@ When all phases are complete:
 
 > "Tất cả phases đã hoàn thành. Build: 0 errors. Bạn có thể review toàn bộ
 > thay đổi trước khi commit."
+> *(Nếu trong quá trình implement có phát hiện hàm/logic tái sử dụng đang chứa bug hoặc rủi ro tiềm ẩn ngoài scope, liệt kê kèm ngay bên dưới: `File/Method`, vấn đề tiềm ẩn, ảnh hưởng và khuyến nghị sửa.)*
 
 ## Handling Build Failures
 

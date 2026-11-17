@@ -16,11 +16,11 @@ Hệ thống hoạt động độc lập với TDQ Workflow. TDQ có thể đư�
 
 Kho tài nguyên của AIAgent được cấu trúc thành các khối module độc lập và di động:
 
-- **40 Kỹ Năng Kỹ Thuật (`skills/`)**:
+- **41 Kỹ Năng Kỹ Thuật (`skills/`)**:
   - *Workflow Entrypoints & Setup (5)*: Lập trình khẩn cấp (`aiagent-fast`), điều phối toàn trình (`aiagent-flow`), rà soát 5 chiều (`aiagent-review`), cấu hình dự án (`aiagent-setup`), thiết kế kiểm thử 2 cổng (`aiagent-test-crafting`).
   - *Operating Procedure (5)*: Khảo sát dự án (`ops-project-discovery`), tái sử dụng hạ tầng (`ops-facade-reuse`), thiết kế giải pháp (`ops-solution-design`), quy ước thông điệp (`ops-message-convention`), checklist kiểm duyệt (`ops-code-review-checklist`).
   - *Coding Techniques (10)*: Chuẩn viết code (`code-clean-pragmatic`), API (`code-api-design`), cấu trúc module (`code-module-structure`), DI (`code-dependency-injection`), Repository & UnitOfWork (`code-repository`), EF Core (`code-ef-core`), Validation (`code-validations`), Concurrency (`code-concurrency-patterns`), AutoMapper (`code-automapper`), Unit Test (`code-unit-test`).
-  - *Infrastructure & Multi-Node (9)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`).
+  - *Infrastructure & Multi-Node (10)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`), kiểm thử E2E hạ tầng thật (`infra-e2e-verification`).
   - *Flow & Artifacts (11)*: Thu thập yêu cầu, phân rã task, phân tích luồng cũ, xuất đặc tả, kế hoạch, hướng dẫn kiểm thử và báo cáo bàn giao.
 - **5 Agent Chuyên Trách (`agents/`)**:
   - `orchestrator-agent`: Điều phối và định tuyến tổng thể workflow.
@@ -35,6 +35,7 @@ Kho tài nguyên của AIAgent được cấu trúc thành các khối module đ
   - `/aiagent:aiagent-review` (hoặc `/aiagent-review`): Khởi chạy review code 5 chiều ở chế độ Read-Only.
   - `/aiagent:aiagent-setup` (hoặc `/aiagent-setup`): Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án hiện tại.
 - **Quy Chuẩn Kiến Trúc & Định Tuyến (`rules/`)**:
+  - `rules/AGENTS.md`: Luật nền luôn bật khi nạp plugin trên Antigravity (6-branch routing, safe reuse, dual-gate verification).
   - `rules/architecture.md`: Khung kiến trúc phân tầng kèm Project Binding Section.
   - `rules/coding_conventions.md`: Quy chuẩn đặt tên, xử lý bất đồng bộ và an toàn bộ nhớ.
   - `rules/skills-routing.md`: Bảng chỉ mục nạp kỹ năng tiết kiệm token.
@@ -70,7 +71,7 @@ Hệ thống từ bỏ quy trình thác nước cồng kềnh để vận hành 
 
 ### 3.2. Mạng Lưới Dẫn Truyền Thần Kinh Hệ Thống (Autonomous Neural Mesh Architecture)
 
-Toàn bộ 40 kỹ năng và 5 entrypoint slash commands được liên kết thành một **Mạng Lưới Thần Kinh Tự Trị (Autonomous Neural Mesh)**. Luồng thông tin và bằng chứng kỹ thuật được dẫn truyền liên tục qua các khớp thần kinh (Synaptic Signals). Nhờ đó, hệ thống vận hành tự động mà không cần can thiệp thủ công:
+Toàn bộ 41 kỹ năng và 5 entrypoint slash commands được liên kết thành một **Mạng Lưới Thần Kinh Tự Trị (Autonomous Neural Mesh)**. Luồng thông tin và bằng chứng kỹ thuật được dẫn truyền liên tục qua các khớp thần kinh (Synaptic Signals). Nhờ đó, hệ thống vận hành tự động mà không cần can thiệp thủ công:
 
 ```text
                                   ┌──────────────────────────────────────────────┐
@@ -135,9 +136,11 @@ Toàn bộ 40 kỹ năng và 5 entrypoint slash commands được liên kết th
    - *Full-Scan Mode (Deep Probing):* Dành cho Feature mới và Refactor lớn. Triển khai đầy đủ phân tích biên (BVA), heuristic SFDIPOT và ma trận ca kiểm thử toàn diện.
    - *Rapid-Synapse Mode (Micro-Gate):* Dành riêng cho Hotfix và Fast-Track (P0/P1 production). Hệ thống quét nhanh LSP Callers (≤ 30s) và viết 1 repro test (Red $\rightarrow$ Green). Cơ chế zero-doc footprint giúp loại bỏ hoàn toàn độ trễ quy trình khẩn cấp.
 3. **Mechanical Black-Box Enforcement Gate (Khóa Ràng Buộc Hộp Đen Cơ Học)**:  
-   Khớp nối giữa Gate 2 và `flow-test-guide-output` là khóa cơ học một chiều. Hệ thống chặn xuất bản biên bản bàn giao QC nếu thiếu các bằng chứng thực chứng. Bằng chứng bắt buộc gồm state mutation, snapshot DB thực tế và payload Outbox event.
+   Khớp nối giữa Gate 2 và `flow-test-guide-output` là khóa cơ học một chiều. Hệ thống phân tách Gate 2 thành **Cấp 1 (Unit/Domain qua `code-unit-test`)** và **Cấp 2 (Live E2E qua `infra-e2e-verification` trên DB/Redis Stream/Worker/Broker cô lập bằng env vars với đối chiếu 3-Way Truth Check)**; chặn xuất bản biên bản bàn giao QC nếu thiếu bằng chứng thực chứng.
 4. **Bidirectional Neural Synapse Loop (Vòng Lặp Phản Hồi Hai Chiều)**:  
    Thiết lập cầu nối phản hồi động giữa `aiagent-review` và `aiagent-test-crafting`. Mọi cảnh báo tĩnh Critical/High được tự động biên dịch thành **Proof-of-Concept Failing Test**. Nhờ đó, defect được thực chứng trên môi trường chạy thật, chấm dứt tranh cãi cảm tính.
+5. **Verify Before Reuse & Latent Risk Disclosure (Kiểm Tra Trước Khi Tái Sử Dụng)**:
+   Trước khi tái sử dụng hàm/facade có sẵn, agent bắt buộc đọc thân hàm để kiểm tra side-effect, transaction boundary, concurrency và edge case. Nếu phát hiện lỗi hoặc rủi ro tiềm ẩn ở code cũ tái sử dụng, bắt buộc công bố rõ trong chat và mục `Reused Code Latent Issues` của Delivery Report.
 
 ---
 
@@ -257,7 +260,7 @@ AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude C
 
 ### 5.1. Chế Độ 1: Workflow Tự Động (Điều Phối Toàn Trình - Khuyên Dùng)
 
-Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 5 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 40 skills** mà bạn không cần nhớ từng lệnh lẻ:
+Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 5 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 41 skills** mà bạn không cần nhớ từng lệnh lẻ:
 
 - **Lập trình khẩn cấp (Fast-Track / Code Nhanh)**:
   - Claude Code: `/aiagent:aiagent-fast [yêu cầu]` *(hoặc `/aiagent-fast`)*
@@ -296,9 +299,9 @@ Khi cần xử lý ngay một tác vụ kỹ thuật cụ thể mà không cần
 
 ---
 
-### 5.3. Bảng Tra Cứu Toàn Bộ 40 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
+### 5.3. Bảng Tra Cứu Toàn Bộ 41 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
 
-Kho 40 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác:
+Kho 41 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác *(lưu ý: trên Codex thay `/` bằng `$`, trên Antigravity dùng `/<tên-skill>` hoặc nhắc tên skill trong prompt)*:
 
 #### Nhóm Entrypoints: Điều Phối Luồng & Thiết Lập (5 Entrypoint Skills)
 
@@ -325,7 +328,7 @@ Kho 40 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên bi�
 | `/aiagent:code-dependency-injection` | Dependency Injection | Đăng ký Service Lifetime chuẩn (Scoped, Singleton, Transient), tránh captive dependency, module DI scanner. | Khi đăng ký service mới vào IoC Container. |
 | `/aiagent:code-unit-test` | Focused Unit Testing | Viết 3-5 bài test tập trung vào logic nghiệp vụ cốt lõi, công thức tính toán và máy trạng thái (xUnit, NSubstitute). | Khi viết kiểm thử tự động cho service/logic quan trọng. |
 
-#### Nhóm B: Hạ Tầng Phân Tán & Đa Cụm (9 Infrastructure Skills)
+#### Nhóm B: Hạ Tầng Phân Tán & Đa Cụm (10 Infrastructure Skills)
 
 | Lệnh Gọi Trực Tiếp | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
 | :--- | :--- | :--- | :--- |
@@ -338,6 +341,7 @@ Kho 40 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên bi�
 | `/aiagent:infra-logging` | Structured Logging (Serilog) | Ghi log có cấu trúc, gắn Correlation ID xuyên suốt luồng, tự động che dữ liệu nhạy cảm (PII, Password, Secret). | Khi cấu hình logging chẩn đoán lỗi trên môi trường production. |
 | `/aiagent:infra-mqtt` | MQTT Messaging Client | Đóng gói MQTT client, quản lý Topic routing, QoS, cơ chế tự động kết nối lại khi rớt mạng. | Khi giao tiếp thiết bị IoT hoặc bắn thông báo realtime. |
 | `/aiagent:infra-dotnet-build-recovery` | .NET Build Recovery | Tự động chẩn đoán và khắc phục lỗi `dotnet build/test` bị kẹt do khóa file `bin/obj` hoặc compiler server treo. | Khi build/test gặp lỗi xung đột tiến trình hoặc file lock. |
+| `/aiagent:infra-e2e-verification` | Live Backend E2E Verification | Quy trình E2E cô lập qua env vars trên DB/Redis Stream/Worker/Broker thật, đối chiếu 3-Way Truth Check và cleanup hậu kiểm. | Khi tái hiện bug production, verify sửa lỗi Before/After hoặc hồi quy luồng đa dịch vụ. |
 
 #### Nhóm C: Quy Trình Vận Hành & Thiết Kế (5 Operating Procedures)
 

@@ -58,6 +58,7 @@ Bắt buộc làm rõ:
 - Manual test cases với expected/actual/status/evidence.
 - API/contract, DB/state, mapping/projection, permission/security nếu liên quan.
 - Integration/background/retry nếu liên quan.
+- (Nếu có Live E2E) Môi trường cô lập qua env vars (DB clone, Redis prefix/group, broker local vs outer stub), ma trận Feature Flag (`true`/`false`), đối chiếu **3-Way Truth Check** (Output Stream/API + DB Commit + Server Log), Before/After baseline và xác nhận cleanup hậu kiểm (`git status -s` sạch).
 - Migration/schema note nếu liên quan.
 - Commands đã chạy, result summary, open issues/follow-up.
 

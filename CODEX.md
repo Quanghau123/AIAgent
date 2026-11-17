@@ -66,6 +66,13 @@ Khi tạo/cập nhật plan hoặc report cho task code, phải nêu rõ:
 - File/class sẽ reuse hoặc extend.
 - Phần nào bắt buộc tạo mới và lý do không reuse được.
 
+### Verify Before Reuse & Latent Risk Disclosure
+
+- **Cấm tái sử dụng mù quáng theo tên hàm:** Trước khi gọi lại hoặc kế thừa bất kỳ hàm/helper/facade có sẵn nào của người khác, bắt buộc đọc thân hàm để kiểm tra side-effect, transaction boundary, nullability, concurrency/lock, rounding/timezone, error swallowing và giả định ngầm của caller cũ.
+- **Xử lý khi phát hiện code tái sử dụng có bug hoặc rủi ro tiềm ẩn:**
+  - Nếu lỗi ảnh hưởng trực tiếp tới tính đúng đắn của task đang làm và sửa được an toàn trong scope: xử lý hoặc bọc guard/thay thế rõ ràng (nếu đổi contract có nhiều caller khác thì cảnh báo user trước khi sửa hàm dùng chung).
+  - Nếu lỗi nằm ngoài scope phase hiện tại (không được tự ý refactor lan): tránh phụ thuộc vào phần lỗi đó ở call site mới (hoặc tách xử lý an toàn) và **BẮT BUỘC báo cáo lại vấn đề phát hiện được** ngay trong chat và trong `docs/report/` (nêu rõ `File / Class / Method`, điều kiện gây lỗi, tác động tới caller cũ/mới, và khuyến nghị mở task xử lý).
+
 Khi thiết kế mới, cân nhắc coupling, khả năng mở rộng, khả năng tái sử dụng, transaction boundary, retry/idempotency, rate limit, circuit breaker, outbox/inbox, CQRS/DDD/Repository/Unit of Work hoặc pattern tương ứng nếu project đang dùng.
 
 ## Coding Standards Chung

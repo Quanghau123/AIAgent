@@ -74,6 +74,7 @@ Bắt buộc làm rõ:
 - Config/mock/stub/seed.
 - Migration/schema note nếu liên quan.
 - Rủi ro/ảnh hưởng hệ thống.
+- Cảnh báo hàm/logic có sẵn đã tái sử dụng (Reused Code Latent Issues): nếu khi đọc để reuse phát hiện bug logic, side-effect ngầm, hoặc điểm rủi ro tiềm ẩn ở hàm cũ, bắt buộc báo cáo rõ `File / Method`, bản chất vấn đề, ảnh hưởng tới caller mới & cũ, cách đã tránh/giảm thiểu và khuyến nghị xử lý (hoặc ghi `Không phát hiện` nếu đã kiểm tra sạch).
 - Artifact liên quan đã cập nhật.
 - Git status hoặc lý do không chạy được.
 - Next steps cụ thể.
@@ -101,7 +102,7 @@ Bắt buộc làm rõ:
 - [ ] Có build/unit test/manual verification hoặc `Not run + lý do`.
 - [ ] Có config/mock/stub/seed đã dùng hoặc `N/A`.
 - [ ] Có migration/schema note nếu liên quan.
-- [ ] Có rủi ro/ảnh hưởng hệ thống hoặc `N/A`/`Chưa xác minh`.
+- [ ] Có rủi ro/ảnh hưởng hệ thống và cảnh báo vấn đề tiềm ẩn ở hàm tái sử dụng (nếu phát hiện) hoặc `N/A`/`Chưa xác minh`.
 - [ ] Có artifact liên quan đã cập nhật hoặc lý do không cần.
 - [ ] Có git status hoặc lý do không chạy được.
 - [ ] Có next steps cụ thể.

@@ -37,6 +37,7 @@ Skill chuyên trách xử lý các task khẩn cấp, hotfix, micro-feature ho�
   - Kiểu dữ liệu và hợp đồng API (API contracts).
   - Trạng thái DB và ràng buộc dữ liệu (DB constraints).
   - Không phá vỡ chữ ký hàm (signature) công khai đang có nhiều caller.
+  - **Verify Before Reuse:** Nếu tái sử dụng hàm/helper có sẵn, đọc thân hàm để kiểm tra logic, side-effect và edge case — không gọi mù quáng theo tên hàm.
 
 ### Bước 3 — Surgical Code Edit (Phẫu thuật mã nguồn chính xác)
 - Thực hiện chỉnh sửa mã nguồn với diff tối thiểu (Surgical diff).
@@ -52,7 +53,7 @@ Skill chuyên trách xử lý các task khẩn cấp, hotfix, micro-feature ho�
   1. **Mục tiêu đã xong**: Tóm tắt 1 câu việc đã hoàn tất.
   2. **File đã phẫu thuật**: Danh sách file kèm diff chính.
   3. **Bằng chứng xác minh**: Output thực tế của lệnh test/build đã chạy (PASS).
-  4. **Lưu ý / Rủi ro còn lại**: Khuyến nghị kiểm thử thêm (nếu có).
+  4. **Lưu ý / Rủi ro còn lại**: Khuyến nghị kiểm thử thêm (nếu có) và **báo cáo bắt buộc các bug/rủi ro tiềm ẩn** phát hiện trong những hàm/logic có sẵn đã tái sử dụng hoặc khảo sát (nêu `File/Method`, điều kiện lỗi, ảnh hưởng và đề xuất xử lý).
 
 ---
 

@@ -7,7 +7,13 @@
   },
   "skills": "./skills/",
   "commands": "./commands/",
-  "agents": "./agents/",
+  "agents": [
+    "./agents/ba-analyst.md",
+    "./agents/implement-agent.md",
+    "./agents/old-flow-analyst.md",
+    "./agents/orchestrator-agent.md",
+    "./agents/plan-agent.md"
+  ],
   "keywords": [
     "dotnet",
     "csharp",

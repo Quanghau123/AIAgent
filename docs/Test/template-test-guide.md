@@ -42,6 +42,12 @@ Ví dụ: `docs/Test/media-owner-create-test-guide.md`.
 |---|---|---|---|
 | `<env/config/service>` | `<value/setup>` | `<Có/Không>` | `<note>` |
 
+### Environment Isolation & Overrides (Dành cho Live E2E)
+
+| Thành phần | Env Var / Namespace cô lập | Trạng thái (`Local Broker / Clone DB / Outer Stub`) | Ghi chú |
+|---|---|---|---|
+| `<DB / Redis / Broker / External>` | `<ConnectionStrings__... / RedisStreams__Prefix / ...>` | `<Isolated / Stubbed / N/A>` | `<Không sửa appsettings trong repo>` |
+
 ## 3. Test Data / Seed / Mock / Stub
 
 | Loại | Dữ liệu/cấu hình | Cách tạo | Cách cleanup | Ghi chú |
@@ -100,6 +106,12 @@ Dùng khi API mới kế thừa logic/filter/search từ API cũ hoặc cần đ
 |---|---|---|---|---|---|
 | `<dependency/job hoặc N/A>` | `<scenario>` | `<expected>` | `<actual>` | `<Pass/Fail/Not run>` | `<mock/stub limitation>` |
 
+### E2E 3-Way Truth Check & Feature Flag Matrix (Nếu áp dụng)
+
+| Case / Flag State | Output Stream / API | DB Commit Thực Tế | Server Log | Status |
+|---|---|---|---|---|
+| `<Before / After / Flag=true / Flag=false / N/A>` | `<status + payload/error>` | `<record/time/tenant khớp>` | `<0 warning/exception>` | `<Pass/Fail/Not run>` |
+
 ## 11. Migration / Schema Verification
 
 - **Có đổi schema/entity/ORM config không:** `<Có/Không>`
@@ -133,4 +145,5 @@ Dùng khi API mới kế thừa logic/filter/search từ API cũ hoặc cần đ
 - [ ] Dùng cùng `artifact-group-slug` với BA/requirement/plan/new_flow/report liên quan.
 - [ ] Có expected/actual/status/evidence cho các case đã chạy.
 - [ ] Nếu API mới reuse logic API cũ, có compare matrix hoặc ghi rõ lý do không cần.
+- [ ] (Nếu có Live E2E) Đã ghi rõ env isolation, 3-Way Truth Check (Stream/API + DB + Log), Feature Flag `true/false`, và đã dọn sạch background tasks / `git status -s`.
 - [ ] Có `Not run + lý do` cho các phần chưa chạy.

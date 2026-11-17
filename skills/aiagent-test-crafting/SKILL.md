@@ -101,25 +101,40 @@ Trước khi chạm vào 1 file/hàm:
   - *Platform:* Môi trường OS, cấu hình môi trường staging vs prod.
   - *Operations:* Thao tác của người dùng thực, retry liên tục.
   - *Time:* Concurrency, timeout, hết hạn token, chênh lệch múi giờ UTC.
+- **Ma Trận Đối Xứng, Feature Flag & Batch (Khi sửa logic đa nguồn / nhánh PR):**
+  - *Bi-directional Symmetry & Feature Flag:* Bao quát cả 2 chiều tương tác (`A -> B` và `B -> A`) dưới cả hai trạng thái cờ (`Flag = true` và `Flag = false`), gồm cả edge case khi tắt cờ và tài nguyên đã kín 100%.
+  - *Same-Source / Same-Tier Guard:* Khóa thêm test chứng minh bản sửa không làm thủng các luật chặn trùng hợp lệ cũ.
+  - *Query Filter & Batch Resilience:* Kiểm tra filter đọc dữ liệu (`GetAsync` vs `Inspect`) và xử lý batch hỗn hợp (mixed invalid + live items) vs batch toàn bộ stale.
+  - *Toàn bộ phạm vi nhánh/PR:* Liệt kê mọi commit/thay đổi cùng nhánh để không bỏ sót luồng đi kèm.
 
 ---
 
-## 3. Gate 2 — Cổng Cuối: Nghiệm Thu Hộp Đen Thực Chứng
+## 3. Gate 2 — Cổng Cuối: Nghiệm Thu Hộp Đen Thực Chứng (2 Cấp)
 
 **Thời điểm kích hoạt:** Sau khi code xong và trước khi tuyên bố hoàn thành hoặc bàn giao sang đội ngũ QC.
+
+Phân loại đúng cấp thực chứng theo vùng chạm — **tuyệt đối không dùng Unit Test mock/in-memory để thay thế cho Live E2E khi luồng đụng hạ tầng thật**:
+- **Cấp 1 — Unit / Domain Gate (`skills/code-unit-test`):** Áp dụng cho pure domain logic, validator, calculation, mapper.
+- **Cấp 2 — Live E2E / Integration Gate (`skills/infra-e2e-verification`):** Bắt buộc khi task chạm Worker, Redis Stream/Queue, Background Job, Query Filter phức tạp, Feature Flag, hoặc tái hiện bug production.
 
 ### Bước 2.1: Triệt Tiêu "AI Test Slop" (Anti-Slop Testing Rules)
 - **CẤM:** Viết test chỉ để assert mock gọi hàm nội bộ (ví dụ: `_repo.Received(1).GetById(...)`). Đây là bài test giòn (brittle test), code refactor sạch là test gãy dù logic đúng.
 - **BẮT BUỘC Assert Hộp Đen (Black-Box Assertions):**
   - Assert State biến đổi của Domain Entity (ví dụ: `order.Status.ShouldBe(OrderStatus.Paid)`).
-  - Assert Database thật (hoặc In-memory/Testcontainers): Record có được lưu đúng schema không?
+  - Assert Database thật (hoặc Testcontainers / DB clone cô lập cho E2E; lưu ý In-Memory không thay được SQL constraint, query filter hay stream consumer): Record có được lưu đúng schema không?
   - Assert Outbox Event: Event `OrderPaidIntegrationEvent` có được publish ra outbox table với payload chính xác không?
   - Assert Atomic Rollback: Khi ném Exception, kiểm tra entity không bị mutated dở dang.
+- **Quy tắc riêng cho Cấp 2 (Live E2E — xem chi tiết `skills/infra-e2e-verification/SKILL.md`):**
+  - Cô lập hoàn toàn bằng env vars (`ConnectionStrings`, `RedisStreams__Prefix/Group`, `CacheSettings__InstanceName`), **không sửa `appsettings*.json` trong repo**.
+  - Với bug production: chạy **Before Baseline** trước khi verify **After Fix**.
+  - Áp dụng **3-Way Truth Check**: mọi case E2E chỉ đạt PASS khi khớp đồng thời **(a) Output Stream/API**, **(b) DB Commit thật**, và **(c) Server Log**.
+  - Nếu UI bị khóa SSO ngoài: không giả mạo JWT/bypass auth; verify API/Worker + DB/Log và render báo cáo HTML từ dữ liệu thật ở `scratch/` để chụp ảnh bằng chứng.
 
 ### Bước 2.2: Kiểm Thử Lũy Đẳng & Chống Đua (Idempotency & Race Condition)
 - Gửi 2 request giống hệt nhau cùng lúc (hoặc liên tiếp):
   - Request 1: Thành công, xử lý nghiệp vụ.
   - Request 2: Trả về kết quả của Request 1 hoặc báo `Conflict`, TUYỆT ĐỐI không thực hiện trừ tiền hoặc nhân bản record lần 2.
+- Trên Redis Stream/Queue E2E: dọn DB + `XTRIM MAXLEN 0` trước khi bật worker (tránh *Stale Pending Drain Bug*), và chờ kết quả theo tập `IdempotencyKey`/`CorrelationId` thay vì `XLEN` hay `sleep` cứng.
 
 ### Bước 2.3: Bộ Hồ Sơ Nghiệm Thu Bàn Giao QC (QC Handoff Checklist)
 Xuất bản nội dung nghiệm thu vào `docs/Test/<slug>-test-guide.md` (hoặc nhúng trực tiếp vào hội thoại chat nếu ở chế độ Fast-Track / Rapid-Synapse Mode) với đầy đủ:
@@ -249,6 +264,7 @@ Trước khi chuyển task sang done hoặc đẩy sang QC, Agent tự kiểm tr
 - [ ] Test có rơi vào bẫy Mock Slop không? Đã assert State Entity và DB thật chưa?
 - [ ] Đã có test case cho Lũy đẳng (Idempotency) và Atomic Rollback khi gặp exception chưa?
 - [ ] Toàn bộ test suite đã chạy thật và PASS 100% kèm evidence log chưa?
+- [ ] (Nếu có Live E2E) Đã cô lập DB/Redis prefix qua env vars, đối chiếu 3-Way Truth Check (Stream/API + DB + Log), kiểm tra Feature Flag `true/false`, dọn sạch background tasks và `git status -s` chưa?
 
 Done when: Cả Gate 1 và Gate 2 đều được thực hiện nghiêm ngặt, test suite chạy thật pass 100% và tài liệu QC Handoff sẵn sàng.
 Next step: Bàn giao artifact `docs/Test/<slug>-test-guide.md` cho QC nghiệm thu hoặc chuyển sang phase `report`.

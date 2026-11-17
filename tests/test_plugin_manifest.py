@@ -18,7 +18,10 @@ class PluginManifestTests(unittest.TestCase):
         self.assertIn("description", manifest)
         self.assertEqual(manifest["skills"], "./skills/")
         self.assertEqual(manifest["commands"], "./commands/")
-        self.assertEqual(manifest["agents"], "./agents/")
+        expected_agents = [f"./agents/{p.name}" for p in sorted((ROOT / "agents").glob("*.md"))]
+        self.assertEqual(manifest["agents"], expected_agents)
+        for agent_rel_path in manifest["agents"]:
+            self.assertTrue((ROOT / agent_rel_path).is_file(), agent_rel_path)
         self.assertIsInstance(manifest["keywords"], list)
         self.assertGreater(len(manifest["keywords"]), 0)
 
@@ -137,7 +140,7 @@ class PluginManifestTests(unittest.TestCase):
     def test_all_skills_have_valid_frontmatter_and_content(self) -> None:
         skills_dir = ROOT / "skills"
         skill_files = list(skills_dir.glob("*/SKILL.md"))
-        self.assertEqual(len(skill_files), 40)
+        self.assertEqual(len(skill_files), 41)
 
         for skill_file in skill_files:
             content = skill_file.read_text(encoding="utf-8")
@@ -156,7 +159,7 @@ class PluginManifestTests(unittest.TestCase):
     def test_all_skills_are_indexed_in_skills_routing(self) -> None:
         routing_content = (ROOT / "rules/skills-routing.md").read_text(encoding="utf-8")
         skill_dirs = sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir())
-        self.assertEqual(len(skill_dirs), 40)
+        self.assertEqual(len(skill_dirs), 41)
 
         for skill_name in skill_dirs:
             expected_ref = f"skills/{skill_name}/SKILL.md"

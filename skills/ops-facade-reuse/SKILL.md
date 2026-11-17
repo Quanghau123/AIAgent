@@ -17,6 +17,8 @@ Trước khi áp dụng, tìm lớp facade/shared infrastructure và một consu
 - Không gọi thẳng thư viện/framework bên dưới nếu facade đã wrap sẵn. Ví dụ không gọi Redis/ES/S3/Hangfire/DbContext trực tiếp khi đã có facade/service/extension.
 - Trước khi implement, tìm theo keyword kỹ thuật trong `Infrastructure/Facades`: `Repository`, `Mapping`, `RedisStreams`, `ElasticSearch`, `Cache`, `FileStorage`, `BackgroundJobs`, `Validations`, `Common/Extensions`.
 - Đọc 1-2 file mẫu đang dùng facade trong module gần nhất trước khi viết code.
+- **Kiểm tra thân hàm trước khi gọi (Verify Before Reuse):** Không tái sử dụng mù quáng theo tên hàm/interface; phải đọc implementation thực tế của hàm/facade để soi side-effect, transaction/UoW boundary, tracking, concurrency, nullability và giả định ngầm.
+- **Bắt buộc công bố rủi ro code cũ (Latent Defect Disclosure):** Nếu phát hiện hàm/facade có sẵn đang chứa bug logic hoặc rủi ro tiềm ẩn (không đạt chuẩn an toàn cho luồng mới hoặc có thể gây lỗi cho caller cũ), tuyệt đối không lẳng lặng dùng bừa hoặc tự ý refactor lan ngoài scope; phải ghi nhận rõ trong report cuối task/phase (và thông báo trực tiếp trong chat) gồm: vị trí hàm, vấn đề tiềm ẩn, cách đã tránh/giảm thiểu và khuyến nghị xử lý.
 - Nếu không chắc facade nào là source of truth, dừng ở plan hoặc hỏi user; không tạo implementation song song.
 
 ---
@@ -29,7 +31,8 @@ Khi task chạm hạ tầng, chạy discovery theo thứ tự:
 2. Tìm interface/base/abstract: `I*Service`, `*Base`, `*Wrapper`, `*Mapper`, `*Worker`, `*Storage`, `Startup`.
 3. Tìm extension method: `ApplyFilter`, `ApplySort`, `ApplySearch`, `ToPagedListAsync`, validator/file/query/cache extensions.
 4. Tìm module đang dùng pattern đó để copy cách gọi, không copy nguyên logic nghiệp vụ.
-5. Ghi trong plan/report: facade nào được reuse, file mẫu nào đã đọc, phần nào phải tạo mới và lý do.
+5. Đọc implementation của hàm/extension sắp tái sử dụng để kiểm tra side-effect, edge case, error handling và transaction scope; nếu phát hiện lỗi/rủi ro tiềm ẩn, ghi chú ngay để báo cáo khi bàn giao.
+6. Ghi trong plan/report: facade nào được reuse, file mẫu nào đã đọc, phần nào phải tạo mới và lý do, kèm danh sách vấn đề tiềm ẩn (nếu có) trong code tái sử dụng.
 
 ---
 
@@ -131,11 +134,12 @@ Nếu tạo mới, ưu tiên mở rộng layer facade/shared infrastructure thay
 - [ ] Đã tìm `Infrastructure/Facades` theo concern liên quan.
 - [ ] Đã đọc interface/base/abstract/extension tương ứng.
 - [ ] Đã đọc ít nhất 1 service/worker/module mẫu đang dùng facade.
+- [ ] Đã đọc implementation của hàm/facade tái sử dụng (kiểm tra side-effect, transaction, edge case) thay vì gọi theo tên hàm.
 - [ ] Code mới gọi lại/kế thừa facade thay vì tự wrap framework.
 - [ ] Không inject `DbContext`, Redis `IDatabase`, ES client, S3 client, Hangfire config trực tiếp nếu đã có facade phù hợp.
 - [ ] Query/filter/search/page dùng extension chain có sẵn.
 - [ ] Mapping dùng AutoMapper/ProjectTo convention nếu repo đang dùng.
-- [ ] Plan/report ghi rõ facade reused và lý do tạo mới nếu có.
+- [ ] Plan/report ghi rõ facade reused, lý do tạo mới (nếu có) và các bug/rủi ro tiềm ẩn phát hiện trong hàm cũ tái sử dụng (hoặc xác nhận không có).
 
 ---
 

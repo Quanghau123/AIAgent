@@ -82,7 +82,7 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
    - Trước khi sửa code: `aiagent-test-crafting` (Gate 1) kích hoạt **Adaptive Latency Reflex**:
      - *Full-Scan Mode (Nhánh 1, 2, 4)*: Quét blast radius qua LSP và rào 6 chiều nghiệp vụ $\rightarrow$ `code-unit-test` viết test focused theo ma trận.
      - *Rapid-Synapse Mode (Fast-Track/Hotfix)*: Quét nhanh callers (≤ 30s) + viết 1 test tái hiện lỗi (Red), zero-doc footprint.
-   - Sau khi code xong: `aiagent-test-crafting` (Gate 2) xác minh thực chứng (Black-box state mutation) $\rightarrow$ kích hoạt **Mechanical Enforcement Gate** khóa cứng chuyển tiếp sang `flow-test-guide-output` nếu thiếu log thực chứng.
+   - Sau khi code xong: `aiagent-test-crafting` (Gate 2) xác minh thực chứng (Unit/Domain qua `code-unit-test` và Live E2E qua `infra-e2e-verification` khi đụng Worker/Stream/DB thật) $\rightarrow$ kích hoạt **Mechanical Enforcement Gate** khóa cứng chuyển tiếp sang `flow-test-guide-output` nếu thiếu log thực chứng.
    - **Bidirectional Feedback Loop**: `aiagent-review` khi phát hiện defect Critical/High lập tức kích hoạt `aiagent-test-crafting` sinh testcase phản chứng thực tế $\rightarrow$ `flow-delivery-report` xuất bản kết quả cuối cùng.
 
 ## Danh Sách Skills
@@ -129,6 +129,7 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 - `skills/infra-logging/SKILL.md` — Structured logging, levels, correlation, sensitive data hygiene.
 - `skills/infra-mqtt/SKILL.md` — MQTT wrapper/subscriber, topic routing, QoS, reconnect.
 - `skills/infra-dotnet-build-recovery/SKILL.md` — Xử lý `dotnet build/test` lỗi lock `bin/obj`, MSBuild server, compiler server, generated files.
+- `skills/infra-e2e-verification/SKILL.md` — Kiểm thử E2E thực chiến trên DB clone, Redis Streams, Workers, Brokers cô lập bằng env vars, đối chiếu 3-Way Truth Check và cleanup hậu kiểm.
 
 ### Requirements, Plans, Artifacts
 

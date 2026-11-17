@@ -93,6 +93,14 @@ Ví dụ: `docs/report/media-owner-create-delivery-report-YYYY-MM-DD.md`.
 |---|---|---|---|---|
 | `<risk hoặc N/A>` | `<module/API/job/downstream>` | `<Low/Medium/High>` | `<nguồn/code/test hoặc Chưa xác minh>` | `<mitigation>` |
 
+### Cảnh Báo Hàm / Logic Tái Sử Dụng Có Vấn Đề Tiềm Ẩn (Reused Code Latent Issues)
+
+Ghi nhận các hàm/helper/facade có sẵn đã đọc để tái sử dụng nhưng phát hiện bug logic hoặc rủi ro tiềm ẩn (nhằm tránh dùng mù quáng hoặc bỏ sót lỗi ở caller cũ/mới).
+
+| File / Class / Method | Vấn đề tiềm ẩn / Bug logic phát hiện | Phạm vi ảnh hưởng (Caller mới & cũ) | Trạng thái xử lý | Khuyến nghị tiếp theo |
+|---|---|---|---|---|
+| `<path::Method hoặc N/A>` | `<mô tả bug/side-effect/edge-case>` | `<caller bị ảnh hưởng>` | `<Đã bọc guard / Tránh gọi / Chưa sửa (ngoài scope)>` | `<mở task bugfix / review lại>` |
+
 ## 11. Artifact Liên Quan Đã Cập Nhật
 
 | Artifact | Path | Trạng thái | Ghi chú |
