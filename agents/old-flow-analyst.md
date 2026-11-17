@@ -5,7 +5,7 @@ description: >
   trace flow cũ, phân tích luồng thực thi, onboarding flow hiện có, hoặc debug flow bằng
   cách lần call chain theo code thật. Agent này đọc code, trace flow, và có thể ghi output
   vào docs/old_flows/ — KHÔNG viết requirement, KHÔNG lên plan, KHÔNG implement code.
-tools: Read, Glob, Grep, Write, Edit
+tools: [Read, Glob, Grep, Write, Edit]
 permissionMode: default
 skills:
   - flow-old-flow-analysis

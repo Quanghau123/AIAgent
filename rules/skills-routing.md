@@ -1,4 +1,5 @@
 ---
+trigger: always_on
 description: Index of all available project skills and when to load them
 ---
 

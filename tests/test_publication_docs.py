@@ -49,6 +49,8 @@ class PublicationDocumentationTests(unittest.TestCase):
         for section in (
             "Codex",
             "Claude Code",
+            "Antigravity",
+            "agy plugin install",
             "version pin",
             "diff",
             "rollback",
@@ -59,6 +61,8 @@ class PublicationDocumentationTests(unittest.TestCase):
             "scripts/sync_plugin_version.py",
         ):
             self.assertIn(section, readme)
+        self.assertIn("Antigravity", quickstart)
+        self.assertIn("agy plugin install", quickstart)
         self.assertIn("aiagent-fast", quickstart)
         self.assertIn("aiagent-test-crafting", quickstart)
         self.assertIn("40", quickstart)

@@ -5,7 +5,7 @@ description: >
   yêu cầu mới, hoặc mô tả vấn đề cần giải quyết mà còn mơ hồ và cần làm rõ trước
   khi lên plan. Agent này sẽ làm rõ yêu cầu, đặt câu hỏi đào sâu, và ghi output
   ra file — KHÔNG lên plan, KHÔNG implement.
-tools: Read, Glob, Grep, Write, Edit
+tools: [Read, Glob, Grep, Write, Edit]
 permissionMode: default
 skills:
   - flow-requirements-elicitation

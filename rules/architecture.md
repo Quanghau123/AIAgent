@@ -1,4 +1,5 @@
 ﻿---
+trigger: model_decision
 description: Layer structure, dependency rules, module organization, cross-module communication, exception/response pattern, async rules, and core architecture conventions for <ProjectName>
 ---
 

@@ -30,6 +30,17 @@ class PluginManifestTests(unittest.TestCase):
         self.assertEqual(claude_manifest["version"], codex_manifest["version"])
         self.assertEqual(claude_manifest["skills"], codex_manifest["skills"])
 
+    def test_antigravity_plugin_manifest_is_valid_and_synchronized(self) -> None:
+        claude_manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        antigravity_manifest = json.loads((ROOT / ".antigravity-plugin/plugin.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(claude_manifest["name"], antigravity_manifest["name"])
+        self.assertEqual(claude_manifest["version"], antigravity_manifest["version"])
+        self.assertIn("description", antigravity_manifest)
+        self.assertIn("logo", antigravity_manifest)
+        self.assertTrue((ROOT / antigravity_manifest["logo"]).is_file())
+        self.assertLessEqual(len(antigravity_manifest.get("suggestedPrompts", [])), 3)
+
     def test_manifest_version_synchronized_with_changelog(self) -> None:
         manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -101,6 +112,27 @@ class PluginManifestTests(unittest.TestCase):
             self.assertIn("name:", frontmatter_text, f"{agent_name} missing name in frontmatter")
             self.assertIn("description:", frontmatter_text, f"{agent_name} missing description in frontmatter")
             self.assertIn("tools:", frontmatter_text, f"{agent_name} missing tools in frontmatter")
+            self.assertRegex(
+                frontmatter_text,
+                r"(?m)^tools:\s*\[.+\]",
+                f"{agent_name} tools must be a YAML list for Antigravity compatibility",
+            )
+
+    def test_all_rules_have_valid_antigravity_triggers(self) -> None:
+        rules_dir = ROOT / "rules"
+        self.assertTrue(rules_dir.is_dir())
+        self.assertTrue((rules_dir / "AGENTS.md").is_file())
+
+        valid_triggers = {"always_on", "model_decision", "glob", "manual"}
+        for rule_file in sorted(rules_dir.glob("*.md")):
+            if rule_file.name == "AGENTS.md":
+                continue
+            content = rule_file.read_text(encoding="utf-8-sig")
+            self.assertTrue(content.startswith("---"), f"{rule_file.name} missing frontmatter start")
+            trigger_match = re.search(r"(?m)^trigger:\s*(\S+)", content)
+            self.assertIsNotNone(trigger_match, f"{rule_file.name} missing trigger in frontmatter")
+            assert trigger_match is not None
+            self.assertIn(trigger_match.group(1), valid_triggers, f"{rule_file.name} invalid trigger")
 
     def test_all_skills_have_valid_frontmatter_and_content(self) -> None:
         skills_dir = ROOT / "skills"

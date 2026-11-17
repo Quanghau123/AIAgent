@@ -5,6 +5,7 @@ Single Source of Truth: CHANGELOG.md top heading.
 Target manifests:
   - .claude-plugin/plugin.json
   - .codex-plugin/plugin.json
+  - .antigravity-plugin/plugin.json
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ CHANGELOG_VERSION_PATTERN = re.compile(r"^##\s*\[?(\d+\.\d+\.\d+)\]?", re.MULTIL
 RELATIVE_MANIFEST_PATHS = (
     Path(".claude-plugin/plugin.json"),
     Path(".codex-plugin/plugin.json"),
+    Path(".antigravity-plugin/plugin.json"),
 )
 
 
@@ -96,7 +98,7 @@ def sync_manifests(repo_root: Path) -> tuple[str, list[str]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Synchronize .claude-plugin/plugin.json and .codex-plugin/plugin.json from CHANGELOG.md."
+        description="Synchronize .claude-plugin/plugin.json, .codex-plugin/plugin.json, and .antigravity-plugin/plugin.json from CHANGELOG.md."
     )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(

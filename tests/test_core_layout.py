@@ -56,11 +56,33 @@ class CoreLayoutTests(unittest.TestCase):
         self.assertEqual(manifest["skills"], "./skills/")
         self.assertEqual(marketplace["plugins"][0]["source"], "./")
 
+    def test_antigravity_adapter_references_valid_assets_and_allowed_fields(self) -> None:
+        manifest_path = ROOT / ".antigravity-plugin/plugin.json"
+        self.assertTrue(manifest_path.is_file())
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+        allowed_fields = {
+            "name",
+            "displayName",
+            "version",
+            "description",
+            "logo",
+            "author",
+            "homepage",
+            "repository",
+            "suggestedPrompts",
+            "disabled",
+        }
+        self.assertEqual(manifest["name"], "aiagent")
+        self.assertTrue(set(manifest.keys()).issubset(allowed_fields))
+        self.assertTrue((ROOT / manifest["logo"]).is_file(), manifest["logo"])
+
     def test_host_adapters_are_thin_and_do_not_reference_local_runtime(self) -> None:
         adapter_files = (
             ROOT / ".claude-plugin/plugin.json",
             ROOT / ".claude-plugin/marketplace.json",
             ROOT / ".codex-plugin/plugin.json",
+            ROOT / ".antigravity-plugin/plugin.json",
             ROOT / ".agents/plugins/marketplace.json",
         )
         prohibited = (".claude/plugins/cache/", "C:\\", "D:\\", "../", "hooks")

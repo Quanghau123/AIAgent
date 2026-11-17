@@ -22,7 +22,7 @@ description: >
   KHI KHÔNG CHẮC: nếu request có khả năng là feature request, planning task,
   cập nhật requirement, hoặc execution flow analysis — luôn spawn agent này trước.
   Không tự đánh giá và làm thẳng.
-tools: Read, Glob
+tools: [Read, Glob]
 permissionMode: plan
 memory: project
 ---

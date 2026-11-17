@@ -11,6 +11,7 @@ Khởi tạo và cấu hình nhanh môi trường làm việc cho AIAgent trong 
 
 - **Trên Codex**: Gõ `$aiagent:aiagent-setup` hoặc `Cấu hình aiagent cho dự án này`.
 - **Trên Claude Code**: Gõ `/aiagent:aiagent-setup` (hoặc dạng ngắn `/aiagent-setup`).
+- **Trên Antigravity**: Gõ `/aiagent-setup` hoặc `Dùng skill aiagent-setup cho dự án này`.
 
 ## Các bước thực hiện
 

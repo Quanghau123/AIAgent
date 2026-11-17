@@ -170,7 +170,7 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 
 ### 🌿 Nhánh 6: KHẢO SÁT / SPIKE / TƯ VẤN KỸ THUẬT (Exploration / Advisory)
 - **Dấu hiệu**: Hỏi đáp kiến trúc, khảo sát luồng code hiện có, đánh giá tính khả thi, so sánh phương án/thư viện, rà soát rủi ro tiềm ẩn.
-- **Tài liệu đọc**: BẮT BUỘC nạp bộ tứ luật nền từ Plugin Core (`${CLAUDE_PLUGIN_ROOT}/AGENTS.md`, `${CLAUDE_PLUGIN_ROOT}/FLOW.md`, `${CLAUDE_PLUGIN_ROOT}/CODEX.md`, `${CLAUDE_PLUGIN_ROOT}/rules/skills-routing.md`). CẤM đọc file luật nền ở repository đích.
+- **Tài liệu đọc**: BẮT BUỘC nạp bộ tứ luật nền từ Plugin Core (`${CLAUDE_PLUGIN_ROOT}` trên Claude Code, hoặc thư mục gốc của plugin `aiagent` trên Codex/Antigravity: `AGENTS.md`, `FLOW.md`, `CODEX.md`, `rules/skills-routing.md`). CẤM đọc file luật nền ở repository đích.
 - **Vòng đời thực thi tuần tự 6 bước (The 6-Step Sequential Pipeline)**.
 
   1. *Bước 1 — Project Discovery*. BẮT BUỘC nạp `skills/ops-project-discovery` để quét và nhận diện cấu trúc repository (framework, modules, layers) qua LSP/CLI trước khi đi sâu vào code.
@@ -184,7 +184,7 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 
 ### ⚡ Làn Khẩn Cấp: FAST-TRACK / EXPRESS LANE (`skills/aiagent-fast`)
 - **Dấu hiệu**: Task khẩn cấp, hotfix sự cố production/staging, micro-feature gấp, logic nhỏ cục bộ, prototype cần code ngay.
-- **Kích hoạt**: Gọi `$aiagent:aiagent-fast <task>` trên Codex hoặc `/aiagent:aiagent-fast <task>` trên Claude Code.
+- **Kích hoạt**: Gọi `$aiagent:aiagent-fast <task>` trên Codex, `/aiagent:aiagent-fast <task>` trên Claude Code, hoặc `/aiagent-fast <task>` (hay gọi skill `aiagent-fast`) trên Antigravity.
 - **Tài liệu đọc**: Mã nguồn trực tiếp tại điểm sửa và callers qua LSP.
 - **Vòng đời thực thi**:
   1. *Scope & Guardrail Triage*: Cô lập 1-3 file mục tiêu. Nếu task chạm > 3 module hoặc đổi kiến trúc/DB lớn thì cảnh báo người dùng và đề xuất chuyển `aiagent-flow`.

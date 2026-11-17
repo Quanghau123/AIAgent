@@ -1,0 +1,19 @@
+{
+  "name": "aiagent",
+  "displayName": "AIAgent",
+  "version": "0.1.2",
+  "description": "Portable engineering skills and workflow templates for Codex, Claude Code, and Antigravity.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "AIAgent"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Quanghau123/AIAgent.git"
+  },
+  "suggestedPrompts": [
+    "Use aiagent-flow to design and implement a new feature",
+    "Use aiagent-fast for a surgical hotfix with verification",
+    "Use aiagent-review to run a 5-dimension read-only code audit"
+  ]
+}

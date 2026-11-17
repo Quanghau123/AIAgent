@@ -1,4 +1,5 @@
 ---
+trigger: model_decision
 description: Quy ước coding cho đặt tên, Request/Parameters, method naming, message keys, XML doc comments, validation, tổ chức folder module, và quy tắc mỗi file một class cho <ProjectName>. Không bao gồm DI, controller, code-repository, mapping, hoặc EF Core nếu các phần đó đã có rule/skill riêng.
 ---
 

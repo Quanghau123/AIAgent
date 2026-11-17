@@ -11,15 +11,16 @@ Skill điều phối và định tuyến toàn trình theo cây quyết định 
 
 - **Trên Codex**: Gõ `$aiagent:aiagent-flow <yêu cầu>` hoặc `Dùng aiagent flow để <yêu cầu>`.
 - **Trên Claude Code**: Gõ `/aiagent:aiagent-flow <yêu cầu>` (hoặc dạng ngắn `/aiagent-flow <yêu cầu>`).
+- **Trên Antigravity**: Gõ `/aiagent-flow <yêu cầu>` (hoặc `Dùng skill aiagent-flow để <yêu cầu>`).
 
 ## Quy trình xử lý
 
 ### Bước 1 — Nạp bộ tứ luật nền từ Plugin Core (Canonical Plugin Core Loading)
-BẮT BUỘC đọc trực tiếp từ thư mục gốc của plugin (`${CLAUDE_PLUGIN_ROOT}` hoặc package root):
-1. `${CLAUDE_PLUGIN_ROOT}/AGENTS.md` (Luật nền bất biến, Full Execution Autonomy & Neural Handoff Enforcement).
-2. `${CLAUDE_PLUGIN_ROOT}/FLOW.md` (Cây phân nhánh 6 quyết định & các chuỗi chuyển giao tuần tự).
-3. `${CLAUDE_PLUGIN_ROOT}/CODEX.md` (Chuẩn mực coding & kiến trúc chung).
-4. `${CLAUDE_PLUGIN_ROOT}/rules/skills-routing.md` (Ma trận nơ-ron dẫn truyền).
+BẮT BUỘC đọc trực tiếp từ thư mục gốc của plugin (`${CLAUDE_PLUGIN_ROOT}` trên Claude Code, hoặc `../../` tính từ file `SKILL.md` này trên Codex / Antigravity):
+1. `<plugin-root>/AGENTS.md` (Luật nền bất biến, Full Execution Autonomy & Neural Handoff Enforcement).
+2. `<plugin-root>/FLOW.md` (Cây phân nhánh 6 quyết định & các chuỗi chuyển giao tuần tự).
+3. `<plugin-root>/CODEX.md` (Chuẩn mực coding & kiến trúc chung).
+4. `<plugin-root>/rules/skills-routing.md` (Ma trận nơ-ron dẫn truyền).
 
 *CẤM nạp các file này tại repository đích của người dùng để tránh tình trạng file rỗng, thiếu sót hoặc sai lệch quy tắc.*
 
@@ -33,7 +34,7 @@ BẮT BUỘC đọc trực tiếp từ thư mục gốc của plugin (`${CLAUDE_
 - **Nhánh 6: Khảo sát & Spike / Tư vấn** (Tuần tự: `ops-project-discovery` $\rightarrow$ `flow-old-flow-analysis` $\rightarrow$ `ops-solution-design` $\rightarrow$ chuyển giao `aiagent-review` 5 chiều nếu có rủi ro/soát lỗi $\rightarrow$ chạy PoC testcase thực chứng nếu có lỗi High/Critical $\rightarrow$ Chat Report).
 
 ### Bước 3 — Thực thi theo ma trận Neural Handoff
-Tự động nạp các skill kỹ thuật liên quan từ `${CLAUDE_PLUGIN_ROOT}/skills/<skill-name>/SKILL.md` theo đúng chặng chuyển giao nơ-ron quy định trong `rules/skills-routing.md`.
+Tự động nạp các skill kỹ thuật liên quan từ `<plugin-root>/skills/<skill-name>/SKILL.md` (`../<skill-name>/SKILL.md` tính từ skill hiện tại hoặc `${CLAUDE_PLUGIN_ROOT}/skills/<skill-name>/SKILL.md`) theo đúng chặng chuyển giao nơ-ron quy định trong `rules/skills-routing.md`.
 
 ## Done when:
 - Yêu cầu đã được phân loại chính xác vào 1 trong 6 nhánh và hoàn thành đầy đủ các bước tuần tự trong nhánh đó.

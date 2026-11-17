@@ -4,7 +4,7 @@ description: >
   Agent implement để viết code theo plan đã được user review và annotate.
   Dùng khi user cung cấp đường dẫn file plan và yêu cầu implement. Thực thi các
   phase theo đúng thứ tự và cập nhật checklist sau mỗi phase thành công.
-tools: Read, Write, Edit, Bash, Glob, Grep
+tools: [Read, Write, Edit, Bash, Glob, Grep]
 skills:
   - code-clean-pragmatic
   - ops-project-discovery

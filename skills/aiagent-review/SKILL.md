@@ -11,6 +11,7 @@ Skill rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế đ�
 
 - **Trên Codex**: Gõ `$aiagent:aiagent-review [phạm vi]` hoặc `Chạy aiagent review trên git diff`.
 - **Trên Claude Code**: Gõ `/aiagent:aiagent-review [phạm vi]` (hoặc dạng ngắn `/aiagent-review [phạm vi]`).
+- **Trên Antigravity**: Gõ `/aiagent-review [phạm vi]` hoặc `Dùng skill aiagent-review trên git diff`.
 
 ## Quy trình rà soát
 

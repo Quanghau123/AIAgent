@@ -1,6 +1,6 @@
 # AIAgent - Bộ Kỹ Năng Kỹ Thuật & Workflow Đa Nền Tảng
 
-AIAgent là bộ giải pháp toàn diện bao gồm kỹ năng kỹ thuật, quy tắc kiến trúc, agent chuyên trách và công cụ phân phối luồng công việc cho **Codex** và **Claude Code**. Cả hai nền tảng cùng nạp chung một lõi tri thức tại `skills/`; các adapter của từng nền tảng chỉ đóng vai trò khai báo giao tiếp mỏng.
+AIAgent là bộ giải pháp toàn diện bao gồm kỹ năng kỹ thuật, quy tắc kiến trúc, agent chuyên trách và công cụ phân phối luồng công việc cho **Codex**, **Claude Code** và **Antigravity**. Cả ba nền tảng cùng nạp chung một lõi tri thức tại `skills/`, `rules/` và `agents/`; các adapter của từng nền tảng chỉ đóng vai trò khai báo giao tiếp mỏng.
 
 ---
 
@@ -197,6 +197,20 @@ codex plugin add aiagent@aiagent
 
 *(Lệnh này tải marketplace và cài đặt plugin `aiagent` vào cache người dùng tại `~/.codex/plugins/cache/`, áp dụng cho toàn bộ workspace).*
 
+#### Trên Antigravity:
+
+Cài đặt trực tiếp qua `agy` CLI từ GitHub hoặc thư mục local đã clone:
+
+```bash
+# Cài từ GitHub repository
+agy plugin install https://github.com/Quanghau123/AIAgent
+
+# Hoặc cài từ thư mục local đã clone
+agy plugin install /path/to/AIAgent
+```
+
+*(Sau khi cài, plugin hiển thị trong mục **Customizations > Installed** trên Antigravity App để bật/tắt hoặc quản lý).*
+
 ---
 
 ### 4.2. Cài Đặt Riêng Lẻ Cho Từng Dự Án (Project Level)
@@ -213,6 +227,14 @@ codex plugin add aiagent@aiagent
     "plugins": [{ "name": "aiagent", "source": { "type": "git", "url": "https://github.com/Quanghau123/AIAgent.git" } }]
   }
   ```
+- **Antigravity**: Clone plugin vào thư mục chia sẻ trong repo (ví dụ `tools/plugins/`) rồi khai báo trong `.agents/plugins.json` của workspace (hoặc đặt trực tiếp tại `.agents/plugins/aiagent/`):
+  ```json
+  {
+    "entries": [
+      { "path": "tools/plugins" }
+    ]
+  }
+  ```
 
 ---
 
@@ -224,11 +246,12 @@ Luôn ghim mã release tag hoặc commit hash cố định (`version pin`) trong
 
 ## 5. Hướng Dẫn Sử Dụng (Usage Guide)
 
-AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude Code và Codex.
+AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude Code, Codex và Antigravity.
 
-> **Lưu ý cú pháp giữa 2 nền tảng**:
+> **Lưu ý cú pháp giữa các nền tảng**:
 > - **Trên Claude Code**: Kích hoạt bằng dấu `/` kèm tiền tố plugin `aiagent:` (ví dụ: `/aiagent:aiagent-flow` hoặc dạng ngắn `/aiagent-flow`, gọi trực tiếp skill kỹ thuật: `/aiagent:code-ef-core`).
 > - **Trên Codex**: Kích hoạt bằng dấu `$` (ví dụ: `$aiagent:aiagent-flow` hoặc `$aiagent:code-ef-core`). Bạn cũng có thể yêu cầu bằng ngôn ngữ tự nhiên: *"Dùng aiagent flow để..."*, *"Rà soát code theo chuẩn aiagent-review..."*. Dấu `/` trong Codex là menu lệnh hệ thống của client.
+> - **Trên Antigravity**: Kích hoạt skill bằng dấu `/` (ví dụ: `/aiagent-flow`, `/aiagent-fast`, `/aiagent-review`, `/aiagent-test-crafting`, `/aiagent-setup`) hoặc nhắc trực tiếp tên skill trong prompt (ví dụ: *"Dùng skill aiagent-flow để..."*). Các rules (`rules/AGENTS.md`, `rules/skills-routing.md`) và 5 subagents (`agents/*.md`) tự động được nạp cùng plugin.
 
 ---
 
@@ -377,6 +400,15 @@ Khi repository AIAgent có các tính năng hoặc cải tiến mới được p
    codex plugin add aiagent@aiagent
    ```
 
+#### Trên Antigravity:
+
+Cài đặt lại từ repo hoặc thư mục mới nhất để cập nhật bundle:
+
+```bash
+agy plugin install https://github.com/Quanghau123/AIAgent
+agy plugin list
+```
+
 #### Hoàn tác an toàn (rollback):
 
 Khi cần quay về phiên bản cũ, chỉ cần chỉ định release tag hoặc commit hash cố định (`version pin`) trong cấu hình để đưa plugin về bản ổn định mà không ảnh hưởng tới mã nguồn dự án. Lệnh diff và đối soát được quản lý an toàn qua Git.
@@ -387,18 +419,19 @@ Khi cần quay về phiên bản cũ, chỉ cần chỉ định release tag ho�
 
 - **Thư viện tham khảo kỹ thuật**: Các hướng dẫn xử lý sự cố Git, .NET, EF Core và PostgreSQL được lưu trữ tại [developer reference library](docs/references/README.md).
 - **Chính sách dữ liệu công khai**: Kho lưu trữ này tuân thủ nghiêm ngặt [public data policy](docs/PUBLIC_DATA_POLICY.md), không chứa secret, thông tin nội bộ hay đường dẫn máy cục bộ.
-- **Quy trình phát hành & đồng bộ phiên bản**: `CHANGELOG.md` là Single Source of Truth cho phiên bản release. Phiên bản chỉ được nâng khi có bản phát hành mới có chủ đích. Trước khi release, chạy script đồng bộ tự động để cập nhật manifest (`.claude-plugin/plugin.json` và `.codex-plugin/plugin.json`):
+- **Quy trình phát hành & đồng bộ phiên bản**: `CHANGELOG.md` là Single Source of Truth cho phiên bản release. Phiên bản chỉ được nâng khi có bản phát hành mới có chủ đích. Trước khi release, chạy script đồng bộ tự động để cập nhật manifest (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` và `.antigravity-plugin/plugin.json`):
   ```bash
   # Kiểm tra đồng bộ trước khi phát hành
   python scripts/sync_plugin_version.py --check
 
-  # Đồng bộ phiên bản sang cả hai manifest
+  # Đồng bộ phiên bản sang tất cả manifest
   python scripts/sync_plugin_version.py
   ```
 - **Kiểm thử tự động**:
 
 ```bash
 python -m unittest discover -s tests -p "test_*.py"
+agy plugin validate .
 claude plugin validate .
 ```
 

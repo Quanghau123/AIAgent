@@ -8,6 +8,7 @@ Install a pinned AIAgent release with the host-specific workflow described in `R
 
 - On Claude Code: `/aiagent:aiagent-setup` (or `/aiagent-setup`)
 - On Codex: `$aiagent:aiagent-setup`
+- On Antigravity: `/aiagent-setup` (or invoke skill `aiagent-setup`)
 
 The setup workflow inspects the target repository structure, detects base classes and frameworks, and configures project binding in `rules/architecture.md` without overwriting existing custom configurations.
 

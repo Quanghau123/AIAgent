@@ -22,6 +22,14 @@ Cài đặt 1 lần duy nhất trên máy, mở bất kỳ thư mục dự án n
   ```
   *(Cài đặt trực tiếp vào hệ thống Codex trên máy, tự động kích hoạt cho mọi dự án).*
 
+- **Trên Antigravity**:
+  ```bash
+  agy plugin install https://github.com/Quanghau123/AIAgent
+  # Hoặc từ bản clone local:
+  agy plugin install /path/to/AIAgent
+  ```
+  *(Cài đặt plugin trực tiếp vào Antigravity; có thể bật/tắt tại **Customizations > Installed** hoặc kiểm tra với `agy plugin list`).*
+
 ---
 
 ### Lựa chọn B: Cài đặt Riêng lẻ Cho Từng Dự Án (Project Level)
@@ -45,12 +53,22 @@ Cài đặt 1 lần duy nhất trên máy, mở bất kỳ thư mục dự án n
   }
   ```
 
+- **Trên Antigravity**:
+  Đặt plugin tại `.agents/plugins/aiagent/` trong workspace hoặc khai báo đường dẫn thư mục chứa plugin trong `.agents/plugins.json`:
+  ```json
+  {
+    "entries": [
+      { "path": "tools/plugins" }
+    ]
+  }
+  ```
+
 ---
 
 ## 2. Nguyên Tắc Cấp Quyền & Tự Chủ Thực Thi (Full Autonomy)
 
 Trong hệ sinh thái AIAgent:
-- **Toàn quyền thực thi công cụ**: Cả Codex và Claude Code đều được tự chủ đọc, sửa, chạy CLI (`dotnet build`, `dotnet test`, `git`) mà không cần hỏi xin quyền.
+- **Toàn quyền thực thi công cụ**: Cả Codex, Claude Code và Antigravity đều được tự chủ đọc, sửa, chạy CLI (`dotnet build`, `dotnet test`, `git`) mà không cần hỏi xin quyền.
 - **Chỉ dừng lại hỏi khi nào?**: Agent chỉ hỏi khi gặp điểm mờ nghiệp vụ, rủi ro vận hành hoặc tại cổng duyệt kế hoạch.
 - **Cấu hình bypass popup xin quyền trên Claude Code**: Tạo file `.claude/settings.json` trong thư mục dự án với cấu hình cho phép tự động:
 
@@ -83,11 +101,12 @@ AIAgent là bộ kỹ năng di động (Portable). Để Agent viết code chu�
 
 ---
 
-## 4. Cách Sử Dụng: Trên Claude Code (Dấu `/`) vs Trên Codex (Dấu `$`)
+## 4. Cách Sử Dụng: Claude Code (`/`) vs Codex (`$`) vs Antigravity (`/`)
 
 Mỗi nền tảng có cơ chế gọi skill khác nhau:
 - **Claude Code**: Dùng dấu `/` để mở menu lệnh và kỹ năng. Lệnh chuẩn là `/aiagent:<tên-lệnh>` (ví dụ: `/aiagent:aiagent-flow`), một số môi trường hỗ trợ dạng viết tắt `/aiagent-flow`.
 - **Codex**: Dùng dấu `$` để mở menu skill (dấu `/` trên Codex dành riêng cho lệnh hệ thống client). Bạn cũng có thể yêu cầu bằng ngôn ngữ tự nhiên.
+- **Antigravity**: Dùng dấu `/` để gọi skill (ví dụ: `/aiagent-flow`, `/aiagent-fast`, `/aiagent-review`) hoặc nhắc trực tiếp tên skill bằng ngôn ngữ tự nhiên. Các rules (`rules/AGENTS.md`, `rules/skills-routing.md`) và 5 subagents (`agents/*.md`) tự động được nạp khi plugin đang bật.
 
 ---
 
@@ -153,6 +172,12 @@ claude plugin update aiagent --scope user
 ```bash
 codex plugin marketplace upgrade aiagent
 codex plugin add aiagent@aiagent
+```
+
+### Trên Antigravity:
+```bash
+agy plugin install https://github.com/Quanghau123/AIAgent
+agy plugin validate /path/to/AIAgent
 ```
 
 ---

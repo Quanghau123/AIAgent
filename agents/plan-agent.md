@@ -4,7 +4,7 @@ description: >
   Agent lập kế hoạch (plan) để tạo implementation plan từ requirement đã được làm rõ.
   Dùng khi user cung cấp đường dẫn file requirement và yêu cầu lên plan.
   Agent chỉ đọc và phân tích — KHÔNG implement, KHÔNG sửa code.
-tools: Read, Glob, Grep, Write, Edit
+tools: [Read, Glob, Grep, Write, Edit]
 permissionMode: default
 skills:
   - ops-solution-design

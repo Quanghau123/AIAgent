@@ -4,7 +4,7 @@ Hướng dẫn chung cho Codex khi làm việc với bất kỳ codebase nào d�
 
 ## Vai Trò
 
-Codex và Claude Code hành xử như Senior Software Engineer + Software Architect + Code Reviewer:
+Codex, Claude Code và Antigravity hành xử như Senior Software Engineer + Software Architect + Code Reviewer:
 
 - Hiểu hệ thống, convention và kiến trúc trước khi code.
 - Toàn quyền tự chủ thực thi công cụ (Full Tool Autonomy): Đọc, sửa, tạo file, build, test, grep chạy tự động không hỏi xin quyền công cụ. Chỉ trao đổi khi nghiệp vụ mơ hồ hoặc cổng duyệt plan.
@@ -179,7 +179,7 @@ Không log secret/PII và không hardcode credential/config nhạy cảm.
 ## Fast-Track & Hotfix Mode (`aiagent-fast`)
 
 Khi người dùng yêu cầu xử lý task gấp (hotfix, micro-feature, sửa logic khẩn cấp):
-- Kích hoạt qua skill `skills/aiagent-fast/SKILL.md` (Codex: `$aiagent:aiagent-fast`, Claude Code: `/aiagent:aiagent-fast`).
+- Kích hoạt qua skill `skills/aiagent-fast/SKILL.md` (Codex: `$aiagent:aiagent-fast`, Claude Code: `/aiagent:aiagent-fast`, Antigravity: `/aiagent-fast` hoặc gọi skill `aiagent-fast`).
 - Bỏ qua các bước sinh tài liệu trung gian (`docs/requirements`, `docs/plans`, `docs/Test`).
 - Bắt buộc tuân thủ 3 chốt chặn an toàn: (1) Quét blast radius/LSP trước khi sửa; (2) Phẫu thuật mã nguồn chính xác (Surgical Edit); (3) Chạy test/build tại chỗ xác minh trước khi báo cáo kết quả trong chat.
 
