@@ -58,7 +58,8 @@ class PublicationDocumentationTests(unittest.TestCase):
             "aiagent-fast",
             "aiagent-test-crafting",
             "infra-e2e-verification",
-            "41",
+            "flow-onboard",
+            "42",
             "scripts/sync_plugin_version.py",
         ):
             self.assertIn(section, readme)
@@ -66,7 +67,7 @@ class PublicationDocumentationTests(unittest.TestCase):
         self.assertIn("agy plugin install", quickstart)
         self.assertIn("aiagent-fast", quickstart)
         self.assertIn("aiagent-test-crafting", quickstart)
-        self.assertIn("41", quickstart)
+        self.assertIn("42", quickstart)
         self.assertIn("0.1.0", changelog)
         self.assertIn("MIT License", license_text)
         self.assertIn("must not include", public_data_policy)

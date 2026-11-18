@@ -28,6 +28,7 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
 - Dynamic 6-branch routing: tham khảo `FLOW.md` để chọn đúng nhánh làm việc phù hợp.
 - Specialized templates: dùng `template-delta-spec.md` cho mở rộng nhỏ, `template-bugfix-rca.md` cho sửa lỗi và `template-review-report.md` cho code review.
 - Behavior change: nếu flow thay đổi, đọc `flow-new-flow-output`, `flow-test-guide-output`, `flow-delivery-report` để cập nhật artifact.
+- Visual explainer / onboarding: khi user muốn giải trình trực quan, tóm tắt luồng/sự cố RCA/quy tắc nghiệp vụ thành trang HTML tương tác (hoặc slide/story dễ hiểu cho PM, BA, QC, khách hàng, người mới), đọc `flow-onboard`.
 - Humanize: nếu user muốn câu trả lời tự nhiên/bớt AI/bớt robotic, đọc `flow-humanizer`, trừ khi output là code hoặc artifact format cứng.
 
 ## Mạng Lưới Dẫn Truyền Liên Kết Giữa Các Tầng (The Neural Handoff Matrix)
@@ -143,4 +144,5 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 - `skills/flow-delivery-report/SKILL.md` — Chuẩn hóa `docs/report`, đã làm/chưa làm/build-test/git status/blocker; bắt buộc dùng `docs/report/template-delivery-report.md`.
 - `skills/flow-risk/SKILL.md` — Ghi risk/open decision vào `docs/risks` khi user yêu cầu theo dõi.
 - `skills/flow-humanizer/SKILL.md` — Rewrite prose tự nhiên hơn, không dùng cho code hoặc artifact format cứng.
+- `skills/flow-onboard/SKILL.md` — Dựng trang giải trình / onboard tương tác một file HTML (đa ngữ VI/EN/JA, dark mode, 15 visual patterns) kèm báo lại nguồn/giả định.
 - `skills/flow-skill-creator/SKILL.md` — Tạo/cập nhật skill mới khi user muốn mở rộng capability của AIAgent.

@@ -153,7 +153,7 @@ Ví dụ:
 - `$aiagent:code-unit-test` / `/aiagent:code-unit-test`: Viết 3-5 unit tests focused cho logic nghiệp vụ.
 - `$aiagent:aiagent-test-crafting` / `/aiagent:aiagent-test-crafting`: Thiết kế testcase 2 cổng, phân tích blast radius và săn lỗi nghiệp vụ.
 
-*(Xem danh mục và công dụng chi tiết của toàn bộ 41 kỹ năng tại [README.md - Mục 5.3](../README.md#53-b%E1%BA%A3ng-tra-c%E1%BB%A9u-to%C3%A0n-b%E1%BB%99-41-k%E1%BB%B9-n%C4%83ng-k%E1%BB%B9-thu%E1%BA%ADt-full-skills-catalog) hoặc `rules/skills-routing.md`).*
+*(Xem danh mục và công dụng chi tiết của toàn bộ 42 kỹ năng tại [README.md - Mục 5.3](../README.md#53-b%E1%BA%A3ng-tra-c%E1%BB%A9u-to%C3%A0n-b%E1%BB%99-42-k%E1%BB%B9-n%C4%83ng-k%E1%BB%B9-thu%E1%BA%ADt-full-skills-catalog) hoặc `rules/skills-routing.md`).*
 
 ---
 

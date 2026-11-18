@@ -2,6 +2,14 @@
 
 All notable changes to AIAgent are documented here.
 
+## 0.1.3 - 2026-11-18
+
+### Added
+
+- `flow-onboard` skill (`skills/flow-onboard/`): single-file multi-language interactive HTML explainer (`stepper`, `scroll`, `onepage`, slides/video export) with fixed `flow` and `sequence` diagram layout spacing and collision checks (expanded catalog to 42 skills).
+- `infra-e2e-verification` skill and Safe Reuse & Latent Risk Disclosure across `CODEX.md`, `rules/AGENTS.md`, `ops-facade-reuse`, `aiagent-fast`, `implement-agent`, `flow-delivery-report`, and `docs/report/template-delivery-report.md`.
+- Antigravity plugin support (`.antigravity-plugin/plugin.json`, `rules/AGENTS.md` with template fallback and 5D review PoC handoff enforcement, YAML-list native tools in `agents/*.md`, synced Claude adapters under `adapters/claude/agents/`).
+
 ## 0.1.2 - 2026-11-12
 
 ### Added

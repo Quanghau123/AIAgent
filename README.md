@@ -16,12 +16,12 @@ Hệ thống hoạt động độc lập với TDQ Workflow. TDQ có thể đư�
 
 Kho tài nguyên của AIAgent được cấu trúc thành các khối module độc lập và di động:
 
-- **41 Kỹ Năng Kỹ Thuật (`skills/`)**:
+- **42 Kỹ Năng Kỹ Thuật (`skills/`)**:
   - *Workflow Entrypoints & Setup (5)*: Lập trình khẩn cấp (`aiagent-fast`), điều phối toàn trình (`aiagent-flow`), rà soát 5 chiều (`aiagent-review`), cấu hình dự án (`aiagent-setup`), thiết kế kiểm thử 2 cổng (`aiagent-test-crafting`).
   - *Operating Procedure (5)*: Khảo sát dự án (`ops-project-discovery`), tái sử dụng hạ tầng (`ops-facade-reuse`), thiết kế giải pháp (`ops-solution-design`), quy ước thông điệp (`ops-message-convention`), checklist kiểm duyệt (`ops-code-review-checklist`).
   - *Coding Techniques (10)*: Chuẩn viết code (`code-clean-pragmatic`), API (`code-api-design`), cấu trúc module (`code-module-structure`), DI (`code-dependency-injection`), Repository & UnitOfWork (`code-repository`), EF Core (`code-ef-core`), Validation (`code-validations`), Concurrency (`code-concurrency-patterns`), AutoMapper (`code-automapper`), Unit Test (`code-unit-test`).
   - *Infrastructure & Multi-Node (10)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`), kiểm thử E2E hạ tầng thật (`infra-e2e-verification`).
-  - *Flow & Artifacts (11)*: Thu thập yêu cầu, phân rã task, phân tích luồng cũ, xuất đặc tả, kế hoạch, hướng dẫn kiểm thử và báo cáo bàn giao.
+  - *Flow & Artifacts (12)*: Thu thập yêu cầu, phân rã task, phân tích luồng cũ, xuất đặc tả, kế hoạch, hướng dẫn kiểm thử, báo cáo bàn giao và dựng trang giải trình/onboard trực quan (`flow-onboard`).
 - **5 Agent Chuyên Trách (`agents/`)**:
   - `orchestrator-agent`: Điều phối và định tuyến tổng thể workflow.
   - `ba-analyst`: Thu thập, chất vấn và làm rõ yêu cầu nghiệp vụ.
@@ -71,7 +71,7 @@ Hệ thống từ bỏ quy trình thác nước cồng kềnh để vận hành 
 
 ### 3.2. Mạng Lưới Dẫn Truyền Thần Kinh Hệ Thống (Autonomous Neural Mesh Architecture)
 
-Toàn bộ 41 kỹ năng và 5 entrypoint slash commands được liên kết thành một **Mạng Lưới Thần Kinh Tự Trị (Autonomous Neural Mesh)**. Luồng thông tin và bằng chứng kỹ thuật được dẫn truyền liên tục qua các khớp thần kinh (Synaptic Signals). Nhờ đó, hệ thống vận hành tự động mà không cần can thiệp thủ công:
+Toàn bộ 42 kỹ năng và 5 entrypoint slash commands được liên kết thành một **Mạng Lưới Thần Kinh Tự Trị (Autonomous Neural Mesh)**. Luồng thông tin và bằng chứng kỹ thuật được dẫn truyền liên tục qua các khớp thần kinh (Synaptic Signals). Nhờ đó, hệ thống vận hành tự động mà không cần can thiệp thủ công:
 
 ```text
                                   ┌──────────────────────────────────────────────┐
@@ -299,9 +299,9 @@ Khi cần xử lý ngay một tác vụ kỹ thuật cụ thể mà không cần
 
 ---
 
-### 5.3. Bảng Tra Cứu Toàn Bộ 41 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
+### 5.3. Bảng Tra Cứu Toàn Bộ 42 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
 
-Kho 41 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác *(lưu ý: trên Codex thay `/` bằng `$`, trên Antigravity dùng `/<tên-skill>` hoặc nhắc tên skill trong prompt)*:
+Kho 42 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác *(lưu ý: trên Codex thay `/` bằng `$`, trên Antigravity dùng `/<tên-skill>` hoặc nhắc tên skill trong prompt)*:
 
 #### Nhóm Entrypoints: Điều Phối Luồng & Thiết Lập (5 Entrypoint Skills)
 
@@ -353,7 +353,7 @@ Kho 41 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên bi�
 | `/aiagent:ops-message-convention` | Quy Ước Thông Điệp & Mã Lỗi | Chuẩn hóa thông báo lỗi/thành công, tích hợp `Messages<T>` hoặc Localizer, ngăn chặn hardcode chuỗi ký tự. | Khi viết response API, bẫy lỗi exception hoặc thông báo. |
 | `/aiagent:ops-code-review-checklist` | Checklist Kiểm Duyệt 15 Tiêu Chí | Bảng đối soát 15 tiêu chí khắt khe về Kiến trúc, Hiệu năng, Bảo mật, N+1 query, Race condition, Memory leak. | Khi review code trước khi tạo PR hoặc merge code. |
 
-#### Nhóm D: Phân Tích Luồng & Hồ Sơ Bàn Giao (11 Flow & Documentation Skills)
+#### Nhóm D: Phân Tích Luồng & Hồ Sơ Bàn Giao (12 Flow & Documentation Skills)
 
 | Lệnh Gọi Trực Tiếp | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
 | :--- | :--- | :--- | :--- |
@@ -365,6 +365,7 @@ Kho 41 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên bi�
 | `/aiagent:flow-new-flow-output` | Xuất Mô Tả Luồng Mới | Chuẩn hóa tài liệu mô tả luồng thực thi mới vào `docs/new_flows/<slug>-new-flow.md`. | Sau khi triển khai xong tính năng để team nắm luồng. |
 | `/aiagent:flow-test-guide-output` | Xuất Hướng Dẫn Kiểm Thử | Xuất tài liệu hướng dẫn test thực chiến (cURL, DB seed, Expected result) vào `docs/Test/<slug>-test-guide.md`. | Khi bàn giao cho QA hoặc lập quy trình tự nghiệm thu. |
 | `/aiagent:flow-delivery-report` | Xuất Báo Cáo Bàn Giao | Xuất báo cáo nghiệm thu tổng kết (những gì đã làm, kết quả test, git diff, blocker) vào `docs/report/<slug>.md`. | Khi kết thúc một task/phiên làm việc. |
+| `/aiagent:flow-onboard` | Trang Giải Trình & Onboard Tương Tác | Dựng trang giải trình một file HTML đa ngữ (`stepper`/`scroll`/`onepage`/slides), 15 loại hình động, chống bịa số liệu kèm báo lại nguồn. | Khi giải thích luồng nghiệp vụ, sự cố RCA hoặc tài liệu cho PM/BA/QC/khách/người mới. |
 | `/aiagent:flow-risk` | Quản Lý Rủi Ro Kỹ Thuật | Ghi nhận các rủi ro kỹ thuật, quyết định mở và phương án dự phòng vào `docs/risks/`. | Khi gặp vấn đề kỹ thuật lớn cần theo dõi. |
 | `/aiagent:flow-humanizer` | Tối Ưu Hóa Giao Tiếp | Tinh chỉnh câu trả lời súc tích, tự nhiên, mang tính chuyên gia công nghệ, loại bỏ văn phong máy móc. | Khi trao đổi và trình bày thông tin với người dùng. |
 | `/aiagent:flow-skill-creator` | Bộ Khuôn Mẫu Tạo Skill Mới | Hướng dẫn định dạng và chuẩn mực để người dùng tạo thêm kỹ năng mới cho AIAgent. | Khi muốn mở rộng thêm kỹ năng mới vào plugin. |
