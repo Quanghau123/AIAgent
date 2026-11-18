@@ -23,7 +23,8 @@ Trước khi tạo/cập nhật delivery report, phải đọc template:
 docs/report/template-delivery-report.md
 ```
 
-Không tự nghĩ format mới. Copy khung trong template, điền đủ section, giữ heading chính để skill khác tìm được dữ liệu.
+Nếu repository đích chưa có file này, đọc fallback trực tiếp từ thư mục plugin: `../../docs/report/template-delivery-report.md` (hoặc `${CLAUDE_PLUGIN_ROOT}/docs/report/template-delivery-report.md`). Áp dụng bắt buộc cho cả Nhánh 1, Nhánh 2 (Delta) và Nhánh 4.
+Không tự nghĩ format mới hay bản rút gọn. Copy khung 15 mục trong template, điền đủ section (kể cả `Reused Code Latent Issues` ở mục 10), giữ heading chính để skill khác tìm được dữ liệu.
 
 ## Nguồn Phải Đọc Trước Khi Report
 
@@ -52,7 +53,7 @@ Quy tắc:
 - Lưu file trực tiếp dưới `docs/report/` theo cấu trúc phẳng để đồng bộ với toàn bộ hệ thống artifacts.
 - `<artifact-group-slug>` là slug chung của chức năng, ví dụ `media-owner-create`, phải trùng với BA/brainstorm/requirement/plan/test/new_flow liên quan.
 - `YYYY-MM-DD` là ngày tạo/cập nhật report theo timezone hiện tại.
-- Không đặt tên chung như `report.md`, `delivery.md`, `result.md`.
+- Không đặt tên chung như `report.md`, `delivery.md`, `result.md`, và không tạo thêm file thiếu ngày kiểu `<slug>-delivery-report.md` song song với file có ngày.
 - Nếu trong ngày đã có report cùng scope, cập nhật file đó thay vì tạo bản gần giống.
 - Không ghi đè `docs/report/template-delivery-report.md`.
 

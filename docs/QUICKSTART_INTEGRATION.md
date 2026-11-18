@@ -25,10 +25,10 @@ Cài đặt 1 lần duy nhất trên máy, mở bất kỳ thư mục dự án n
 - **Trên Antigravity**:
   ```bash
   agy plugin install https://github.com/Quanghau123/AIAgent
-  # Hoặc từ bản clone local:
-  agy plugin install /path/to/AIAgent
+  # Hoặc từ thư mục local đã stage (không kèm .git trên Windows):
+  agy plugin install /path/to/AIAgent-staged
   ```
-  *(Cài đặt plugin trực tiếp vào Antigravity; có thể bật/tắt tại **Customizations > Installed** hoặc kiểm tra với `agy plugin list`).*
+  *(Cài đặt plugin trực tiếp vào Antigravity; có thể bật/tắt tại **Customizations > Installed** hoặc kiểm tra với `agy plugin list`. Trên Windows, tránh chạy `agy plugin install .` trực tiếp trong thư mục đang có `.git` / worktrees vì `os.Rename` dễ gặp `Access is denied` — ưu tiên cài từ GitHub URL hoặc bản copy sạch không chứa `.git`).*
 
 ---
 

@@ -18,7 +18,7 @@ class PluginManifestTests(unittest.TestCase):
         self.assertIn("description", manifest)
         self.assertEqual(manifest["skills"], "./skills/")
         self.assertEqual(manifest["commands"], "./commands/")
-        expected_agents = [f"./agents/{p.name}" for p in sorted((ROOT / "agents").glob("*.md"))]
+        expected_agents = [f"./adapters/claude/agents/{p.name}" for p in sorted((ROOT / "agents").glob("*.md"))]
         self.assertEqual(manifest["agents"], expected_agents)
         for agent_rel_path in manifest["agents"]:
             self.assertTrue((ROOT / agent_rel_path).is_file(), agent_rel_path)
@@ -120,6 +120,27 @@ class PluginManifestTests(unittest.TestCase):
                 r"(?m)^tools:\s*\[.+\]",
                 f"{agent_name} tools must be a YAML list for Antigravity compatibility",
             )
+            self.assertIn("read_file", frontmatter_text, f"{agent_name} must use Antigravity native tools")
+            self.assertIn("subagent: true", frontmatter_text, f"{agent_name} missing subagent: true")
+            self.assertIn("mainAgent: false", frontmatter_text, f"{agent_name} missing mainAgent: false")
+
+    def test_claude_adapter_agents_stay_synced_with_core_agents(self) -> None:
+        core_dir = ROOT / "agents"
+        claude_dir = ROOT / "adapters/claude/agents"
+        self.assertTrue(claude_dir.is_dir())
+        core_files = sorted(p.name for p in core_dir.glob("*.md"))
+        claude_files = sorted(p.name for p in claude_dir.glob("*.md"))
+        self.assertEqual(core_files, claude_files)
+
+        for name in core_files:
+            core_text = (core_dir / name).read_text(encoding="utf-8")
+            claude_text = (claude_dir / name).read_text(encoding="utf-8")
+            core_parts = core_text.split("---\n", 2) if "---\n" in core_text else core_text.split("---\r\n", 2)
+            claude_parts = claude_text.split("---\n", 2) if "---\n" in claude_text else claude_text.split("---\r\n", 2)
+            self.assertEqual(len(core_parts), 3, name)
+            self.assertEqual(len(claude_parts), 3, name)
+            self.assertEqual(core_parts[2], claude_parts[2], f"Body drift between agents/{name} and adapters/claude/agents/{name}")
+            self.assertIn("Read", claude_parts[1], f"Claude agent {name} must declare Claude Read tool")
 
     def test_all_rules_have_valid_antigravity_triggers(self) -> None:
         rules_dir = ROOT / "rules"

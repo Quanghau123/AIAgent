@@ -116,7 +116,7 @@ class CoreLayoutTests(unittest.TestCase):
             "MTC",
             "APSP",
         )
-        for root in (ROOT / "skills", ROOT / "rules", ROOT / "agents", ROOT / "commands"):
+        for root in (ROOT / "skills", ROOT / "rules", ROOT / "agents", ROOT / "adapters", ROOT / "commands"):
             for path in root.rglob("*"):
                 if path.is_file():
                     content = path.read_text(encoding="utf-8")

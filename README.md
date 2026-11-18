@@ -208,11 +208,11 @@ Cài đặt trực tiếp qua `agy` CLI từ GitHub hoặc thư mục local đã
 # Cài từ GitHub repository
 agy plugin install https://github.com/Quanghau123/AIAgent
 
-# Hoặc cài từ thư mục local đã clone
-agy plugin install /path/to/AIAgent
+# Hoặc cài từ thư mục local đã clone (không kèm .git trên Windows)
+agy plugin install /path/to/AIAgent-staged
 ```
 
-*(Sau khi cài, plugin hiển thị trong mục **Customizations > Installed** trên Antigravity App để bật/tắt hoặc quản lý).*
+*(Sau khi cài, plugin hiển thị trong mục **Customizations > Installed** trên Antigravity App để bật/tắt hoặc quản lý. Lưu ý trên Windows: chạy `agy plugin install .` trực tiếp trên Git working tree có chứa `.git` hoặc worktrees có thể gặp lỗi `Access is denied` khi rename; hãy cài qua URL GitHub hoặc copy sạch plugin sang thư mục tạm không có `.git` rồi cài).*
 
 ---
 

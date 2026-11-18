@@ -23,6 +23,7 @@ Trước khi tạo/cập nhật new flow, phải đọc template:
 docs/new_flows/template-new-flow.md
 ```
 
+Nếu repository đích chưa có file này, đọc fallback trực tiếp từ thư mục plugin: `../../docs/new_flows/template-new-flow.md` (hoặc `${CLAUDE_PLUGIN_ROOT}/docs/new_flows/template-new-flow.md`).
 Không tự nghĩ format mới. Copy khung trong template, điền đủ section, giữ heading chính để skill khác tìm được dữ liệu.
 
 ## Output Path Và Naming

@@ -8,11 +8,11 @@
   "skills": "./skills/",
   "commands": "./commands/",
   "agents": [
-    "./agents/ba-analyst.md",
-    "./agents/implement-agent.md",
-    "./agents/old-flow-analyst.md",
-    "./agents/orchestrator-agent.md",
-    "./agents/plan-agent.md"
+    "./adapters/claude/agents/ba-analyst.md",
+    "./adapters/claude/agents/implement-agent.md",
+    "./adapters/claude/agents/old-flow-analyst.md",
+    "./adapters/claude/agents/orchestrator-agent.md",
+    "./adapters/claude/agents/plan-agent.md"
   ],
   "keywords": [
     "dotnet",

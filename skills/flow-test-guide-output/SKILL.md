@@ -26,6 +26,7 @@ Trước khi tạo/cập nhật test guide, phải đọc template:
 docs/Test/template-test-guide.md
 ```
 
+Nếu repository đích chưa có file này, đọc fallback trực tiếp từ thư mục plugin: `../../docs/Test/template-test-guide.md` (hoặc `${CLAUDE_PLUGIN_ROOT}/docs/Test/template-test-guide.md`).
 Không tự nghĩ format mới. Copy khung trong template, điền đủ section, giữ heading chính để report/new_flow đọc lại được.
 
 ## Output Path Và Naming
