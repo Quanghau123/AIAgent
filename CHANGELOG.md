@@ -14,7 +14,7 @@ All notable changes to AIAgent are documented here.
   - Added regression suite `tests/test_workflow_graph.py`.
 - **Hardening & Public Data Hygiene (Phase 2)**:
   - Added `Grep` fallback instructions when LSP tools are unavailable in `aiagent-test-crafting` and `FLOW.md`, and mapped standalone utility skills (`aiagent-setup`, `flow-onboard`, `flow-humanizer`, `flow-skill-creator`) in `FLOW.md`.
-  - Sanitized remaining sample slugs (`media-owner`/`uc26` → `order`/`v2`, `Spot` → quota allocation example), fixed broken doc paths in `flow-delivery-report` and `flow-onboard/references/audiences.md`, added `.gitattributes`, and silenced intentional failure stdout/stderr in `tests/test_sync_plugin_version.py`.
+  - Sanitized remaining project-specific sample slugs to generic domain examples (`order`/`v2` and quota allocation), fixed broken doc paths in `flow-delivery-report` and `flow-onboard/references/audiences.md`, added `.gitattributes`, and silenced intentional failure stdout/stderr in `tests/test_sync_plugin_version.py`.
 
 ## 0.1.4 - 2026-11-27
 
