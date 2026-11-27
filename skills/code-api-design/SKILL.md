@@ -196,48 +196,7 @@ await resourceService.Search<ChildResources>Async(id, request, cancellationToken
 
 ## 8. Request Binding
 
-Binding attribute phải theo framework/convention hiện tại.
-
-| Attribute / Source | Khi dùng                                     | Ví dụ placeholder                 |
-| ------------------ | -------------------------------------------- | --------------------------------- |
-| `[FromForm]`       | File upload hoặc multipart form data         | `<CreateResourceRequest>` có file |
-| `[FromBody]`       | JSON body                                    | `<UpdateResourceRequest>`         |
-| `[FromRoute]`      | URL path parameter                           | `<id>`                            |
-| `[FromQuery]`      | Query string/filter/search/pagination        | `<QueryRequest>`                  |
-| Không attribute    | Khi framework infer đúng và project cho phép | Body đơn giản                     |
-
-Rule:
-
-- File upload hoặc multipart form data nên dùng binding source phù hợp với framework.
-- JSON body nên dùng body binding theo convention project.
-- Route id phải lấy từ route, không lấy từ body nếu route đã chứa id.
-- Query/filter/search/pagination phải lấy từ query string nếu project theo REST-style.
-- Không để client truyền field nhạy cảm như current user id, tenant id, owner id nếu field đó phải lấy từ token/context.
-- Không tạo request body cho `GET` nếu project không cho phép hoặc framework không hỗ trợ tốt.
-
-### List endpoint request
-
-Pattern thường gặp:
-
-[HttpGet]
-public async Task<ActionResult<WrappedPaginationResponse>> SearchAsync(
-[FromQuery] <QueryRequest> request,
-CancellationToken cancellationToken)
-{
-return <OkHelper>(
-await resourceService.SearchAsync(request, cancellationToken),
-<MessageHelper>.<SearchMessage>());
-}
-
-Rule:
-
-- Dùng query container generic nếu module không có filter riêng.
-- Dùng `<Resource>SearchRequest` nếu module cần filter riêng.
-- Request search nên giữ pagination/sort/search chung nếu project có base query model.
-- Không tạo filter model mới nếu đã có convention reuse.
-- Không đưa business rule phức tạp vào query request object.
-
----
+> Nội dung chi tiết nằm ở `references/appendix.md` (mục «8. Request Binding»). Đọc file đó khi cần.
 
 ## 9. Validation
 
@@ -245,22 +204,7 @@ Rule:
 
 ## 10. Error Contract
 
-Không phải project nào cũng dùng cùng một error shape, nhưng API phải có contract lỗi nhất quán.
-
-Các hướng thường gặp:
-
-- `ProblemDetails`
-- wrapper error object riêng của project
-- domain result/error envelope đã chuẩn hóa
-
-Rules:
-
-- Controller không tự dựng nhiều kiểu error response khác nhau cho các endpoint tương tự.
-- Nếu project đã có exception middleware/filter, controller nên để middleware map lỗi.
-- Nếu project public API cần bám chuẩn HTTP rõ hơn, `ProblemDetails` thường là lựa chọn tốt.
-- Nếu project nội bộ đã có wrapper chuẩn và ecosystem đang dùng ổn định, không cần ép đổi chỉ vì “chuẩn hơn”.
-
----
+> Nội dung chi tiết nằm ở `references/appendix.md` (mục «10. Error Contract»). Đọc file đó khi cần.
 
 ## 11. Idempotency và Retry-sensitive Endpoints
 
@@ -278,63 +222,13 @@ Rules:
 
 > Nội dung chi tiết nằm ở `references/appendix.md` (mục «14. CRUD Action Examples»). Đọc file đó khi cần.
 
-## 11. Response Wrappers
+## 15. Response Wrappers
 
-Nếu project có response wrapper, luôn dùng helper/wrapper chuẩn.
+> Nội dung chi tiết nằm ở `references/appendix.md` (mục «11. Response Wrappers»). Đọc file đó khi cần.
 
-Pattern placeholder:
+## 16. Error Handling
 
-return <OkHelper>(data, message);
-return <CreatedHelper>(uri, data, message);
-return <AcceptedHelper>(data, message);
-
-Response shape placeholder:
-
-{
-"message": "<success message>",
-"data": {}
-}
-
-Rule:
-
-- Không return raw response nếu project bắt buộc wrapper.
-- Không tự tạo response shape mới.
-- Không return `BadRequest(...)`, `NotFound(...)` thủ công nếu project dùng exception/result middleware.
-- Message phải theo message/localization pattern hiện có.
-- Nếu project dùng `Messages<T>`, controller success phải truyền message provider vào wrapper/helper, ví dụ `OkWrapper(data, Messages<TEntity>.Search())`; không truyền raw string.
-- Nếu project dùng `SuccessResultWrapper<T>`, return type phải theo wrapper contract; không trả `ActionResult<TResponse>` raw trừ khi controller mẫu gần nhất làm vậy.
-- Nếu project không có wrapper, trả response theo convention controller tương tự.
-- Nếu response là paginated list, dùng pagination wrapper/model hiện có.
-- Nếu success không cần data, dùng wrapper/no-content theo convention project.
-
----
-
-## 12. Error Handling
-
-Controller không nên tự xử lý business error nếu project có error middleware/result pattern.
-
-Pattern project có thể là:
-
-throw new <BusinessException>("<message-or-key>");
-
-hoặc:
-
-return <ResultFailurePattern>;
-
-hoặc framework-native response nếu project đang dùng:
-
-return BadRequest(...);
-
-Rule:
-
-- Chỉ dùng error pattern đang tồn tại trong project.
-- Không trộn typed exception, result pattern, và raw `BadRequest` nếu project không làm vậy.
-- Business error nên được phát sinh ở service/use case/domain layer.
-- Nếu project dùng typed exception + `Messages<T>`, service phải throw `BadRequestException(Messages<TEntity>.NotFound())`, `InternalServerException(Messages<TEntity>.Update(false), ex)` hoặc pattern tương đương; không throw raw text.
-- Controller chỉ map result sang response nếu đó là convention project.
-- Không catch exception trong controller nếu middleware/filter đã xử lý tập trung.
-
----
+> Nội dung chi tiết nằm ở `references/appendix.md` (mục «12. Error Handling»). Đọc file đó khi cần.
 
 ## 17. Authorization
 
@@ -378,7 +272,7 @@ Rule:
 
 > Nội dung chi tiết nằm ở `references/appendix.md` (mục «20. Full Generic Example»). Đọc file đó khi cần.
 
-## 17. Project Binding Section
+## 21. Project Binding Section
 
 Khi đưa template này vào một dự án cụ thể, team nên fill phần dưới đây một lần.
 
@@ -422,7 +316,7 @@ Ví dụ khi áp dụng vào project cụ thể:
 
 ---
 
-## 18. Checklist khi tạo/sửa API
+## 22. Checklist khi tạo/sửa API
 
 Trước khi hoàn tất API/controller mới, kiểm tra:
 
@@ -445,7 +339,7 @@ Trước khi hoàn tất API/controller mới, kiểm tra:
 
 ---
 
-## 19. Things to Avoid
+## 23. Things to Avoid
 
 | Rule                                                                                 | Why                                      |
 | ------------------------------------------------------------------------------------ | ---------------------------------------- |

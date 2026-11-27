@@ -2,6 +2,18 @@
 
 All notable changes to AIAgent are documented here.
 
+## 0.1.6 - 2026-11-27
+
+### Added & Fixed
+
+- **Template Alignment & Preload Safety**:
+  - Synced `docs/requirements/template-requirement.md` (`**Spec Review:** Not reviewed`, per-step discussion blocks, Actors, Business Rules, Phase structure) and `docs/plans/template-feature-plan.md` (`OPEN (BLOCKING)` & `aiagent-test-crafting` gate items, `Database Design Baseline`).
+  - Added generous headroom under Antigravity's 24,000-byte preload limit by moving extended sections of `code-api-design`, `code-automapper`, and `code-ef-core` to `references/appendix.md` (with sequential `0..23` section numbering in `code-api-design`).
+- **Per-Skill Structure & Authoring Guardrails**:
+  - Standardized `## Done when:` / `## Next step:` across `aiagent-test-crafting`, `infra-e2e-verification`, `flow-humanizer`, `flow-onboard`, and `flow-skill-creator`.
+  - Added concrete examples to `aiagent-setup`, `aiagent-fast`, `aiagent-flow`, and `aiagent-review`, fixed unprefixed skill references in `flow-new-flow-output` and `flow-requirements-output`, and updated column-width notes in `flow-onboard/references/visuals.md`.
+  - Embedded anti-regression authoring guardrails (`<= 21,000B` target, 24KB appendix splitting, graph wiring, and prefix/portability checks) into `rules/skills-routing.md` and `skills/flow-skill-creator/SKILL.md`, locked by `tests/test_workflow_graph.py`.
+
 ## 0.1.5 - 2026-11-27
 
 ### Added & Fixed

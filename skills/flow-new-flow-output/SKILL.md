@@ -13,7 +13,7 @@ Skill này dùng để viết flow mới như một tài liệu vận hành đ�
 - Tách module làm thay đổi cách request đi qua hệ thống.
 - Sửa rule nghiệp vụ ảnh hưởng đến user/API/downstream.
 - Hoàn thành một phase trong `WORKFLOW.md` có behavior/end-to-end flow thay đổi.
-- Flow này có khả năng sau này trở thành input cho `old-flow-analysis`, debug, migrate hoặc handoff.
+- Flow này có khả năng sau này trở thành input cho `flow-old-flow-analysis`, debug, migrate hoặc handoff.
 
 ## Template Source Bắt Buộc
 

@@ -59,6 +59,11 @@ Skill chuyên trách xử lý các task khẩn cấp, hotfix, micro-feature ho�
 
 ---
 
+## Ví dụ nhanh
+
+- **Yêu cầu:** *"Hotfix lỗi tính chiết khấu âm khi voucher lớn hơn tổng đơn ở `DiscountCalculator.cs`."*
+- **Thực thi:** Cô lập 1 file + 1 test file $\rightarrow$ viết 1 test Red cho case `voucher > total` $\rightarrow$ vá `Math.Max(0, ...)` $\rightarrow$ chạy test xanh + báo cáo 4 mục ngay trong chat, không tạo file `docs/`.
+
 ## Done when:
 - Mã nguồn đã được phẫu thuật chính xác, build và unit test liên quan vượt qua thành công, báo cáo kết quả đầy đủ trực tiếp trong chat mà không sinh rác tài liệu trung gian.
 

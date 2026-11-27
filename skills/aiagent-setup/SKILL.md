@@ -16,11 +16,20 @@ Khởi tạo và cấu hình nhanh môi trường làm việc cho AIAgent trong 
 ## Các bước thực hiện
 
 1. Đọc hướng dẫn tích hợp tại `docs/QUICKSTART_INTEGRATION.md`.
-2. Kiểm tra cấu trúc thư mục dự án hiện tại qua `skills/ops-project-discovery/SKILL.md`.
-3. Nhắc nhở cấu hình Project Binding Section trong `rules/architecture.md` (BaseController, DbContext/UoW, MessageProvider, ExceptionHandler).
+2. Khảo sát cấu trúc thư mục, base classes, persistence và exception wrapper của dự án hiện tại qua `skills/ops-project-discovery/SKILL.md`.
+3. Điền **Project Binding Section** tại đầu `rules/architecture.md` (hoặc file rule cục bộ của dự án) theo mẫu cụ thể sau:
+
+```markdown
+- BaseController: AppBaseController
+- DbContext / UoW: AppDbContext / IUnitOfWork
+- MessageProvider: Messages<T>
+- GlobalExceptionHandler: ApiExceptionMiddleware
+```
+
+4. Xác nhận danh sách lệnh cho phép chạy tự động (`dotnet build`, `dotnet test`, `git status`) và kiểm tra `git status -s` sạch trước khi bắt đầu task đầu tiên.
 
 ## Done when:
-- Project Binding Context đã được xác nhận và cấu hình cấp quyền tự động đã hoàn tất.
+- Project Binding Context đã được xác nhận với tên class thực tế của dự án và cấu hình cấp quyền tự động đã hoàn tất.
 
 ## Next step:
 - Sẵn sàng nhận yêu cầu kỹ thuật đầu tiên thông qua `aiagent-flow`.

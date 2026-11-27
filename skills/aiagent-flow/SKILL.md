@@ -38,6 +38,11 @@ BẮT BUỘC đọc trực tiếp từ thư mục gốc của plugin (`${CLAUDE_
 ### Bước 3 — Thực thi theo ma trận Neural Handoff
 Tự động nạp các skill kỹ thuật liên quan từ `<plugin-root>/skills/<skill-name>/SKILL.md` (`../<skill-name>/SKILL.md` tính từ skill hiện tại hoặc `${CLAUDE_PLUGIN_ROOT}/skills/<skill-name>/SKILL.md`) theo đúng chặng chuyển giao nơ-ron quy định trong `rules/skills-routing.md`.
 
+## Ví dụ định tuyến
+
+- *"Thêm tính năng quản lý ví điểm mới"* $\rightarrow$ **Nhánh 1** (`flow-requirements-elicitation` $\rightarrow$ `flow-spec-review` $\rightarrow$ `ops-solution-design` $\rightarrow$ `plan-agent` $\rightarrow$ `implement-agent`).
+- *"Review bảo mật PR này xem có IDOR không"* $\rightarrow$ **Nhánh 5** (`aiagent-review` Read-Only + PoC cô lập nếu có Critical/High).
+
 ## Done when:
 - Yêu cầu đã được phân loại chính xác vào 1 trong 6 nhánh và hoàn thành đầy đủ các bước tuần tự trong nhánh đó.
 - Đối với các phát hiện lỗi High/Critical, bắt buộc đã chạy PoC testcase thực nghiệm trên code thật thay vì suy đoán cảm tính.

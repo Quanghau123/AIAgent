@@ -81,3 +81,9 @@ python "<SKILL_DIR>/scripts/build.py" story.json -o <outdir>/<id>.html
 - Hình tương tác (`calc`, `quiz`, `slider`) chỉ chạy trên trang HTML; trên slide/video là ảnh tĩnh.
 - Tối đa 12 bước một trang; nhiều hơn thì đề xuất tách trang.
 - Bản dịch máy (đặc biệt tiếng Nhật) luôn được ghi vào "cần xác nhận".
+
+## Done when:
+- File HTML một file (hoặc bộ slide/snaps) đã build sạch qua `check.py` (0 lỗi), kiểm tra xong layout desktop/mobile và kèm đủ phần **Báo lại** (nguồn, giả định, điều cần xác nhận).
+
+## Next step:
+- Giao file HTML/output cho người dùng xem và tiếp nhận chỉnh sửa theo Bước 8 nếu có phản hồi.

@@ -266,5 +266,9 @@ Trước khi chuyển task sang done hoặc đẩy sang QC, Agent tự kiểm tr
 - [ ] Toàn bộ test suite đã chạy thật và PASS 100% kèm evidence log chưa?
 - [ ] (Nếu có Live E2E) Đã cô lập DB/Redis prefix qua env vars, đối chiếu 3-Way Truth Check (Stream/API + DB + Log), kiểm tra Feature Flag `true/false`, dọn sạch background tasks và `git status -s` chưa?
 
-Done when: Cả Gate 1 và Gate 2 đều được thực hiện nghiêm ngặt, test suite chạy thật pass 100% và tài liệu QC Handoff sẵn sàng.
-Next step: Bàn giao artifact `docs/Test/<slug>-test-guide.md` cho QC nghiệm thu hoặc chuyển sang phase `report`.
+## Done when:
+- Cả Gate 1 (Blast Radius + 6 chiều nghiệp vụ + chốt điểm mờ) và Gate 2 (test suite chạy thật pass 100% + assert DB/State) đều hoàn tất.
+- Tài liệu QC Handoff sẵn sàng (hoặc evidence chat nếu ở Rapid-Synapse Mode).
+
+## Next step:
+- Bàn giao artifact `docs/Test/<artifact-group-slug>-test-guide.md` qua `flow-test-guide-output`, hoặc chuyển sang `flow-delivery-report` / `aiagent-review`.

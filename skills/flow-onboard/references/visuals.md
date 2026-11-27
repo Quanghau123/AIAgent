@@ -73,7 +73,7 @@ Trạng thái dùng chung: `ok` · `bad` · `warn` · `info` · `muted` · `empt
   "edges": [{ "from": "a", "to": "b", "label": "gọi VAST", "status": "ok" }],
   "highlight": ["b"], "order": ["a", "b", "c"] }
 ```
-- `lanes` tùy chọn (bỏ = một làn). Mỗi cột giữ tối thiểu ~118px để chữ không bị ngắt giữa từ; màn hình hẹp hơn thì sơ đồ cuộn ngang trong khung riêng.
+- `lanes` tùy chọn (bỏ = một làn). Mỗi cột giữ tối thiểu ~154px (hoặc ~136px từ 4 cột trở lên) và tự mở rộng theo nhãn mũi tên để chữ không bị ngắt giữa từ; màn hình hẹp hơn thì sơ đồ cuộn ngang trong khung riêng.
 - Có làn và từ 4 cột trở lên: check.py cảnh báo vì người xem điện thoại phải cuộn. Ưu tiên ≤ 3 cột; nhánh điều kiện đơn giản (đạt → lưu, không đạt → dừng) thường rõ hơn khi viết bằng `checks`.
 - Cạnh `status: bad` vẽ đứt nét. `highlight` làm nổi nút đang nói tới; dùng cùng flow qua nhiều bước, chỉ đổi `highlight` và `status`.
 

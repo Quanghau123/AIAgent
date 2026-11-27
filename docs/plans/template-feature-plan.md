@@ -26,16 +26,20 @@ docs/plans/<artifact-group-slug>-plan.md
 Trước khi bất kỳ code nào được viết từ plan này, các điều kiện sau phải đáp ứng:
 
 1. **Requirement đã rõ:** có file `docs/requirements/<artifact-group-slug>-requirement.md` ở trạng thái `Approved` hoặc user confirm không cần requirement file.
-2. **Brainstorm đã đóng:** (nếu có) không còn open question cản trở implement.
-3. **BA context đã nạp:** (nếu có business) agent đã đọc BA doc nhỏ đúng module/action và không còn ambiguity về slug.
-4. **User confirm:** user review plan và annotate (nếu cần); không implement nếu user chưa approve plan.
-5. **Artifact sync:** nếu user vừa clarify/đổi quyết định, requirement và plan cùng slug đã sync 100%, không còn stale field/route/AC cũ.
+2. **Spec Review Gate:** requirement không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (dòng `**Spec Review:** Resolved` hoặc user đã chấp nhận rủi ro bằng văn bản).
+3. **Brainstorm đã đóng:** (nếu có) không còn open question cản trở implement.
+4. **BA context đã nạp:** (nếu có business) agent đã đọc BA doc nhỏ đúng module/action và không còn ambiguity về slug.
+5. **Gate 1 (`aiagent-test-crafting`):** Blast Radius và ma trận test case đã được chốt cho các phase.
+6. **User confirm:** user review plan và annotate (nếu cần); không implement nếu user chưa approve plan.
+7. **Artifact sync:** nếu user vừa clarify/đổi quyết định, requirement và plan cùng slug đã sync 100%, không còn stale field/route/AC cũ.
 **Rule:** Không implement nếu thiếu bất kỳ điều kiện nào ở trên. Nếu thiếu, ghi blocker trong delivery report và hỏi user. Nếu user yêu cầu emergency skip gate, ghi rõ lý do trong report và proceed.
 
 ## Checklist Gate
 
 - [ ] Requirement file có status Approved/Không cần
+- [ ] Không còn mục `OPEN (BLOCKING)` của `flow-spec-review`
 - [ ] BA context đã nạp và slug rõ ràng
+- [ ] Gate 1 (`aiagent-test-crafting`) đã chốt Blast Radius & test matrix
 - [ ] Plan đã được user review/annotate
 - [ ] Requirement/plan đã sync sau clarification mới nhất
 - [ ] Đã tìm keyword cũ/mới để loại stale decision
@@ -87,3 +91,15 @@ Mô tả hướng thiết kế tổng thể, pattern cần giữ, module nào s�
         │
         └──── <Luồng xử lý chính>
 ```
+
+---
+
+## 4. Thiết Kế Cơ Sở Dữ Liệu Ban Đầu (Database Design Baseline)
+
+> **Bắt buộc cho mọi tính năng mới**: Chốt bảng, khóa chính/ngoại, chỉ mục và ma trận dữ liệu tính toán trước khi viết code logic.
+
+- **Bảng, Khóa Chính & Khóa Ngoại:** `<Table1>` (`Id` UUIDv7/BigInt), `<Table2>` (FK `Restrict`/`Cascade`).
+- **Quan Hệ & Bội Số:** `<Table1>` (1) ──── (N) `<Table2>` (hoặc bảng nối N-N).
+- **Indexing & Unique Strategy:** `IX_<Table>_<Column>` cho lọc/phân trang; `UX_<Table>_<Code>` chống trùng/race condition.
+- **Ma Trận Derived Data:** Realtime Projection DTO vs Persist/Snapshot column.
+- **Nullability & Constraints:** Quy định rõ `NOT NULL`, `NULL`, kiểu dữ liệu và giá trị mặc định.

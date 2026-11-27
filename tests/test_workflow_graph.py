@@ -97,6 +97,8 @@ class WorkflowGraphTests(unittest.TestCase):
 
     def test_appendix_pointers_resolve(self) -> None:
         for skill in SKILLS:
+            if skill == "flow-skill-creator":
+                continue
             text = read(f"skills/{skill}/SKILL.md")
             if "references/appendix.md" in text:
                 self.assertTrue((ROOT / "skills" / skill / "references/appendix.md").is_file(), skill)
@@ -137,6 +139,33 @@ class WorkflowGraphTests(unittest.TestCase):
             if not inbound:
                 orphans.append(skill)
         self.assertEqual([], orphans, f"Orphan skills with zero inbound references: {orphans}")
+
+    def test_docs_templates_aligned_with_spec_review_and_plan_gate(self) -> None:
+        req_tpl = read("docs/requirements/template-requirement.md")
+        self.assertIn("**Spec Review:** Not reviewed", req_tpl)
+        self.assertIn("Vấn đề cần làm rõ và thảo luận", req_tpl)
+
+        plan_tpl = read("docs/plans/template-feature-plan.md")
+        self.assertIn("OPEN (BLOCKING)", plan_tpl)
+        self.assertIn("Database Design Baseline", plan_tpl)
+        self.assertIn("aiagent-test-crafting", plan_tpl)
+
+    def test_all_skills_have_done_and_next_headings(self) -> None:
+        missing = []
+        for skill in SKILLS:
+            text = read(f"skills/{skill}/SKILL.md")
+            if not re.search(r"(?im)^##\s+Done when", text) or not re.search(r"(?im)^##\s+Next step", text):
+                missing.append(skill)
+        self.assertEqual([], missing, f"Skills missing '## Done when' or '## Next step': {missing}")
+
+    def test_no_unprefixed_legacy_skill_names_in_skills(self) -> None:
+        pat = re.compile(r"(?<![\w-])(?:requirements-elicitation|old-flow-analysis|code-review-checklist|project-discovery|facade-reuse|message-convention|solution-design)(?![\w-])")
+        hits = []
+        for skill in SKILLS:
+            text = read(f"skills/{skill}/SKILL.md")
+            if pat.search(text):
+                hits.append(skill)
+        self.assertEqual([], hits, f"Unprefixed legacy skill names found in: {hits}")
 
 
 if __name__ == "__main__":

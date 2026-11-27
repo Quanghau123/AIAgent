@@ -183,6 +183,12 @@ Với các output trên, nếu cần chỉnh giọng, chỉ làm:
 - bớt câu khuôn mẫu
 - nhưng vẫn giữ nguyên format, heading, bảng, checklist, và độ chính xác
 
+## Done when:
+- Văn bản tự nhiên, rõ ý, không còn giọng khuôn mẫu nhưng giữ nguyên 100% độ chính xác kỹ thuật và cấu trúc bắt buộc (nếu có).
+
+## Next step:
+- Trả trực tiếp bản đã chỉnh cho người dùng (hoặc ghép vào phần giải thích trong chat).
+
 Với phần trả lời tiếng Việt cho user:
 
 - ưu tiên giọng Việt tự nhiên, rõ, không lên gân

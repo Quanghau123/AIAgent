@@ -154,4 +154,8 @@ Trước khi báo cáo kết quả cho người dùng:
 - [ ] **Hậu kiểm sạch:** Đã tắt hết background tasks tạm, giữ `git status -s` sạch và lưu artifact/script ở `scratch/`?
 
 Done when: Toàn bộ kịch bản Before/After và ma trận hồi quy đã pass qua 3-Way Truth Check trên hạ tầng cô lập, bằng chứng đã được kiểm tra và repo sạch 100%.
-Next step: Tổng hợp bằng chứng vào `docs/Test/<artifact-group-slug>-test-guide.md` qua `flow-test-guide-output` (hoặc xuất báo cáo trực tiếp trong chat nếu ở chế độ Fast-Track).
+## Done when:
+- Đã chạy kiểm thử E2E trên môi trường cô lập, đối chiếu đủ 3-Way Truth Check (Stream/API + DB + Log), kiểm tra Feature Flag `true/false` (nếu có) và dọn sạch background tasks/trạng thái tạm.
+
+## Next step:
+- Tổng hợp bằng chứng vào `docs/Test/<artifact-group-slug>-test-guide.md` qua `flow-test-guide-output` (hoặc xuất báo cáo trực tiếp trong chat nếu ở chế độ Fast-Track).

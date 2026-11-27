@@ -2,8 +2,8 @@
 name: flow-requirements-output
 description: >
   Chuẩn format để ghi requirement output file sau khi đã làm rõ xong.
-  Skill này dùng sau khi `requirements-elicitation` hoàn tất — không dùng độc lập.
-  Trigger khi `requirements-elicitation` đến Step 5 (đủ rõ 6 dimensions) và sẵn sàng
+  Skill này dùng sau khi `flow-requirements-elicitation` hoàn tất — không dùng độc lập.
+  Trigger khi `flow-requirements-elicitation` đến Step 5 (đủ rõ 6 dimensions) và sẵn sàng
   ghi output file.
 ---
 
@@ -15,7 +15,7 @@ description: >
 
 ## Điều kiện tiên quyết
 
-- Skill `requirements-elicitation` đã hoàn tất đủ 6 dimensions
+- Skill `flow-requirements-elicitation` đã hoàn tất đủ 6 dimensions
 - User đã xác nhận thông tin đã thu thập là đúng
 
 ---

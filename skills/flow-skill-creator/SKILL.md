@@ -99,51 +99,53 @@ Use the template in `skills/flow-skill-creator/skill-template.md` as a starting 
 - Under 100 words, but specific enough to distinguish from other skills
 - Viết ngôi thứ ba: "Skill này nên được dùng khi..." thay vì "Hãy dùng skill này khi..."
 
-**Rules for writing the body:**
-- Các bước phải cụ thể và làm được ngay — tránh hướng dẫn chung chung
-- Include bash commands where applicable
-- Add .NET-specific notes where relevant (see section below)
+**Rules for writing the body (Anti-Regression Guardrails):**
+- Các bước phải cụ thể và làm được ngay — tránh hướng dẫn chung chung; luôn có ít nhất 1 ví dụ cụ thể (hoặc `Bad vs Good`).
+- **Giới hạn `24.000 byte` (Antigravity Preload Limit):** Giữ phần thân `SKILL.md` (không tính frontmatter, tính cả CRLF) **`<= 21.000 byte`** (trần cứng `24.000 byte`). Nếu nội dung dài hơn, tách phần ví dụ dài / mục phụ lục sang `references/appendix.md` kèm con trỏ rõ ở đầu mục trong `SKILL.md` — cấm xóa bớt kiến thức nền tảng.
+- **Cấu trúc bắt buộc:** Luôn có `## Done when:` và `## Next step:`; không đánh số heading `## N.` bị trùng hoặc nhảy cóc.
+- **Tính di động & không lỗi tham chiếu:**
+  - Dùng đúng tên skill đầy đủ prefix (`flow-*`, `ops-*`, `code-*`, `infra-*`); không dùng đường dẫn máy cục bộ, runtime độc quyền (`$CODEX_HOME`-only) hay tên/slug dự án riêng (`docs/PUBLIC_DATA_POLICY.md`).
+  - Mọi tool đặc thù (như LSP `mcp__lsp__*`) phải ghi rõ phương án fallback (như `Grep` / `rg`).
+  - Mọi đường dẫn trong `references/`, `scripts/`, `docs/` phải trỏ tới file thật hoặc dùng `<placeholder>` rõ ràng.
+- Include bash/PowerShell commands where applicable and add .NET-specific notes where relevant (see section below).
 - Reference `learnings.md` findings from Step 4
 
 ### Step 7 — Create files
 
-For **project-level** skills, create under `skills/`:
+For **project-level** skills (AIAgent core), create under `skills/<skill-name>/`:
 
 ```bash
-mkdir -p skills/skill-name
-# Write SKILL.md content into skills/skill-name/SKILL.md
+mkdir -p skills/<skill-name>
+# Write SKILL.md content into skills/<skill-name>/SKILL.md
 ```
 
-For **user-level** skills, create under `$CODEX_HOME/skills/`:
-
-```bash
-mkdir -p $CODEX_HOME/skills/skill-name
-# Write SKILL.md content into $CODEX_HOME/skills/skill-name/SKILL.md
-```
+For **user-level** personal skills, create under the host agent's user skills directory (e.g., `~/.codex/skills/<skill-name>/` or `~/.gemini/antigravity/skills/<skill-name>/`).
 
 ### Step 7b — Register in skills-routing.md (project-level only)
 
 After creating a project-level skill, append one line to `rules/skills-routing.md`
-under the `## Danh sách Skills hiện có` section:
+under the `## Danh Sách Skills` section:
 
-```
-- `skills/skill-name/SKILL.md` — <one-line description of when to use it>
+```markdown
+- `skills/<skill-name>/SKILL.md` — <one-line description of when to use it>
 ```
 
-Do this automatically — do not ask the user to do it manually.
+Do this automatically — do not ask the user to do it manually. If this is a new project-level skill in `AIAgent`, also wire it into the workflow graph so it is never an orphan:
+- Nối vào `FLOW.md` (nhánh phù hợp hoặc bảng Mục 4) và `WORKFLOW.md` / `agents/*.md` (+ `adapters/claude/agents/*.md`) nếu là skill điều phối/thi công.
+- Cập nhật danh mục & tổng số skill trong `README.md`, `docs/QUICKSTART_INTEGRATION.md`, `rules/AGENTS.md`, và `tests/test_plugin_manifest.py` + `tests/test_publication_docs.py`.
 
 ### Step 8 — Verify
 
-After creation, confirm the file is correct:
+After creation, confirm the file is correct and passes plugin checks:
 
 ```bash
-cat skills/skill-name/SKILL.md | head -15
-grep "skill-name" rules/skills-routing.md
+python -m unittest discover -s tests -p "test_*.py"
+agy plugin validate .
 ```
 
 Then ask the user to test it by triggering the skill using one of the
-examples from Step 2 in a new Codex session. If Codex does not
-auto-detect it → the description is not "pushy" enough → return to Step 6
+examples from Step 2 in a new session (Codex / Claude Code / Antigravity). If it does not
+auto-detect → the description is not "pushy" enough → return to Step 6
 and revise.
 
 ---
@@ -152,26 +154,17 @@ and revise.
 
 ### Step 1 — Read the current skill
 
-```bash
-cat skills/skill-name/SKILL.md
-# or (user-level)
-cat $CODEX_HOME/skills/skill-name/SKILL.md
-```
+Read `skills/<skill-name>/SKILL.md` (and check `references/` if present).
 
 ### Step 2 — Diagnose the problem
 
 Ask the user to describe the issue specifically:
 
-- "Codex is not triggering this skill automatically" → description needs
-  stronger trigger phrases
-- "Codex triggers it at the wrong time" → description is too broad, needs
-  negative conditions
-- "The output is inconsistent" → steps are ambiguous, need more concrete
-  instructions or examples
-- "Codex ignores some steps" → steps may be buried or conflicting,
-  restructure for clarity
-- "The skill is too slow / loads too much" → move large content to
-  `references/` and load on demand
+- "Agent is not triggering this skill automatically" → description needs stronger trigger phrases
+- "Agent triggers it at the wrong time" → description is too broad, needs negative conditions
+- "The output is inconsistent" → steps are ambiguous, need more concrete instructions or examples
+- "Agent ignores trailing sections / checklists" → body likely exceeded `24,000 bytes` (Antigravity preload limit); move detailed examples to `references/appendix.md` so the core body stays `<= 21,000 bytes`
+- "The skill is too slow / loads too much" → move large reference tables to `references/` and load on demand
 
 ### Step 3 — Read learnings.md for related corrections
 
@@ -186,8 +179,7 @@ After each change, explain what was changed and why.
 
 ### Step 5 — Verify improvement
 
-Ask the user to re-test with the same scenario that was failing.
-If still not resolved, iterate on Step 4.
+Run the repository suite and plugin validation (`python -m unittest discover -s tests -p "test_*.py"` and `agy plugin validate .`) to confirm zero 24,000-byte warnings, valid graph links, and clean structure; then ask the user to re-test the failing scenario.
 
 ---
 
@@ -212,3 +204,9 @@ business logic flow control.
 
 **Naming** → skill name: kebab-case. .NET classes in examples: PascalCase.
 Handlers: [Action][Entity]Handler. Commands: [Action][Entity]Command.
+
+## Done when:
+- File `skills/<skill-name>/SKILL.md` đạt chuẩn cấu trúc (< 24.000 byte body), đã đăng ký trong `rules/skills-routing.md`, cập nhật bảng tra cứu/test (nếu là project skill) và pass `unittest` + `agy plugin validate .`.
+
+## Next step:
+- Thử kích hoạt skill mới trong phiên làm việc mới để kiểm chứng auto-discovery và tinh chỉnh description nếu cần.

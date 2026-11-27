@@ -168,28 +168,7 @@ Rule:
 
 ## 5. Naming Convention
 
-Không áp một naming convention cố định cho mọi project. Dùng convention hiện có.
-
-Pattern đề xuất nếu project chưa có rule khác:
-
-| Loại                    | Pattern                                                       |
-| ----------------------- | ------------------------------------------------------------- |
-| Base response           | `<Entity>BaseResponse`                                        |
-| Full/detail response    | `<Entity>Response` hoặc `<Entity>DetailResponse`              |
-| List item response      | `<Entity>ListItemResponse` hoặc `<Entity>SummaryResponse`     |
-| Reference response      | `<Entity>ReferenceResponse` hoặc reuse `<Entity>BaseResponse` |
-| Mapping class/profile   | `<ResponseName>Mapping` hoặc `<ResponseName>Profile`          |
-| Manual mapper extension | `<Entity>MappingExtensions`                                   |
-| Mapper method           | `To<ResponseName>()` hoặc `MapTo<ResponseName>()`             |
-
-Rule:
-
-- Tên response nên mô tả mục đích sử dụng.
-- Không đặt tên response quá chung như `DataResponse`, `InfoResponse` nếu không rõ nghĩa.
-- Không đặt tên mapping theo công nghệ nếu repo không làm vậy.
-- Không đổi tên response hiện có nếu không cần thiết.
-
----
+> Nội dung chi tiết nằm ở `references/appendix.md` (mục «5. Naming Convention»). Đọc file đó khi cần.
 
 ## 6. Vị trí file
 
@@ -255,42 +234,7 @@ Rule:
 
 ## 14. Query projection và performance
 
-Nếu mapping dùng trong query/list endpoint:
-
-- Ưu tiên projection trực tiếp sang response nếu stack hỗ trợ.
-- Không `.ToList()` toàn bộ entity rồi mới filter/sort/map nếu có thể push xuống database.
-- Nếu project có generic `ApplyFilter/ApplySort/ApplySearch/ToPagedListAsync`, không tự code lại các bước này; inspect service mẫu gần nhất để đặt `ProjectTo` đúng vị trí trong chain.
-- Với convention kiểu `UserService.SearchAsync`, thứ tự query nên là source/domain predicate trước `ProjectTo`, sau đó filter/sort/search/page trên projected response. Không đảo sang `ApplyFilter` trên entity nếu extension/pattern của project đang kỳ vọng response DTO.
-- Không include navigation lớn nếu chỉ cần vài field.
-- Không tạo N+1 query trong mapping.
-- Không gọi method không thể translate trong database query nếu dùng LINQ provider/ORM.
-- Với computed field phức tạp, cân nhắc static expression/projection hoặc compute sau query trên tập nhỏ đã phân trang.
-
-Pattern placeholder cho project có `ProjectTo` + paging/filter extension:
-
-```csharp
-var response = await query
-    .Where(<domain predicate>)
-    .ProjectTo<<ResponseName>>(<mapper-config>)
-    .ApplyFilter(request.Filter)
-    .ApplySort(<default-sort>, request.SortQuery)
-    .ApplySearch(request.SearchKeyword, request.SearchFields, request.Filter?.Keys.ToArray())
-    .ToPagedListAsync(request.Current, request.PageSize, cancellationToken: cancellationToken);
-```
-
-Nếu project không dùng `ProjectTo`, dùng projection/manual select theo convention:
-
-```csharp
-var response = await query
-    .Select(source => new <ResponseName>
-    {
-        Id = source.Id,
-        Name = source.Name,
-    })
-    .ToListAsync(cancellationToken);
-```
-
----
+> Nội dung chi tiết nằm ở `references/appendix.md` (mục «14. Query projection và performance»). Đọc file đó khi cần.
 
 ## 15. Full Generic Example — Mapping framework
 

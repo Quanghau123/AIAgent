@@ -34,6 +34,11 @@ Skill rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế đ�
        - Khi review trên nhánh chỉ-đọc (PR review, audit branch): PoC test phải chạy trong scratchpad/worktree cô lập hoặc hoàn tác ngay sau khi chạy. TUYỆT ĐỐI không commit hoặc để lại file test rác trên nhánh review.
        - Nếu thiếu test runner hoặc SDK để chạy cô lập: Đính kèm mã nguồn testcase PoC và phân tích luồng gãy trong báo cáo để người dùng tự kiểm chứng.
 
+## Ví dụ phát hiện & PoC
+
+- **Nghi vấn High:** Hàm trừ tồn kho đọc-rồi-ghi không có lock/CAS dễ gây Lost Update khi 2 request chạy song song.
+- **PoC thực chứng:** Tạo test cô lập chạy 2 tác vụ đồng thời (`Expected: 0, Actual: 1` $\rightarrow$ FAIL, xác nhận High), báo cáo Before/After fix bằng SQL Atomic CAS rồi hoàn tác file test tạm giữ `git status` sạch.
+
 ## Done when:
 - Toàn bộ working diff hoặc phạm vi commit chỉ định đã được kiểm duyệt qua 5 chiều và có báo cáo xếp hạng.
 - 100% các nghi vấn lỗi Critical/High đều có kết quả chạy PoC testcase thực chứng trên code thật.
