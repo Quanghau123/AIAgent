@@ -1,0 +1,112 @@
+---
+name: flow-spec-review
+description: >
+  Thẩm định và phản biện đặc tả liên ngành BA–Dev–QC theo 5 trục kỹ thuật–nghiệp vụ
+  (ISO 29148, Three Amigos / Decision Table, Back-of-the-Envelope Big-O, ATAM Scale & Incremental CRUD,
+  Software FMEA & Lock Contention, Design Doc Rollback). Dùng khi rà soát tài liệu BA/spec,
+  đồng thiết kế quy trình nhiều bước phức tạp, phát hiện lỗ hổng công thức/thuật toán/hiệu năng,
+  hoặc chuẩn hóa mục "Vấn đề cần làm rõ và thảo luận" ở cuối từng bước trước khi lên plan/code.
+---
+
+# Thẩm Định & Phản Biện Đặc Tả Liên Ngành (Cross-Functional Spec Review)
+
+Skill đóng vai trò **cầu nối phản biện BA–Dev–QC** nằm ngay giữa bước làm rõ yêu cầu (`flow-requirements-elicitation`) và thiết kế giải pháp / lập kế hoạch (`ops-solution-design`, `plan-agent`).
+
+Mục tiêu cốt lõi: **Giải quyết mâu thuẫn nghiệp vụ, điểm nghẽn thuật toán, rủi ro hiệu năng `O(n²)`–`O(n³)` và ảnh hưởng dây chuyền ngay trên giấy trước khi viết dòng code đầu tiên** — cắt đứt vòng lặp *"code nhanh 2 ngày → fix bug dây chuyền hàng tháng"*.
+
+---
+
+## 1. Quy Tắc Bất Biến (Non-Negotiable Rules)
+
+1. **Đặt thảo luận ngay cuối TỪNG bước, CẤM gom chung cuối tài liệu**:
+   - Mọi bước quy trình được rà soát bắt buộc kết thúc bằng một mục riêng mang tên **`### Vấn đề cần làm rõ và thảo luận`** đặt ở ngay cuối chính bước đó.
+   - Mỗi vấn đề con bên trong phải có đủ 4 phần: **1. Vấn đề · 2. Câu hỏi cần thảo luận** (gắn đối tượng trả lời `[BA]`/`[Dev]`/`[QC]`) **· 3. Đề xuất giải pháp** (nêu rõ trade-off) **· 4. Trạng thái** (`OPEN (BLOCKING)` / `OPEN (NON-BLOCKING)` / `RESOLVED`).
+2. **CẤM viết Big-O suông**:
+   - Không chỉ ghi *"thuật toán là $O(n^2)$"*. Bắt buộc **quy đổi sang phép tính & thời gian ước lượng cụ thể** ở quy mô thực tế (`×2`, `×5`, `×10`) bằng ngôn ngữ dễ hiểu để BA và QC nhìn thấy hậu quả thực tế (ví dụ mất `18 giây` mỗi lần bấm Lưu).
+3. **Không mặc định spec BA là tối ưu**:
+   - Nếu một quy tắc nghiệp vụ gây nổ chi phí `Full Recomputation`, khóa chéo toàn hệ thống khi CRUD, hoặc tạo ngoại lệ mâu thuẫn với rule khác, Dev phải phản biện trực tiếp kèm phương án thay thế nhẹ hơn mà vẫn giữ đúng giá trị kinh doanh.
+4. **Cổng chặn suy diễn (Ambiguity & Feasibility Gate)**:
+   - Bất kỳ vấn đề nào mang trạng thái **`OPEN (BLOCKING)`** đều **CẤM tự suy diễn để code tiếp**. Chỉ bàn giao sang `ops-solution-design` / `plan-agent` khi mọi mục `BLOCKING` đã chuyển thành `RESOLVED` (hoặc được ghi nhận thành quyết định có người chịu trách nhiệm).
+5. **Adaptive Scope (Tránh phình tài liệu vô ích)**:
+   - Không ép cả 5 trục nặng nề lên các bước CRUD đơn giản (như xem chi tiết, đổi tên danh mục không đụng tính toán/tài nguyên dùng chung). Xem Bảng Adaptive Scope bên dưới để bật đúng trục cần thiết tại mỗi bước.
+
+---
+
+## 2. Adaptive Scope Gate (Bật Đúng Trục Theo Độ Phức Tạp Của Bước)
+
+| Dấu hiệu nhận biết tại bước đang xét | Trục bắt buộc kích hoạt | Trục có thể ghi `N/A` ngắn |
+| :--- | :--- | :--- |
+| Bước CRUD đơn giản, không công thức, không tài nguyên dùng chung | Trục 1 (Nghiệp vụ/Biên/Quyền) | Trục 2, 3, 4 (ghi 1 dòng lý do `N/A`) |
+| Có công thức tính toán, xếp hạng, chia tỷ lệ, trạng thái nhiều nhánh | Trục 1 + Trục 2 + Trục 5 (Test công thức cô lập) | Trục 4 nếu không ghi đồng thời nhiều bản ghi |
+| Xử lý hàng loạt, nhiều chiều (`đối tượng × ngày × khung giờ`), có CRUD tính lại | **Đủ 5 trục** (đặc biệt Incremental CRUD & Lock Granularity) | Không bỏ sót trục nào |
+| Nhiều chiến dịch / đơn hàng / luồng cùng tranh chấp tài nguyên hạn chế | **Đủ 5 trục** (bắt buộc SFMEA + Global Lock Ordering + Reconciliation) | Không bỏ sót trục nào |
+
+---
+
+## 3. Ba Chế Độ Thực Thi (Execution Modes)
+
+- **Mode A — Rà soát & Bổ sung tài liệu BA/Spec có sẵn**:
+  - Đọc từng bước trong tài liệu hiện có; **giữ nguyên cấu trúc các bước**, không trộn vấn đề các bước lại với nhau.
+  - Ở mỗi bước: kiểm tra lỗ hổng qua 5 trục $\rightarrow$ bổ sung *Decision Table* / *Bảng quy đổi Scale* (nếu bước có công thức/vòng lặp) $\rightarrow$ chèn **`### Vấn đề cần làm rõ và thảo luận`** ngay cuối bước đó.
+- **Mode B — Đồng thiết kế BA–Dev–QC từ đầu (Three Amigos + Example Mapping)**:
+  - Chạy khi tính năng có thuật toán phân bổ, lịch biểu, tính tiền/hạn mức phức tạp mà `flow-requirements-elicitation` cần góc nhìn kỹ thuật phản biện sớm.
+  - Với mỗi bước: chốt Rule (Blue) $\rightarrow$ thử Ví dụ số cụ thể & biên (Green) $\rightarrow$ soi Big-O / Lock / Ripple Effect $\rightarrow$ xuất câu hỏi chặn (Red) ở cuối bước.
+- **Mode C — Kiểm tra Sẵn Sàng Trước Lập Plan (`Pre-Plan Readiness Gate`)**:
+  - Tổng hợp các vấn đề `OPEN (BLOCKING)` còn sót rải ở từng bước (chỉ lập bảng **mục lục trỏ ngược về đúng bước**, vẫn giữ nguyên nội dung chi tiết ở cuối mỗi bước) để PO/BA/Tech Lead ký chốt trước khi chạy `plan-agent`.
+
+---
+
+## 4. Quy Trình Thực Thi 5 Bước & 5 Trục Kiểm Định
+
+Nạp file chi tiết [references/5-axes-audit-rubric.md](references/5-axes-audit-rubric.md) và [references/step-output-template.md](references/step-output-template.md) trước khi xuất phân tích.
+
+1. **Bước 1 — Phân rã theo từng bước quy trình (Per-Step Decomposition)**:
+   - Liệt kê các bước theo đúng trình tự luồng nghiệp vụ. Áp **Adaptive Scope Gate** cho từng bước để xác định mức độ rà soát.
+2. **Bước 2 — Soi 5 Trục Kiểm Định (Đọc chi tiết trong `references/5-axes-audit-rubric.md`)**:
+   - **Trục 1 (Nghiệp vụ & Công thức — *ISO 29148 + Specification by Example*)**: Tìm từ ngữ mơ hồ, mâu thuẫn rule, thiếu biên/ngoại lệ; dựng **Decision Table** và ví dụ số **Given–When–Then** để phơi bày ô trống.
+   - **Trục 2 (Thuật toán & Độ phức tạp — *Back-of-the-Envelope Estimation*)**: Đo Big-O, phát hiện vòng lặp lồng / tính lặp thừa; **quy đổi ra số phép toán và thời gian ước lượng (ms/giây)** dựa trên chi phí RAM/SSD/DB để BA & QC hiểu trực quan.
+   - **Trục 3 (Hiệu năng & Mở rộng — *Incremental vs Full Recomputation + SEI ATAM*)**: Kiểm tra kịch bản `×2 / ×5 / ×10`; so sánh *tính lại toàn bộ* vs *cập nhật gia tăng (`Dirty-Range Delta`)*; chỉ ra **Sensitivity Point** và **Tradeoff Point**; kiểm tra nguy cơ CRUD khóa chéo thực thể khác.
+   - **Trục 4 (Nhất quán & Dây chuyền — *Software FMEA + Contention Control*)**: Vẽ đường lan truyền nếu lệch $\pm 1$ đơn vị; xét **Lock Granularity**, **Global Lock Ordering** (chống deadlock), **OCC (`RowVersion`)**, **Idempotency** và **Reconciliation Job** tự kiểm/khôi phục.
+   - **Trục 5 (Triển khai & Bảo trì — *RFC / Design Doc Checklist*)**: Đánh giá **Alternatives Considered**, tách **Pure Formula Kernel** khỏi DB để test độc lập từng bước/công thức, xét **Feature Flag** & **Expand-and-Contract Migration**.
+3. **Bước 3 — Viết phân tích + Khối `Vấn đề cần làm rõ và thảo luận` vào cuối từng bước**:
+   - Tuân thủ đúng template trong [references/step-output-template.md](references/step-output-template.md). Mọi giả định kỹ thuật chưa có nguồn xác thực phải gắn nhãn `[Cần xác nhận]`.
+4. **Bước 4 — Chốt Gate & Bàn giao**:
+   - Nếu còn mục `OPEN (BLOCKING)`: Dừng, yêu cầu BA/Dev/QC họp chốt đúng các câu hỏi mở trước khi thiết kế DB/code.
+   - Nếu mọi mục `BLOCKING` đã `RESOLVED`: Bàn giao các quyết định đã chốt sang `ops-solution-design` / `plan-agent`, và chuyển các mục `OPEN (NON-BLOCKING)` cần theo dõi dài hạn sang `flow-risk` (nếu cần).
+
+---
+
+## 5. Đối Chiếu Chất Lượng (Bad vs Good)
+
+### Bad (Phân tích chung chung, gom cuối file, không giải thích tác động)
+
+> - Thuật toán phân bổ chạy `O(n²)` nên có thể chậm khi dữ liệu lớn.
+> - Cần kiểm tra lại công thức tính phân bổ và xử lý đồng thời khi nhiều người sửa cùng lúc. *(Gom 1 dòng chung cuối tài liệu, BA/QC không biết chậm bao nhiêu, chậm ở bước nào, sai lệch sẽ hỏng gì và phải chốt câu hỏi gì).*
+
+### Good (Phân tích gắn đúng bước, có ví dụ số cho BA/QC & cấu trúc 3 phần)
+
+> *(Đặt ngay cuối **Bước 3: Lưu và tính lại lịch phân bổ theo chu kỳ**)*
+>
+> **Đánh giá quy mô & độ phức tạp cho BA/QC:**
+> Hiện tại hệ thống duyệt qua `D` ngày × `R` tài nguyên × `S` khung đơn vị theo vòng lặp lồng (`O(R × D × S²)`), và mỗi lần sửa 1 bản ghi lại xóa/tính lại toàn bộ chu kỳ.
+> - Ở mức hiện tại (`50` tài nguyên × `30` ngày × `20` đơn vị/ngày): `~600,000` phép so sánh; kèm truy vấn kiểm tra từng ô (`150 µs`/lần đọc ngẫu nhiên) mất khoảng `~1.2 giây`.
+> - Khi tăng **×10** (`500` tài nguyên × `90` ngày × `40` đơn vị/ngày): khối lượng tăng lên **~72 triệu phép tính** (tăng ~120 lần, không phải 10 lần), thao tác bấm Lưu dự kiến vượt **15–40 giây** và giữ khóa ghi suốt thời gian đó.
+>
+> #### Vấn đề cần làm rõ và thảo luận
+>
+> **Vấn đề 3.1 — Xóa và tính lại toàn bộ chu kỳ khi chỉnh sửa một phần dữ liệu**
+> 1. **Vấn đề:** Khi người dùng chỉ đổi cấu hình cho `2 ngày` trong chu kỳ `90 ngày`, quy tắc hiện tại yêu cầu tính lại toàn bộ `90 ngày` và giữ khóa trên toàn bộ tài nguyên liên quan, làm nghẽn thao tác CRUD của các bản ghi khác dùng chung tài nguyên trong `88 ngày` còn lại.
+> 2. **Câu hỏi cần thảo luận:**
+>    - `[BA]` Khi chỉnh sửa cục bộ (chỉ đổi ngày $t_1..t_2$ hoặc tăng/giảm một phần hạn mức), nghiệp vụ có bắt buộc phải phân bổ lại những ngày trước ngày sửa hoặc các ngày ngoài phạm vi sửa không?
+>    - `[QC]` Nếu cho phép tính lại cục bộ theo `Dirty-Range (t1..t2)`, biên chứng minh toàn vẹn tổng chu kỳ cần đối soát theo quy tắc nào?
+>    - `[Dev]` Hệ thống có chấp nhận khóa theo hạt `(ResourceId, Date)` sắp theo thứ tự ID tăng dần thay vì khóa toàn bộ chiến dịch/thực thể cha không?
+> 3. **Đề xuất giải pháp:** Chuyển sang **Incremental Dirty-Range Recalculation** — chỉ tính lại đúng tập `(ResourceId, Date)` bị tác động kèm **Global Lock Ordering** theo `(ResourceId, Date)` để loại trừ deadlock. *Trade-off:* Code điều phối phức tạp hơn bản xóa-làm-lại toàn bộ khoảng 20%, nhưng đưa thời gian CRUD từ hàng chục giây về mức dưới `200 ms` và cô lập hoàn toàn ảnh hưởng sang các ngày không đổi.
+> 4. **Trạng thái:** `OPEN (BLOCKING)`
+
+---
+
+## Done when
+
+- Từng bước quy trình đều đã qua kiểm tra theo **Adaptive Scope Gate** và có mục **`### Vấn đề cần làm rõ và thảo luận`** đặt ngay cuối chính bước đó.
+- Mọi phân tích thuật toán/hiệu năng đều có **con số ước lượng cụ thể bằng ngôn ngữ dễ hiểu cho BA/QC** (không chỉ ghi Big-O trừu tượng).
+- Toàn bộ mục `OPEN (BLOCKING)` được liệt kê rõ người chịu trách nhiệm chốt (`[BA]`/`[Dev]`/`[QC]`) trước khi chuyển sang `ops-solution-design` hoặc `plan-agent`.

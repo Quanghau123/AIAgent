@@ -20,6 +20,7 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
      - `ops-solution-design`: Thiết kế giải pháp tổng thể, ma trận quy mô (scale thresholds), chia nhỏ phase.
      - `infra-*`: Cơ chế hạ tầng phân tán, background jobs, đồng bộ, cache, outbox.
 - BA docs: khi user cung cấp BA source lớn, tách thành nhiều file nhỏ bằng `docs/ba/template-ba-module.md` và tạo split index bằng `docs/ba/template-ba-split-index.md`. Khi task cần nghiệp vụ, đọc `docs/ba/README.md` và đúng file BA liên quan trong `docs/ba/` trước khi lập brainstorm hoặc plan.
+- Spec / BA–Dev–QC Review: khi user yêu cầu rà soát/bổ sung tài liệu BA hoặc spec theo từng bước, phản biện công thức/thuật toán Big-O bằng ngôn ngữ dễ hiểu, đánh giá hiệu năng `×2/×5/×10`, ảnh hưởng dây chuyền/khóa đồng thời và gắn mục "Vấn đề cần làm rõ và thảo luận" ở cuối mỗi bước, đọc `flow-spec-review` trước khi chuyển sang `ops-solution-design`.
 
 - Discovery/design/review: dùng `ops-project-discovery`, `ops-solution-design`, `ops-code-review-checklist` khi task đủ phức tạp hoặc user yêu cầu rõ.
 - Facade/dynamic reuse: khi task chạm `Infrastructure/Facades`, facade, base class, RedisStream, ES, cache, repository, storage hoặc background job, đọc `ops-facade-reuse` trước. Ưu tiên kế thừa hoặc gọi lại hạ tầng có sẵn thay vì tự code lại.
@@ -38,7 +39,10 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ 1. NHẬN DIỆN & ĐẶC TẢ (Discovery & Requirements)                                       │
-│    ops-project-discovery ──(Quy ước)──► flow-requirements-elicitation ──► ops-solution-design
+│    ops-project-discovery ──► flow-requirements-elicitation ──► flow-spec-review        │
+│                                                                      │ (Chốt BLOCKING) │
+│                                                                      ▼                 │
+│                                                             ops-solution-design        │
 └───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │
                                             ▼
@@ -70,9 +74,9 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-1. **Từ Khảo sát sang Kế hoạch (Discovery $\rightarrow$ Spec $\rightarrow$ Plan)**:
+1. **Từ Khảo sát sang Kế hoạch (Discovery $\rightarrow$ Spec $\rightarrow$ Review $\rightarrow$ Plan)**:
    - `ops-project-discovery` khảo sát kiến trúc $\rightarrow$ bàn giao quy ước cho `flow-requirements-elicitation`.
-   - `flow-requirements-elicitation` chốt nghiệp vụ $\rightarrow$ bàn giao cho `ops-solution-design` đánh giá quy mô ($O$), trade-off và chia phase.
+   - `flow-requirements-elicitation` chốt nghiệp vụ $\rightarrow$ bàn giao cho `flow-spec-review` thẩm định 5 trục BA–Dev–QC và khóa mục `BLOCKING` theo từng bước $\rightarrow$ chuyển sang `ops-solution-design` đánh giá quy mô ($O$), trade-off và chia phase.
    - `ops-solution-design` $\rightarrow$ bàn giao cho `flow-task-breakdown` và `flow-plan-output` định dạng kế hoạch.
 2. **Từ Kế hoạch sang Thi công (Plan $\rightarrow$ Code Layers)**:
    - Phase 1 (Schema & DB): `code-module-structure` $\rightarrow$ `code-ef-core` $\rightarrow$ `code-repository`.
@@ -136,6 +140,7 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 
 - `skills/flow-requirements-elicitation/SKILL.md` — Làm rõ requirement kiểu BA trước khi planning feature.
 - `skills/flow-requirements-output/SKILL.md` — Ghi requirement vào `docs/requirements/<artifact-group-slug>-requirement.md`.
+- `skills/flow-spec-review/SKILL.md` — Thẩm định & phản biện đặc tả liên ngành BA–Dev–QC theo 5 trục (ISO 29148, Decision Table, Big-O số học, Scale/Incremental CRUD, SFMEA/Lock Contention) và đặt mục "Vấn đề cần làm rõ và thảo luận" cuối từng bước.
 - `skills/flow-task-breakdown/SKILL.md` — Chia requirement thành phase/task buildable.
 - `skills/flow-plan-output/SKILL.md` — Ghi plan vào `docs/plans/<artifact-group-slug>-plan.md`.
 - `skills/flow-old-flow-analysis/SKILL.md` — Trace legacy/existing flow, call chain, DB/Redis read-write points, response/finalize.

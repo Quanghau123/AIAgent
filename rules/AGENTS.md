@@ -1,6 +1,6 @@
 # AIAgent Plugin Core Rules (Antigravity Entrypoint)
 
-Plugin `aiagent` cung cấp bộ quy trình 6 nhánh, 42 skills kỹ thuật và 5 agents chuyên trách.
+Plugin `aiagent` cung cấp bộ quy trình 6 nhánh, 43 skills kỹ thuật và 5 agents chuyên trách.
 
 ## Canonical Plugin Root Resolution
 

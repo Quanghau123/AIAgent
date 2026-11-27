@@ -110,14 +110,15 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 
 ### 🌿 Nhánh 1: TÍNH NĂNG MỚI (New Feature / Non-Trivial)
 - **Dấu hiệu**: Feature hoàn toàn mới, module mới, schema DB mới, nghiệp vụ phức tạp.
-- **Tài liệu đọc**: `AGENTS.md`, `CODEX.md`, `docs/ba/*` (nếu có), skills `ops-solution-design`, `code-ef-core`, `code-repository`, `flow-task-breakdown`.
+- **Tài liệu đọc**: `AGENTS.md`, `CODEX.md`, `docs/ba/*` (nếu có), skills `flow-spec-review`, `ops-solution-design`, `code-ef-core`, `code-repository`, `flow-task-breakdown`.
 - **Vòng đời thực thi**:
   1. *BA Elicitation & Gap Check*: Làm rõ nghiệp vụ, chất vấn các điểm hở (edge cases, timeout, error states).
-  2. *Solution Design (ADR)*: Thiết kế giải pháp kỹ thuật, đánh giá trade-off (Outbox, Cache, Concurrency).
-  3. *Database Design Baseline (Chuẩn Hóa CSDL)*: Thiết kế thực thể, bảng, khóa chính và khóa ngoại. Xác định quan hệ (1-N, N-N), Index phục vụ lọc, nullability và ma trận derived data trước khi viết code logic.
-  4. *Full Spec & Invariants*: Đặc tả yêu cầu tại `docs/requirements/<slug>-requirement.md` tích hợp phần thiết kế DB làm nền tảng.
-  5. *Phased Plan & Gate*: Lập kế hoạch theo phase tại `docs/plans/<slug>-plan.md` (Phase 1 luôn là Database & Entities); **dừng chờ user duyệt plan**.
-  6. *Implement & Delivery*: Viết code kèm 3-5 unit test chất lượng (`code-unit-test`), cập nhật `docs/new_flows`, `docs/Test` và `docs/report`.
+  2. *Cross-Functional Spec Review (`skills/flow-spec-review`)*: Thẩm định đặc tả liên ngành BA–Dev–QC theo 5 trục (ISO 29148/Decision Table, quy đổi Big-O sang chi phí số cho BA/QC, Incremental CRUD vs tính lại toàn bộ, SFMEA/Lock Ordering, khả năng kiểm thử độc lập); đặt mục *"Vấn đề cần làm rõ và thảo luận"* ngay cuối từng bước và chốt hết mục `BLOCKING` trước khi thiết kế giải pháp.
+  3. *Solution Design (ADR)*: Thiết kế giải pháp kỹ thuật, đánh giá trade-off (Outbox, Cache, Concurrency).
+  4. *Database Design Baseline (Chuẩn Hóa CSDL)*: Thiết kế thực thể, bảng, khóa chính và khóa ngoại. Xác định quan hệ (1-N, N-N), Index phục vụ lọc, nullability và ma trận derived data trước khi viết code logic.
+  5. *Full Spec & Invariants*: Đặc tả yêu cầu tại `docs/requirements/<slug>-requirement.md` tích hợp phần thiết kế DB làm nền tảng.
+  6. *Phased Plan & Gate*: Lập kế hoạch theo phase tại `docs/plans/<slug>-plan.md` (Phase 1 luôn là Database & Entities); **dừng chờ user duyệt plan**.
+  7. *Implement & Delivery*: Viết code kèm 3-5 unit test chất lượng (`code-unit-test`), cập nhật `docs/new_flows`, `docs/Test` và `docs/report`.
 
 ---
 
@@ -175,7 +176,7 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 
   1. *Bước 1 — Project Discovery*. BẮT BUỘC nạp `skills/ops-project-discovery` để quét và nhận diện cấu trúc repository (framework, modules, layers) qua LSP/CLI trước khi đi sâu vào code.
   2. *Bước 2 — Old Flow & Call Chain Tracing*: Nếu yêu cầu có yếu tố khảo sát luồng thực thi, nạp `skills/flow-old-flow-analysis` để dò vết call chain qua LSP (`find_references`, `callers`), lập bản đồ chuỗi gọi hàm thực tế.
-  3. *Bước 3 — Solution Design & Trade-Off Matrix*: Nếu yêu cầu có so sánh giải pháp hoặc đánh giá kiến trúc, nạp `skills/ops-solution-design` để bóc tách ưu/nhược điểm và lập ma trận đánh giá Trade-off.
+  3. *Bước 3 — Solution Design & Spec Challenge*: Nếu yêu cầu có so sánh giải pháp hoặc đánh giá kiến trúc, nạp `skills/ops-solution-design` để bóc tách ưu/nhược điểm và lập ma trận đánh giá Trade-off; nếu yêu cầu là rà soát tài liệu BA/spec, đánh giá thuật toán/công thức hoặc khả thi mở rộng theo từng bước, nạp thêm `skills/flow-spec-review`.
   4. *Bước 4 — Chốt chặn Review 5 chiều (Risk & Defect Gate)*. Khi bài toán có yếu tố **phân tích rủi ro, soát lỗi hoặc đánh giá an toàn**, Agent BẮT BUỘC chuyển giao sang `skills/aiagent-review` (hoặc `skills/ops-code-review-checklist`). Thực hiện rà soát Read-Only 5 chiều đầy đủ (Kiến trúc, Hiệu năng, Bảo mật, Concurrency, Cú pháp) và xuất bảng xếp hạng lỗi từ 🔴 Critical $\rightarrow$ 🟢 Low. **TUYỆT ĐỐI CẤM nhận định cảm tính hoặc trả lời chay**.
   5. *Bước 5 — Kiểm chứng thực nghiệm (Empirical Verification Gate)*. Mọi nghi vấn lỗi xếp hạng High/Critical bắt buộc phải có testcase phản chứng (Proof-of-Concept Failing Test) được viết và chạy thực tế trên code thật của repository để kiểm chứng. **CẤM phỏng đoán dựa trên lý thuyết hay coi benchmark cũ là bằng chứng xác nhận**. Nếu không tái hiện được, phải hạ mức độ lỗi và ghi rõ bằng chứng.
   6. *Bước 6 — Kết luận tư vấn trực tiếp trong chat (Zero-Doc Footprint)*: Xuất toàn bộ kết luận tư vấn, bảng đối chiếu trade-off và khuyến nghị kiến trúc trực tiếp trong hội thoại chat. **Tuyệt đối không sinh file tài liệu hay kế hoạch ảo** vào repository của người dùng.

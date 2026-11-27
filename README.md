@@ -16,12 +16,12 @@ Hệ thống hoạt động độc lập với TDQ Workflow. TDQ có thể đư�
 
 Kho tài nguyên của AIAgent được cấu trúc thành các khối module độc lập và di động:
 
-- **42 Kỹ Năng Kỹ Thuật (`skills/`)**:
+- **43 Kỹ Năng Kỹ Thuật (`skills/`)**:
   - *Workflow Entrypoints & Setup (5)*: Lập trình khẩn cấp (`aiagent-fast`), điều phối toàn trình (`aiagent-flow`), rà soát 5 chiều (`aiagent-review`), cấu hình dự án (`aiagent-setup`), thiết kế kiểm thử 2 cổng (`aiagent-test-crafting`).
   - *Operating Procedure (5)*: Khảo sát dự án (`ops-project-discovery`), tái sử dụng hạ tầng (`ops-facade-reuse`), thiết kế giải pháp (`ops-solution-design`), quy ước thông điệp (`ops-message-convention`), checklist kiểm duyệt (`ops-code-review-checklist`).
   - *Coding Techniques (10)*: Chuẩn viết code (`code-clean-pragmatic`), API (`code-api-design`), cấu trúc module (`code-module-structure`), DI (`code-dependency-injection`), Repository & UnitOfWork (`code-repository`), EF Core (`code-ef-core`), Validation (`code-validations`), Concurrency (`code-concurrency-patterns`), AutoMapper (`code-automapper`), Unit Test (`code-unit-test`).
   - *Infrastructure & Multi-Node (10)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`), kiểm thử E2E hạ tầng thật (`infra-e2e-verification`).
-  - *Flow & Artifacts (12)*: Thu thập yêu cầu, phân rã task, phân tích luồng cũ, xuất đặc tả, kế hoạch, hướng dẫn kiểm thử, báo cáo bàn giao và dựng trang giải trình/onboard trực quan (`flow-onboard`).
+  - *Flow & Artifacts (13)*: Thu thập yêu cầu, thẩm định đặc tả liên ngành BA–Dev–QC (`flow-spec-review`), phân rã task, phân tích luồng cũ, xuất đặc tả, kế hoạch, hướng dẫn kiểm thử, báo cáo bàn giao và dựng trang giải trình/onboard trực quan (`flow-onboard`).
 - **5 Agent Chuyên Trách (`agents/`)**:
   - `orchestrator-agent`: Điều phối và định tuyến tổng thể workflow.
   - `ba-analyst`: Thu thập, chất vấn và làm rõ yêu cầu nghiệp vụ.
@@ -71,7 +71,7 @@ Hệ thống từ bỏ quy trình thác nước cồng kềnh để vận hành 
 
 ### 3.2. Mạng Lưới Dẫn Truyền Thần Kinh Hệ Thống (Autonomous Neural Mesh Architecture)
 
-Toàn bộ 42 kỹ năng và 5 entrypoint slash commands được liên kết thành một **Mạng Lưới Thần Kinh Tự Trị (Autonomous Neural Mesh)**. Luồng thông tin và bằng chứng kỹ thuật được dẫn truyền liên tục qua các khớp thần kinh (Synaptic Signals). Nhờ đó, hệ thống vận hành tự động mà không cần can thiệp thủ công:
+Toàn bộ 43 kỹ năng và 5 entrypoint slash commands được liên kết thành một **Mạng Lưới Thần Kinh Tự Trị (Autonomous Neural Mesh)**. Luồng thông tin và bằng chứng kỹ thuật được dẫn truyền liên tục qua các khớp thần kinh (Synaptic Signals). Nhờ đó, hệ thống vận hành tự động mà không cần can thiệp thủ công:
 
 ```text
                                   ┌──────────────────────────────────────────────┐
@@ -299,9 +299,9 @@ Khi cần xử lý ngay một tác vụ kỹ thuật cụ thể mà không cần
 
 ---
 
-### 5.3. Bảng Tra Cứu Toàn Bộ 42 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
+### 5.3. Bảng Tra Cứu Toàn Bộ 43 Kỹ Năng Kỹ Thuật (Full Skills Catalog)
 
-Kho 42 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác *(lưu ý: trên Codex thay `/` bằng `$`, trên Antigravity dùng `/<tên-skill>` hoặc nhắc tên skill trong prompt)*:
+Kho 43 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên biệt. Cả Agent lẫn người dùng đều có thể tra cứu và kích hoạt chính xác *(lưu ý: trên Codex thay `/` bằng `$`, trên Antigravity dùng `/<tên-skill>` hoặc nhắc tên skill trong prompt)*:
 
 #### Nhóm Entrypoints: Điều Phối Luồng & Thiết Lập (5 Entrypoint Skills)
 
@@ -353,11 +353,12 @@ Kho 42 kỹ năng của AIAgent được chuẩn hóa thành 5 nhóm chuyên bi�
 | `/aiagent:ops-message-convention` | Quy Ước Thông Điệp & Mã Lỗi | Chuẩn hóa thông báo lỗi/thành công, tích hợp `Messages<T>` hoặc Localizer, ngăn chặn hardcode chuỗi ký tự. | Khi viết response API, bẫy lỗi exception hoặc thông báo. |
 | `/aiagent:ops-code-review-checklist` | Checklist Kiểm Duyệt 15 Tiêu Chí | Bảng đối soát 15 tiêu chí khắt khe về Kiến trúc, Hiệu năng, Bảo mật, N+1 query, Race condition, Memory leak. | Khi review code trước khi tạo PR hoặc merge code. |
 
-#### Nhóm D: Phân Tích Luồng & Hồ Sơ Bàn Giao (12 Flow & Documentation Skills)
+#### Nhóm D: Phân Tích Luồng & Hồ Sơ Bàn Giao (13 Flow & Documentation Skills)
 
 | Lệnh Gọi Trực Tiếp | Tên Kỹ Năng | Mục Đích & Công Dụng | Khi Nào Nên Dùng? |
 | :--- | :--- | :--- | :--- |
 | `/aiagent:flow-requirements-elicitation` | Thu Thập & Làm Rõ Yêu Cầu | Đặt câu hỏi chất vấn sâu theo vai trò BA để làm rõ nghiệp vụ, trường hợp biên (edge cases) và quy tắc ngầm. | Khi yêu cầu của người dùng còn sơ sài hoặc chưa rõ ràng. |
+| `/aiagent:flow-spec-review` | Thẩm Định Đặc Tả Liên Ngành BA–Dev–QC | Phản biện spec theo 5 trục (ISO 29148/Decision Table, Big-O số học cho BA/QC, Scale/Incremental CRUD, SFMEA/Lock Contention, Test cô lập) và đặt mục "Vấn đề cần làm rõ và thảo luận" cuối từng bước. | Khi rà soát tài liệu BA hoặc chuẩn hóa yêu cầu phức tạp trước khi lên plan/code. |
 | `/aiagent:flow-task-breakdown` | Phân Rã Công Việc | Bóc tách yêu cầu nghiệp vụ thành các task kỹ thuật độc lập, có thể build và test độc lập theo từng phase. | Khi lập kế hoạch thi công chi tiết. |
 | `/aiagent:flow-old-flow-analysis` | Phân Tích Dò Vết Luồng Cũ | Dò chuỗi gọi hàm kế thừa (Call chain), các điểm chạm DB/Redis, luồng dữ liệu vào-ra của mã nguồn hiện tại. | Khi sửa bug hoặc mở rộng chức năng trên luồng code cũ. |
 | `/aiagent:flow-plan-output` | Xuất Kế Hoạch Thi Công | Chuẩn hóa file kế hoạch thi công vào `docs/plans/<slug>-plan.md` kèm theo cổng duyệt (Gate Review). | Khi hoàn tất thiết kế và sẵn sàng cho user duyệt plan. |

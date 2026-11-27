@@ -2,6 +2,13 @@
 
 All notable changes to AIAgent are documented here.
 
+## 0.1.4 - 2026-11-27
+
+### Added
+
+- `flow-spec-review` skill (`skills/flow-spec-review/`): cross-functional BA–Dev–QC specification review with 5 audit axes (ISO 29148 and Decision Table, Big-O converted to concrete cost for BA/QC, Full vs Incremental recomputation and ATAM trade-offs, Software FMEA and lock contention control, design-doc style testability and rollout), per-step "Vấn đề cần làm rõ và thảo luận" blocks, and an Adaptive Scope Gate (expanded catalog to 43 skills).
+- Wired `flow-spec-review` into `FLOW.md` (Branch 1 step 2 and Branch 6 step 3) and the Neural Handoff Matrix in `rules/skills-routing.md`.
+
 ## 0.1.3 - 2026-11-18
 
 ### Added
