@@ -1,0 +1,9 @@
+* text=auto
+*.md text
+*.py text
+*.json text
+*.svg text
+*.yml text
+*.yaml text
+*.sh text eol=lf
+*.ps1 text eol=crlf

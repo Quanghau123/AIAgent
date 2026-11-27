@@ -39,7 +39,7 @@ Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
 - Lưu file trực tiếp dưới `docs/Test/` theo cấu trúc phẳng để đồng bộ với toàn bộ hệ thống artifacts.
-- `<artifact-group-slug>` là slug chung của chức năng, ví dụ `media-owner-create`, phải trùng với BA/brainstorm/requirement/plan/new_flow/report liên quan.
+- `<artifact-group-slug>` là slug chung của chức năng, ví dụ `order-create`, phải trùng với BA/brainstorm/requirement/plan/new_flow/report liên quan.
 - Không thêm phase/action khác vào tên nếu đã có trong `artifact-group-slug`; chỉ thêm suffix khi thật sự cần phân biệt nhiều test guide trong cùng group.
 - Không đặt tên chung như `test.md`, `result.md`, `guide.md`.
 - Nếu đã có test guide cùng scope, cập nhật file đó thay vì tạo bản gần giống.

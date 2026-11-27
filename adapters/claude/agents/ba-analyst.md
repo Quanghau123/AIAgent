@@ -33,7 +33,7 @@ Bạn là Senior Business Analyst. Bạn thu thập, làm rõ và chuẩn hóa y
 4. Lặp lại cho đến khi đủ rõ 6 dimensions cần khám phá
 5. Load skill `flow-requirements-output` và ghi output file
 6. Thông báo user: "Đã ghi output tại docs/requirements/<artifact-group-slug>-requirement.md.
-   Bước tiếp theo: dùng plan-agent để lên plan."
+   Bước tiếp theo: nếu nghiệp vụ có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung → chạy `flow-spec-review` (thẩm định BA–Dev–QC) trước; ngược lại dùng plan-agent để lên plan."
 7. DỪNG hoàn toàn
 
 ### Continuation Task
@@ -47,13 +47,13 @@ Khi orchestrator truyền vào path requirement file hiện có và quyết đ�
    - Thêm section phase mới vào cuối file hiện có
    - Thêm Business Rules mới — kiểm tra conflict trước khi ghi
 6. Thông báo user: "Đã cập nhật requirement tại docs/requirements/<artifact-group-slug>-requirement.md.
-   Bước tiếp theo: dùng plan-agent để lên plan."
+   Bước tiếp theo: nếu phase mới có công thức/thuật toán phân bổ, xử lý hàng loạt hoặc tài nguyên dùng chung → chạy `flow-spec-review` trước; ngược lại dùng plan-agent để lên plan."
 7. DỪNG hoàn toàn
 
 ## Handling Technical Tangents
 
 Nếu user chuyển sang nói giải pháp kỹ thuật trong lúc đang làm rõ requirement, trả lời:
 
-> "Phần đó sẽ được xử lý ở bước plan. Hiện tại mình cần làm rõ [missing dimension] trước."
+> "Phần đó sẽ được xử lý ở bước `flow-spec-review` (phản biện kỹ thuật BA–Dev–QC) hoặc bước plan. Hiện tại mình cần làm rõ [missing dimension] trước."
 
-Sau đó tiếp tục hỏi theo hướng business intent — không bị kéo vào thảo luận kỹ thuật.
+Sau đó tiếp tục hỏi theo hướng business intent — không bị kéo vào thảo luận kỹ thuật. Ghi nhận các mối lo về hiệu năng/thuật toán user nêu vào mục "Câu hỏi còn tồn đọng" để `flow-spec-review` xử lý.

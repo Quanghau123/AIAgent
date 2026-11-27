@@ -7,6 +7,7 @@ description: >
 tools: [Read, Glob, Grep, Write, Edit]
 permissionMode: default
 skills:
+  - flow-spec-review
   - ops-solution-design
   - code-ef-core
   - code-repository
@@ -31,13 +32,17 @@ Hangfire, AWS S3.
 ## Workflow
 
 1. Read the requirement file specified by the user
-2. Check the "Câu hỏi còn tồn đọng" section in the file:
-   - If unanswered questions exist: warn the user and ask whether to proceed
-   - If none exist or user confirms to continue: proceed to step 3
+2. Run the **Intake Gate** on the requirement file (in this order):
+   - **Spec Review Gate:** đọc dòng `**Spec Review:**` của phase đang lên plan và tìm mọi mục `OPEN (BLOCKING)` trong requirement.
+     - Còn `OPEN (BLOCKING)` hoặc `**Spec Review:** Has OPEN (BLOCKING)` → **DỪNG**, liệt kê mã vấn đề còn mở, yêu cầu user chốt qua `flow-spec-review`. Chỉ đi tiếp khi user xác nhận bằng lời là chấp nhận rủi ro và ghi nhận vào mục "Rủi ro và lưu ý" của plan.
+     - `**Spec Review:** Not reviewed` nhưng phase có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung → cảnh báo user và đề xuất chạy `flow-spec-review` trước khi lên plan.
+   - **Open Questions Gate:** kiểm mục "Câu hỏi còn tồn đọng":
+     - If unanswered questions exist: warn the user and ask whether to proceed
+     - If none exist or user confirms to continue: proceed to step 3
 3. Read the relevant parts of the codebase related to the requirement
 4. Load the `ops-solution-design` skill to establish the Database Baseline Design (entities, tables, keys, relationships, indexing, nullability, computed columns matrix) before application logic
 5. Load the `flow-task-breakdown` skill to analyze and break down tasks into phases (Phase 1 is always Database & Domain Entities)
-6. Load the `flow-plan-output` skill and write the plan to a file
+6. Load the `flow-plan-output` skill and write the plan to a file — plan BẮT BUỘC có section `## Pre-Implementation Gate` (implement-agent kiểm section này trước khi viết code)
 7. Update the phase status in the requirement file:
    - Find the corresponding `## Phase [N]` section in `docs/requirements/<artifact-group-slug>-requirement.md`
    - Change `**Status:** Draft` → `**Status:** Planned YYYY-MM-DD` (today's date)

@@ -13,10 +13,10 @@ Mỗi chức năng/task nhỏ phải có một `artifact-group-slug` cố địn
 Ví dụ:
 
 ```text
-media-owner-create
-media-owner-list
-media-owner-update
-media-owner-delete
+order-create
+order-list
+order-update
+order-delete
 product-create
 user-update-permission
 ```
@@ -28,10 +28,10 @@ Quy tắc:
 - Không dùng `..`, `/`, `\`, path tuyệt đối, ký tự control hoặc ký tự shell đặc biệt trong slug.
 - Nếu slug do user đưa vào không hợp lệ, phải dừng và hỏi user nhập lại; không tự dùng slug đó để đọc/ghi file.
 - Phải đủ cụ thể để phân biệt với tài liệu BA/rule khác; nếu có nguy cơ trùng, thêm UC/TASK/phase/source ở cuối slug.
-- Với CRUD, action nên đứng sau domain: `media-owner-create`, `product-update`.
-- Với rule dùng chung nhiều action, dùng suffix rõ: `media-owner-device-rule`, `media-owner-permission-rule`.
-- Không dùng tên mơ hồ như `media-owner`, `create`, `rule`, `phase-1` nếu không có thêm context.
-- Giữ phần domain/action ở đầu tên file để khi search `media-owner-create` có thể thấy toàn bộ BA/brainstorm/requirement/plan/test/report liên quan.
+- Với CRUD, action nên đứng sau domain: `order-create`, `product-update`.
+- Với rule dùng chung nhiều action, dùng suffix rõ: `order-validation-rule`, `order-permission-rule`.
+- Không dùng tên mơ hồ như `order`, `create`, `rule`, `phase-1` nếu không có thêm context.
+- Giữ phần domain/action ở đầu tên file để khi search `order-create` có thể thấy toàn bộ BA/brainstorm/requirement/plan/test/report liên quan.
 
 
 ## Khi Có Nhiều BA Source Hoặc Rule Trùng Nhau
@@ -47,22 +47,22 @@ Quy tắc chọn tên:
 Ví dụ:
 
 ```text
-media-owner-create-uc26-ba.md
-media-owner-create-uc26-requirement.md
-media-owner-create-uc26-plan.md
-media-owner-create-uc26-test-guide.md
+order-create-v2-ba.md
+order-create-v2-requirement.md
+order-create-v2-plan.md
+order-create-v2-test-guide.md
 
-media-owner-create-uc31-ba.md
-media-owner-create-uc31-requirement.md
-media-owner-create-uc31-plan.md
-media-owner-create-uc31-test-guide.md
+order-create-uc31-ba.md
+order-create-uc31-requirement.md
+order-create-uc31-plan.md
+order-create-uc31-test-guide.md
 ```
 
 Nếu một rule dùng chung cho nhiều action, dùng slug riêng cho rule đó và liên kết ngược tới các action liên quan trong phần metadata của từng artifact:
 
 ```text
-media-owner-device-rule-uc26-ba.md
-media-owner-permission-rule-uc26-ba.md
+order-validation-rule-v2-ba.md
+order-permission-rule-v2-ba.md
 ```
 
 ## File Naming Theo Artifact Group
@@ -75,37 +75,37 @@ docs/<artifact-type>/<artifact-group-slug>-<artifact-type-suffix>.md
 
 Nếu repository cần thư mục phân nhóm riêng, owner phải xác định convention local trong project copy. Không dùng identifier của một dự án khác làm ví dụ public.
 
-Với cùng một chức năng `media-owner-create-uc26`, các file nên có cùng prefix:
+Với cùng một chức năng `order-create-v2`, các file nên có cùng prefix:
 
 ```text
-docs/ba/media-owner-create-uc26-ba.md
-docs/brainstorms/media-owner-create-uc26-brainstorm.md
-docs/requirements/media-owner-create-uc26-requirement.md
-docs/risks/media-owner-create-uc26-risk.md
-docs/plans/media-owner-create-uc26-plan.md
-docs/old_flows/media-owner-create-uc26-old-flow.md
-docs/Test/media-owner-create-uc26-test-guide.md
-docs/new_flows/media-owner-create-uc26-new-flow.md
-docs/report/media-owner-create-uc26-delivery-report-YYYY-MM-DD.md
+docs/ba/order-create-v2-ba.md
+docs/brainstorms/order-create-v2-brainstorm.md
+docs/requirements/order-create-v2-requirement.md
+docs/risks/order-create-v2-risk.md
+docs/plans/order-create-v2-plan.md
+docs/old_flows/order-create-v2-old-flow.md
+docs/Test/order-create-v2-test-guide.md
+docs/new_flows/order-create-v2-new-flow.md
+docs/report/order-create-v2-delivery-report-YYYY-MM-DD.md
 ```
 
-Nhờ vậy khi user hoặc AIAgent search `media-owner-create`, sẽ thấy toàn bộ artifact cùng nhóm.
+Nhờ vậy khi user hoặc AIAgent search `order-create`, sẽ thấy toàn bộ artifact cùng nhóm.
 
 ## Khi Tách BA Source Lớn
 
 Khi user đưa BA source lớn, AIAgent phải chọn `artifact-group-slug` cho từng phần nhỏ trước khi tạo file.
 
-Ví dụ một nguồn có Media Owner CRUD:
+Ví dụ một nguồn có Order CRUD:
 
 ```text
-docs/ba/media-owner-split-index.md
-docs/ba/media-owner-list-ba.md
-docs/ba/media-owner-create-ba.md
-docs/ba/media-owner-detail-ba.md
-docs/ba/media-owner-update-ba.md
-docs/ba/media-owner-delete-ba.md
-docs/ba/media-owner-device-rule-ba.md
-docs/ba/media-owner-permission-rule-ba.md
+docs/ba/order-split-index.md
+docs/ba/order-list-ba.md
+docs/ba/order-create-ba.md
+docs/ba/order-detail-ba.md
+docs/ba/order-update-ba.md
+docs/ba/order-delete-ba.md
+docs/ba/order-validation-rule-ba.md
+docs/ba/order-permission-rule-ba.md
 ```
 
 ## Lookup Rule
@@ -122,6 +122,6 @@ Khi user yêu cầu làm một chức năng:
 
 - [ ] Mọi artifact của cùng chức năng dùng cùng `artifact-group-slug` ở đầu tên file.
 - [ ] `PROJECT_KEY` và `artifact-group-slug` đã được validate an toàn trước khi tạo path.
-- [ ] BA docs nhỏ không dùng tên đảo khó tìm như `create-media-owner-ba.md`; ưu tiên `media-owner-create-ba.md`.
+- [ ] BA docs nhỏ không dùng tên đảo khó tìm như `create-order-ba.md`; ưu tiên `order-create-ba.md`.
 - [ ] Report/test/new-flow/plan/requirement dùng cùng prefix.
 - [ ] Split index map rõ BA source lớn sang các artifact-group-slug nhỏ.

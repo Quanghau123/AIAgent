@@ -33,16 +33,16 @@ Không tách máy móc nếu action quá nhỏ và không có rule/test riêng, 
 
 Mọi BA doc nhỏ và artifact phát sinh sau đó phải dùng cùng `artifact-group-slug` ở đầu tên file. Xem chuẩn tại `docs/ARTIFACT_NAMING.md`.
 
-Ví dụ cùng nhóm `media-owner-create`:
+Ví dụ cùng nhóm `order-create`:
 
 ```text
-docs/ba/media-owner/media-owner-create-ba.md
-docs/brainstorms/media-owner-create-brainstorm.md
-docs/requirements/media-owner-create-requirement.md
-docs/plans/media-owner-create-plan.md
-docs/Test/media-owner-create-test-guide.md
-docs/new_flows/media-owner-create-new-flow.md
-docs/report/media-owner-create-delivery-report-YYYY-MM-DD.md
+docs/ba/order/order-create-ba.md
+docs/brainstorms/order-create-brainstorm.md
+docs/requirements/order-create-requirement.md
+docs/plans/order-create-plan.md
+docs/Test/order-create-test-guide.md
+docs/new_flows/order-create-new-flow.md
+docs/report/order-create-delivery-report-YYYY-MM-DD.md
 ```
 ## Template Bắt Buộc
 
@@ -60,7 +60,7 @@ Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
 - `<module-or-domain>` là domain/module nghiệp vụ, ví dụ `product`, `user`, `order`.
-- `<artifact-group-slug>` phải bắt đầu bằng domain/action cố định, ví dụ `product-create`, `order-approve`, `media-owner-create`. Nếu có nhiều BA source/rule trùng domain/action, thêm UC/TASK/phase/source ở cuối, ví dụ `media-owner-create-uc26`.
+- `<artifact-group-slug>` phải bắt đầu bằng domain/action cố định, ví dụ `product-create`, `order-approve`, `order-create`. Nếu có nhiều BA source/rule trùng domain/action, thêm UC/TASK/phase/source ở cuối, ví dụ `order-create-v2`.
 - Tên file nên thể hiện đúng phần nghiệp vụ, không đặt chung như `ba.md`, `requirement.md`, `note.md`.
 - Nếu BA cập nhật cùng module/feature, cập nhật file hiện có và changelog thay vì tạo bản gần giống; nếu là UC/phase/scope khác thì tạo slug mới có suffix nguồn/scope để không lẫn với file cũ.
 

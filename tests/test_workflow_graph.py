@@ -1,0 +1,143 @@
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir())
+
+
+def read(relative: str) -> str:
+    return (ROOT / relative).read_text(encoding="utf-8")
+
+
+def mentions(name: str, text: str) -> bool:
+    return re.search(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", text) is not None
+
+
+def frontmatter_skills(relative: str) -> list[str]:
+    text = read(relative).replace("\r\n", "\n")
+    match = re.search(r"(?ms)^skills:\s*\n((?:\s+-\s+\S+\n)+)", text)
+    return re.findall(r"-\s+(\S+)", match.group(1)) if match else []
+
+
+def crlf_bytes(text: str) -> int:
+    """Worst-case size: Windows checkouts use CRLF, and Antigravity counts raw bytes."""
+    return len(text.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+
+
+class WorkflowGraphTests(unittest.TestCase):
+    """Guards the links between skills, agents, FLOW.md and WORKFLOW.md."""
+
+    def test_agent_skill_lists_exist_and_adapters_match_core(self) -> None:
+        for agent in sorted((ROOT / "agents").glob("*.md")):
+            core = frontmatter_skills(f"agents/{agent.name}")
+            adapter = frontmatter_skills(f"adapters/claude/agents/{agent.name}")
+            self.assertEqual(core, adapter, f"{agent.name}: adapter skills drifted from core")
+            for skill in core:
+                self.assertIn(skill, SKILLS, f"{agent.name} lists unknown skill {skill}")
+
+    def test_spec_review_is_reachable_from_every_entry_point(self) -> None:
+        for relative in (
+            "FLOW.md",
+            "WORKFLOW.md",
+            "skills/aiagent-flow/SKILL.md",
+            "commands/aiagent-flow.md",
+            "skills/flow-requirements-elicitation/SKILL.md",
+            "skills/flow-requirements-output/SKILL.md",
+            "agents/ba-analyst.md",
+            "agents/plan-agent.md",
+            "agents/orchestrator-agent.md",
+        ):
+            self.assertTrue(mentions("flow-spec-review", read(relative)), f"{relative} does not reach flow-spec-review")
+
+    def test_implement_agent_loads_dual_gate_reuse_and_message_skills(self) -> None:
+        body = read("agents/implement-agent.md")
+        for skill in ("aiagent-test-crafting", "ops-facade-reuse", "ops-message-convention"):
+            self.assertIn(skill, frontmatter_skills("agents/implement-agent.md"), skill)
+            self.assertIn(skill, frontmatter_skills("adapters/claude/agents/implement-agent.md"), skill)
+            self.assertTrue(mentions(skill, body.split("## Skill Loading Rule", 1)[1]), f"{skill} missing from Skill Loading Rule")
+
+    def test_workflow_matches_flow_for_dual_gate_and_spec_review(self) -> None:
+        workflow = read("WORKFLOW.md")
+        self.assertTrue(mentions("flow-spec-review", workflow))
+        self.assertTrue(mentions("aiagent-test-crafting", workflow))
+        self.assertIn("Pre-Implementation Gate", workflow)
+
+    def test_pre_implementation_gate_has_producer_and_consumer(self) -> None:
+        for relative in ("skills/flow-plan-output/SKILL.md", "agents/plan-agent.md", "agents/implement-agent.md"):
+            self.assertIn("Pre-Implementation Gate", read(relative), relative)
+
+    def test_plan_agent_blocks_on_spec_review_status(self) -> None:
+        plan_agent = read("agents/plan-agent.md")
+        self.assertIn("OPEN (BLOCKING)", plan_agent)
+        self.assertIn("**Spec Review:**", plan_agent)
+        template = read("skills/flow-requirements-output/SKILL.md")
+        self.assertIn("**Spec Review:** Not reviewed", template)
+        self.assertIn("Vấn đề cần làm rõ và thảo luận", template)
+        self.assertIn("**Spec Review:**", read("skills/flow-spec-review/SKILL.md"))
+
+    def test_orchestrator_routes_spec_review(self) -> None:
+        orchestrator = read("agents/orchestrator-agent.md")
+        self.assertIn("### Chọn `spec-review`", orchestrator)
+        self.assertRegex(orchestrator, r"- Next step: \[[^\]]*spec-review[^\]]*\]")
+        self.assertRegex(orchestrator, r"- Workflow type: \[[^\]]*spec-review[^\]]*\]")
+
+    def test_fast_track_links_rapid_gate(self) -> None:
+        self.assertTrue(mentions("aiagent-test-crafting", read("skills/aiagent-fast/SKILL.md")))
+
+    def test_always_loaded_content_fits_antigravity_limit(self) -> None:
+        limit = 24000
+        for skill in SKILLS:
+            text = read(f"skills/{skill}/SKILL.md").replace("\r\n", "\n")
+            body = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+            self.assertLessEqual(crlf_bytes(body), limit, f"skills/{skill}/SKILL.md body exceeds {limit} bytes")
+        for rule in sorted((ROOT / "rules").glob("*.md")):
+            self.assertLessEqual(crlf_bytes(rule.read_text(encoding="utf-8")), limit, f"rules/{rule.name} exceeds {limit} bytes")
+
+    def test_appendix_pointers_resolve(self) -> None:
+        for skill in SKILLS:
+            text = read(f"skills/{skill}/SKILL.md")
+            if "references/appendix.md" in text:
+                self.assertTrue((ROOT / "skills" / skill / "references/appendix.md").is_file(), skill)
+        self.assertTrue((ROOT / "docs/ARCHITECTURE_APPENDIX.md").is_file())
+
+    def test_readme_skill_counts_are_consistent(self) -> None:
+        counts = set(re.findall(r"\b(\d{2})\s+(?:skills|kỹ năng|Kỹ Năng)", read("README.md")))
+        self.assertEqual(counts, {str(len(SKILLS))})
+
+    def test_test_crafting_declares_grep_fallback_for_lsp(self) -> None:
+        text = read("skills/aiagent-test-crafting/SKILL.md")
+        self.assertIn("Grep", text)
+        self.assertRegex(text, r"(?i)fallback")
+
+    def test_no_project_specific_slug_leftovers(self) -> None:
+        excluded = {".git", "tdq", "workinglog", ".claude", "graphify-out", ".archify"}
+        violations: list[str] = []
+        for path in ROOT.rglob("*.md"):
+            if set(path.parts) & excluded:
+                continue
+            content = path.read_text(encoding="utf-8", errors="ignore")
+            if re.search(r"media-owner|uc26", content, re.I):
+                violations.append(str(path.relative_to(ROOT)))
+        self.assertEqual([], violations, f"Found project-specific leftovers: {violations}")
+
+    def test_every_skill_has_inbound_workflow_or_agent_reference(self) -> None:
+        sources = (
+            [ROOT / name for name in ("FLOW.md", "WORKFLOW.md", "CODEX.md", "AGENTS.md")]
+            + list((ROOT / "agents").glob("*.md"))
+            + list((ROOT / "commands").glob("*.md"))
+            + [p for s in SKILLS for p in (ROOT / "skills" / s).rglob("*.md")]
+        )
+        texts = {p: p.read_text(encoding="utf-8", errors="ignore") for p in sources}
+        orphans = []
+        for skill in SKILLS:
+            own = ROOT / "skills" / skill
+            inbound = [p for p, t in texts.items() if own not in p.parents and mentions(skill, t)]
+            if not inbound:
+                orphans.append(skill)
+        self.assertEqual([], orphans, f"Orphan skills with zero inbound references: {orphans}")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -63,7 +63,7 @@ Hệ thống từ bỏ quy trình thác nước cồng kềnh để vận hành 
          │                  │                     │                     │                  │
          ▼                  ▼                     ▼                     ▼                  ▼
     • Elicitation BA   • Blast Radius Scan   • Repro Failing Test  • Safety Net Tests  • Read-Only Audit
-    • Solution Design  • Delta Spec (Đổi)    • Root Cause (RCA)    • Invariant Protect • 5-Dimension Check
+    • Spec Review+ADR  • Delta Spec (Đổi)    • Root Cause (RCA)    • Invariant Protect • 5-Dimension Check
     • Full Spec & Plan • Mini Plan (1-2)     • Surgical Fix        • Step Refactoring  • Severity Ranking
     • Gate Review      • Implement & Test    • Zero Regression     • Report Cấu Trúc   • RCA / Feasibility
     • Code & Delivery  • Sync Delivery Doc   • 3-line RCA Note     • Clean Architecture• (Không sinh doc ảo)
@@ -260,7 +260,7 @@ AIAgent hỗ trợ **2 chế độ vận hành linh hoạt** trên cả Claude C
 
 ### 5.1. Chế Độ 1: Workflow Tự Động (Điều Phối Toàn Trình - Khuyên Dùng)
 
-Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 5 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 41 skills** mà bạn không cần nhớ từng lệnh lẻ:
+Đây là cách sử dụng nhanh và hiệu quả nhất cho công việc hằng ngày. Bạn chỉ cần kích hoạt 1 trong 5 lệnh điều phối chính. Agent sẽ tự động khảo sát codebase và **tự động nạp đúng kỹ năng cần thiết từ kho 43 skills** mà bạn không cần nhớ từng lệnh lẻ:
 
 - **Lập trình khẩn cấp (Fast-Track / Code Nhanh)**:
   - Claude Code: `/aiagent:aiagent-fast [yêu cầu]` *(hoặc `/aiagent-fast`)*

@@ -46,7 +46,7 @@ Skill chuyên trách đóng vai trò **Nhạc trưởng thiết kế kiểm th�
 - **Chế độ Phản xạ Siêu tốc (Rapid-Synapse Mode / Micro-Gate)**:
   - *Phạm vi:* Dành riêng cho `Fast-Track` (Hotfix khẩn cấp production/staging) và micro-feature cục bộ.
   - *Giao thức:* 
-    1. *Quick Callers Probing (≤ 30s):* Chỉ quét nhanh callers qua LSP (`mcp__lsp__find_callers`) để đảm bảo không gãy API contract.
+    1. *Quick Callers Probing (≤ 30s):* Quét nhanh callers qua LSP (`mcp__lsp__find_callers`) để đảm bảo không gãy API contract. Nếu môi trường không có công cụ LSP, **fallback ngay sang `Grep` / `rg` / `Select-String`** tìm toàn bộ tham chiếu symbol trong `src/` và `tests/`.
     2. *Surgical Repro Test:* Viết duy nhất 1 failing test case tái hiện chính xác lỗi (Red) $\rightarrow$ sửa code $\rightarrow$ verify xanh (Green).
     3. *Zero-Doc Footprint:* Bỏ qua toàn bộ ma trận 6 chiều và file trung gian, báo cáo nghiệm thu trực tiếp trong chat, triệt tiêu hoàn toàn độ trễ quy trình.
 
@@ -58,7 +58,7 @@ Skill chuyên trách đóng vai trò **Nhạc trưởng thiết kế kiểm th�
 
 ### Bước 1.1: Quét Bán Kính Vỡ Lan (Blast Radius & Call Chain Analysis)
 Trước khi chạm vào 1 file/hàm:
-1. Gọi LSP `blast_radius` hoặc `find_callers`, `find_references` trên tất cả exported symbols sắp sửa.
+1. Gọi LSP `blast_radius` hoặc `find_callers`, `find_references` trên tất cả exported symbols sắp sửa. *(Fallback khi không có LSP: dùng `Grep` / `rg` / `Select-String` quét callers, interface implementations, DI registrations và test references liên quan.)*
 2. Trả lời bảng **Cross-Impact Matrix**:
    - **Direct Callers**: Ai đang gọi trực tiếp hàm/API này? (Controller, Handler, Service).
    - **Indirect / Background Consumers**: Có Background Job (Hangfire/Quartz), Worker, hoặc Message Consumer (RabbitMQ/MQTT/Kafka) nào đang tiêu thụ model/event này không?

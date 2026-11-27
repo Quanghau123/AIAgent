@@ -26,7 +26,7 @@ Ngôn ngữ và mức không cần hỏi trong thẻ: suy từ câu lệnh, ghi 
 ## Cách hiện
 
 1. Một dòng **mức đề xuất** (`levels.md`).
-2. Một dòng **mình hiểu là**: chủ đề, nguồn đã đọc, ngôn ngữ. Ví dụ: "Giải thích rule chèn Spot mới so với rule cũ, nguồn: file Word 14 mục, tiếng Việt."
+2. Một dòng **mình hiểu là**: chủ đề, nguồn đã đọc, ngôn ngữ. Ví dụ: "Giải thích rule phân bổ hạn mức mới so với rule cũ, nguồn: file tài liệu 14 mục, tiếng Việt."
 3. Nếu có dữ liệu thiếu chạm điều kiện chặn: phiếu thiếu thông tin ngắn ngay dưới (cùng lượt, không thêm lượt hỏi).
 4. Thẻ: dùng công cụ hỏi có nút bấm nếu môi trường hỗ trợ (như công cụ hỏi trắc nghiệm); không có thì liệt kê dạng `1a / 1b …` và nói "trả lời ok để dùng đề xuất".
 5. Dừng, chờ trả lời.

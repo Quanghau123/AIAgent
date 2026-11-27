@@ -10,7 +10,7 @@ Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-
 docs/Test/<artifact-group-slug>-test-guide.md
 ```
 
-Ví dụ: `docs/Test/media-owner-create-test-guide.md`.
+Ví dụ: `docs/Test/order-create-test-guide.md`.
 
 ---
 

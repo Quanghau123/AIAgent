@@ -30,7 +30,7 @@ Không tự nghĩ format mới hay bản rút gọn. Copy khung 15 mục trong t
 
 Chỉ đọc các nguồn liên quan đến task/phase hiện tại để tiết kiệm token:
 
-- `docs/04-backend-task-breakdown.md` nếu task có TASK-ID và file tồn tại.
+- File task breakdown của dự án (nếu task có TASK-ID và file tồn tại trong `docs/`).
 - `docs/requirements/*.md` liên quan.
 - `docs/plans/*.md` liên quan.
 - `docs/risks/*.md` liên quan.
@@ -51,7 +51,7 @@ Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
 - Lưu file trực tiếp dưới `docs/report/` theo cấu trúc phẳng để đồng bộ với toàn bộ hệ thống artifacts.
-- `<artifact-group-slug>` là slug chung của chức năng, ví dụ `media-owner-create`, phải trùng với BA/brainstorm/requirement/plan/test/new_flow liên quan.
+- `<artifact-group-slug>` là slug chung của chức năng, ví dụ `order-create`, phải trùng với BA/brainstorm/requirement/plan/test/new_flow liên quan.
 - `YYYY-MM-DD` là ngày tạo/cập nhật report theo timezone hiện tại.
 - Không đặt tên chung như `report.md`, `delivery.md`, `result.md`, và không tạo thêm file thiếu ngày kiểu `<slug>-delivery-report.md` song song với file có ngày.
 - Nếu trong ngày đã có report cùng scope, cập nhật file đó thay vì tạo bản gần giống.

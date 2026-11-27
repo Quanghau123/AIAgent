@@ -10,7 +10,7 @@ Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-
 docs/ba/<module-or-domain>/<artifact-group-slug>-ba.md
 ```
 
-Ví dụ: `docs/ba/media-owner/media-owner-create-ba.md`.
+Ví dụ: `docs/ba/order/order-create-ba.md`.
 
 ## Splitting Rule
 

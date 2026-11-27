@@ -10,7 +10,7 @@ Mọi artifact liên quan cùng một chức năng phải dùng chung `artifact-
 docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md
 ```
 
-Ví dụ: `docs/report/media-owner-create-delivery-report-YYYY-MM-DD.md`.
+Ví dụ: `docs/report/order-create-delivery-report-YYYY-MM-DD.md`.
 
 ---
 

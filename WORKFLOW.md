@@ -26,22 +26,26 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 1. BA Elicitation & Gap Check: Đọc tài liệu, chất vấn các điểm hở nghiệp vụ.
       │
       ▼
-2. Solution Design (ADR): Chọn pattern (Outbox, Cache, Lock) và lập ma trận trade-off.
+2. Cross-Functional Spec Review (flow-spec-review): BA–Dev–QC phản biện công thức/thuật toán/hiệu năng,
+   gắn mục "Vấn đề cần làm rõ và thảo luận" cuối từng bước. Còn OPEN (BLOCKING) → DỪNG (bỏ qua nếu nghiệp vụ đơn giản: Adaptive Scope).
       │
       ▼
-3. Database Design Baseline: Thiết kế bảng, quan hệ, khóa chính/ngoại, index và computed data.
+3. Solution Design (ADR): Chọn pattern (Outbox, Cache, Lock) và lập ma trận trade-off.
       │
       ▼
-4. Full Spec: Viết đặc tả yêu cầu tại docs/requirements/<slug>-requirement.md (kèm schema DB).
+4. Database Design Baseline: Thiết kế bảng, quan hệ, khóa chính/ngoại, index và computed data.
       │
       ▼
-5. Phased Plan & Gate: Chia nhỏ phase tại docs/plans/<slug>-plan.md (Phase 1 là DB). DỪNG CHỜ USER DUYỆT.
+5. Full Spec: Viết đặc tả yêu cầu tại docs/requirements/<slug>-requirement.md (kèm schema DB).
       │
       ▼
-6. TDD / Implementation: Viết code kèm 3-5 unit test chất lượng cao (code-unit-test).
+6. Phased Plan & Gate: Chia nhỏ phase tại docs/plans/<slug>-plan.md (Phase 1 là DB, có Pre-Implementation Gate). DỪNG CHỜ USER DUYỆT.
       │
       ▼
-7. Delivery Artifacts: Cập nhật docs/new_flows, docs/Test và docs/report.
+7. TDD / Implementation: Gate 1 (aiagent-test-crafting) trước khi code; viết code kèm 3-5 unit test (code-unit-test); Gate 2 trước khi báo hoàn tất.
+      │
+      ▼
+8. Delivery Artifacts: Cập nhật docs/new_flows, docs/Test và docs/report.
 ```
 
 ---
@@ -63,7 +67,7 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 3. Mini Plan: Kế hoạch nhanh gồm 1-2 bước thực thi cụ thể.
       │
       ▼
-4. Implement & Regression Test: Sửa code, thêm unit test cho case mới, chạy lại test cũ.
+4. Implement & Regression Test: Gate 1 (aiagent-test-crafting) trước khi sửa; sửa code, thêm unit test cho case mới, chạy lại test cũ; Gate 2 trước khi báo hoàn tất.
       │
       ▼
 5. Sync Report: Cập nhật ngắn gọn docs/new_flows và docs/report.
@@ -79,7 +83,7 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 [Nhận thông tin lỗi / Exception]
       │
       ▼
-1. Repro (Tái hiện lỗi):
+1. Repro (Tái hiện lỗi) — Gate 1 dạng Rapid-Synapse của aiagent-test-crafting (quét nhanh callers):
    - Viết 1 bài Unit Test bị FAIL (Red) mô phỏng đúng dữ liệu đầu vào gây lỗi.
    - Hoặc cô lập log trace và stack trace cụ thể.
       │
@@ -112,7 +116,7 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 [Nhận yêu cầu Refactor]
       │
       ▼
-1. Test Safety Net Check:
+1. Test Safety Net Check (Gate 1 của aiagent-test-crafting):
    - Kiểm tra xem module đã có Unit Test bọc hành vi hiện tại chưa.
    - Nếu chưa có test, BẮT BUỘC viết unit test bao bọc trước khi refactor.
       │

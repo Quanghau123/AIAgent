@@ -17,4 +17,4 @@ Yêu cầu: $ARGUMENTS
 2. **Phân loại & Thực thi theo nhánh**:
    - Phân loại yêu cầu người dùng vào chính xác 1 trong 6 nhánh trong `FLOW.md`.
    - Nạp đúng các skill kỹ thuật tương ứng từ `${CLAUDE_PLUGIN_ROOT}/skills/<skill-name>/SKILL.md`.
-   - Tuân thủ nghiêm ngặt chuỗi chuyển giao tuần tự: với tác vụ khảo sát/tư vấn (Nhánh 6), bắt buộc đi qua `ops-project-discovery`, chuyển giao sang `aiagent-review` (5 chiều) nếu có phân tích rủi ro/soát lỗi, và bắt buộc chạy PoC testcase thực nghiệm trên code thật khi có nghi vấn lỗi High/Critical (cấm võ đoán cảm tính từ benchmark cũ).
+   - Tuân thủ nghiêm ngặt chuỗi chuyển giao tuần tự: Nhánh 1 đi qua `flow-requirements-elicitation` $\rightarrow$ `flow-spec-review` (khi nghiệp vụ có công thức/phân bổ/hàng loạt/tài nguyên dùng chung) $\rightarrow$ `ops-solution-design`; Nhánh 1–4 bắt buộc chạy Gate 1/Gate 2 của `aiagent-test-crafting`; với tác vụ khảo sát/tư vấn (Nhánh 6), bắt buộc đi qua `ops-project-discovery`, chuyển giao sang `aiagent-review` (5 chiều) nếu có phân tích rủi ro/soát lỗi, và bắt buộc chạy PoC testcase thực nghiệm trên code thật khi có nghi vấn lỗi High/Critical (cấm võ đoán cảm tính từ benchmark cũ).

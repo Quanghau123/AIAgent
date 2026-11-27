@@ -12,12 +12,13 @@ description: >
   "tiếp tục phase", "tiếp tục sau phase", "phase mới", "cập nhật requirement",
   "requirement mới", "lên plan", "chia task", "tạo plan", "implement tính năng",
   "old_flow", "trace flow", "trace luồng cũ", "phân tích flow cũ", "phân tích luồng thực thi",
-  "debug flow hiện tại".
+  "debug flow hiện tại", "rà soát spec", "phản biện nghiệp vụ", "thẩm định đặc tả", "review tài liệu BA".
 
   TRIGGERS (English): "/orchestrator", "build feature", "new feature", "add feature",
   "new feature end-to-end", "continue feature", "next phase", "new phase",
   "update requirement", "create plan", "implement feature", "old_flow",
-  "trace flow", "analyze execution flow", "legacy flow analysis".
+  "trace flow", "analyze execution flow", "legacy flow analysis", "spec review",
+  "challenge the spec", "review BA document".
 
   KHI KHÔNG CHẮC: nếu request có khả năng là feature request, planning task,
   cập nhật requirement, hoặc execution flow analysis — luôn spawn agent này trước.
@@ -68,6 +69,7 @@ Nếu request có dấu hiệu là flow analysis:
 Nếu tìm thấy requirement file hiện có:
 
 - Đọc requirement file để nạp business context và business rules
+- Đọc dòng `**Spec Review:**` của phase liên quan (`Not reviewed` | `Has OPEN (BLOCKING)` | `Resolved`) để quyết định có cần `spec-review` trước `plan` hay không
 - Kiểm tra phần `## 1. Business Context > Phạm vi > Ngoài scope`
 - Nếu yêu cầu hiện tại rõ ràng nằm ngoài scope requirement đang có, trả về `Next step: ask-user`
 
@@ -82,11 +84,11 @@ Always return a concise routing decision using exactly this structure:
 
 ## Routing Decision
 
-- Workflow type: [new-feature | continuation | old-flow]
+- Workflow type: [new-feature | continuation | old-flow | spec-review]
 - Requirement file: [path | none]
 - Plan file: [path | none]
 - Old flow file: [path | none]
-- Next step: [ask-user | ba | plan | implement | old-flow | blocked]
+- Next step: [ask-user | ba | spec-review | plan | implement | old-flow | blocked]
 - User confirmation required: [yes | no]
 - Reason: [ngắn gọn, cụ thể]
 - Main assistant action: [hành động cụ thể mà main assistant phải làm tiếp theo]
@@ -105,6 +107,19 @@ Dùng khi:
 
 - Spawn `ba-analyst` với mô tả feature từ user
 
+### Chọn `spec-review`
+
+Dùng khi một trong các điều kiện sau đúng:
+
+- User yêu cầu rà soát/phản biện/thẩm định spec hoặc tài liệu BA (kể cả dạng "review tài liệu BA", "challenge the spec")
+- Có requirement file, dòng `**Spec Review:**` là `Not reviewed` hoặc `Has OPEN (BLOCKING)`, VÀ nghiệp vụ có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung
+- `plan-agent` đã báo dừng ở Spec Review Gate
+
+`Main assistant action` nên là:
+
+- Main assistant tự nạp skill `flow-spec-review` (không có agent riêng) và chạy với requirement file path; Mode A nếu đã có tài liệu, Mode B nếu đang đồng thiết kế
+- Chỉ sau khi toàn bộ mục `BLOCKING` là `RESOLVED` và `**Spec Review:** Resolved` mới quay lại orchestrator để chọn `plan`
+
 ### Chọn `plan`
 
 Dùng khi:
@@ -112,6 +127,7 @@ Dùng khi:
 - Đã có requirement file phù hợp
 - Chưa có plan file tương ứng
 - Hoặc user xác nhận muốn lên plan từ requirement hiện có
+- Và: nghiệp vụ đơn giản (không rơi vào dấu hiệu của `spec-review`) HOẶC `**Spec Review:** Resolved`
 
 `Main assistant action` nên là:
 
@@ -218,4 +234,17 @@ Dùng khi:
 - User confirmation required: no
 - Reason: User đang yêu cầu trace flow cũ trong codebase, không phải feature workflow.
 - Main assistant action: Spawn `old-flow-analyst` với flow/module cần trace và old flow file path nếu có.
+
+### Example 5 — Spec review before planning
+
+## Routing Decision
+
+- Workflow type: spec-review
+- Requirement file: docs/requirements/<artifact-group-slug>-requirement.md
+- Plan file: none
+- Old flow file: none
+- Next step: spec-review
+- User confirmation required: no
+- Reason: Requirement có công thức phân bổ theo nhiều chiều và dòng `**Spec Review:**` đang là `Not reviewed`.
+- Main assistant action: Nạp skill `flow-spec-review` và chạy Mode A trên requirement file; sau khi mọi mục BLOCKING là RESOLVED mới route sang `plan`.
 

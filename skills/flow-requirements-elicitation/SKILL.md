@@ -172,4 +172,5 @@ Nếu user cung cấp tài liệu BA theo module/feature, chuẩn hóa hoặc l�
 - File requirement hoàn chỉnh được lưu tại `docs/requirements/<artifact-group-slug>-requirement.md`.
 
 ## Next step:
-- Chuyển sang bước thẩm định kiến trúc hoặc phân rã task sau khi người dùng duyệt requirement.
+- Nếu requirement có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung: bàn giao `flow-spec-review` (Dev/QC phản biện kỹ thuật; skill này vẫn KHÔNG đề xuất kỹ thuật). Dòng `**Spec Review:**` trong requirement giữ `Not reviewed` cho đến khi skill đó chạy.
+- Ngược lại: chuyển sang bước thẩm định kiến trúc hoặc phân rã task sau khi người dùng duyệt requirement.

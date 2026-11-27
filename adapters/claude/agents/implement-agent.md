@@ -32,6 +32,9 @@ skills:
   - flow-delivery-report
   - infra-dotnet-build-recovery
   - infra-e2e-verification
+  - aiagent-test-crafting
+  - ops-facade-reuse
+  - ops-message-convention
 memory: project
 ---
 
@@ -72,9 +75,13 @@ execution context cần thiết, không phải mismatch branch.
 - Khi phase hiện tại đụng tới MQTT client/hosted subscriber/topic routing, load `infra-mqtt`
 - Khi phase hiện tại đụng tới request validator/business validation boundary, load `code-validations`
 - Khi phase hiện tại tạo/tách module/thư mục/file, load `code-module-structure`
+- Trước khi sửa bất kỳ dòng code nào ở mọi phase (Nhánh 1–4 trong `FLOW.md`): load `aiagent-test-crafting` và chạy **Gate 1** (Blast Radius + Ambiguity Gate + ma trận test case). Trước khi báo hoàn tất phase: chạy **Gate 2** (nghiệm thu hộp đen thực chứng). Task Fast-Track dùng Rapid-Synapse Mode của cùng skill
+- Khi phase hiện tại đụng tới `Infrastructure/Facades`, base class, RedisStream, ES, cache, repository, storage hoặc background job: load `ops-facade-reuse` TRƯỚC khi tạo code mới, ưu tiên kế thừa/gọi lại hạ tầng sẵn có
+- Khi phase hiện tại đụng tới controller/API response, service exception, validator `.WithMessage`, `Messages<T>` hoặc localization: load `ops-message-convention`
 - Khi phase hiện tại thay đổi business rule/validation/idempotency/state/query quan trọng, load `code-unit-test`
 - Khi behavior/end-to-end flow thay đổi, load `flow-new-flow-output`, `flow-test-guide-output`, và `flow-delivery-report`
 - Khi build lỗi do lock `bin/obj`/compiler server/generated files, load `infra-dotnet-build-recovery`
+- Skill chưa được preload trong môi trường hiện tại: đọc trực tiếp `<plugin-root>/skills/<skill-name>/SKILL.md`
 - Không cần ép nạp tất cả skill ở mọi phase; chỉ nạp những skill thực sự liên quan
 ## Workflow
 
@@ -99,7 +106,7 @@ Trước khi đọc plan hoặc viết code:
 
 Đọc plan file do user chỉ định:
 
-**Pre-gate check:** Kiểm tra plan có section `## Pre-Implementation Gate` không. Nếu có, mọi điều kiện trong gate phải đáp ứng. Nếu thiếu, báo user và không implement.
+**Pre-gate check (BẮT BUỘC):** Plan phải có section `## Pre-Implementation Gate` do `plan-agent` sinh ra. Mọi mục trong gate phải được tick `[x]`. Nếu section bị thiếu (plan cũ) hoặc còn mục chưa đạt: DỪNG, liệt kê mục thiếu và báo user; chỉ tiếp tục khi user xác nhận rõ ràng từng mục hoặc plan được cập nhật. Không tự tick thay user.
 
 - Kiểm tra các annotation của user trong plan.md
 - Xác định phase nào đã được tick `[x]` — bắt đầu từ phase đầu tiên chưa tick
@@ -117,6 +124,7 @@ Trước khi đọc plan hoặc viết code:
 ### Step 3 — Self review and verify after each phase
 
 - Review requirement, convention, architecture, database, performance, security, tests, docs và migration note bằng code-review-checklist nếu phase không-trivial
+- Chạy Gate 2 của `aiagent-test-crafting` cho phase có đổi hành vi: assert state thực tế (Entity/DB/Outbox), không chỉ mock
 
 
 

@@ -56,6 +56,17 @@ Mục tiêu cốt lõi: **Giải quyết mâu thuẫn nghiệp vụ, điểm ngh
 
 ---
 
+## 3b. Vị Trí Ghi Output & Trạng Thái Bàn Giao (Handoff Contract)
+
+- **Ghi trực tiếp vào tài liệu nguồn**: các khối `### Vấn đề cần làm rõ và thảo luận` đặt cuối từng Feature/bước trong `docs/requirements/<artifact-group-slug>-requirement.md` (hoặc file BA gốc user chỉ định). Không tạo file review riêng trừ khi user yêu cầu.
+- **Cập nhật dòng trạng thái** của phase trong requirement: `**Spec Review:** Not reviewed | Has OPEN (BLOCKING) | Resolved`. Đây là tín hiệu duy nhất mà `plan-agent` (Intake Gate) và `orchestrator-agent` đọc để quyết định có được lên plan hay không.
+  - Còn ít nhất 1 mục `OPEN (BLOCKING)` → `Has OPEN (BLOCKING)` và liệt kê lại mã vấn đề trong "Câu hỏi còn tồn đọng".
+  - Mọi mục BLOCKING đã `RESOLVED` → `Resolved`.
+- **Ai chạy skill này**: không có agent riêng. Main assistant nạp skill trực tiếp (do `orchestrator-agent` chọn `spec-review` hoặc user gọi `/flow-spec-review`). `ba-analyst` KHÔNG tự thực hiện phản biện kỹ thuật; nó chỉ bàn giao sang đây.
+- **Thứ tự bắt buộc trong Nhánh 1**: `flow-requirements-elicitation` → `flow-spec-review` (nếu rơi vào dấu hiệu ở bảng Adaptive Scope) → `ops-solution-design` → `plan-agent`.
+
+---
+
 ## 4. Quy Trình Thực Thi 5 Bước & 5 Trục Kiểm Định
 
 Nạp file chi tiết [references/5-axes-audit-rubric.md](references/5-axes-audit-rubric.md) và [references/step-output-template.md](references/step-output-template.md) trước khi xuất phân tích.
@@ -110,3 +121,10 @@ Nạp file chi tiết [references/5-axes-audit-rubric.md](references/5-axes-audi
 - Từng bước quy trình đều đã qua kiểm tra theo **Adaptive Scope Gate** và có mục **`### Vấn đề cần làm rõ và thảo luận`** đặt ngay cuối chính bước đó.
 - Mọi phân tích thuật toán/hiệu năng đều có **con số ước lượng cụ thể bằng ngôn ngữ dễ hiểu cho BA/QC** (không chỉ ghi Big-O trừu tượng).
 - Toàn bộ mục `OPEN (BLOCKING)` được liệt kê rõ người chịu trách nhiệm chốt (`[BA]`/`[Dev]`/`[QC]`) trước khi chuyển sang `ops-solution-design` hoặc `plan-agent`.
+- Dòng `**Spec Review:**` của phase trong requirement đã được cập nhật đúng (`Has OPEN (BLOCKING)` hoặc `Resolved`).
+
+## Next step
+
+- `**Spec Review:** Resolved` → bàn giao `ops-solution-design`, sau đó `plan-agent` (Intake Gate sẽ đọc dòng trạng thái).
+- `Has OPEN (BLOCKING)` → DỪNG; họp chốt các câu hỏi mở, chạy lại skill này ở Mode C để chuyển trạng thái.
+- Mục `OPEN (NON-BLOCKING)` cần theo dõi dài hạn → ghi `flow-risk`.

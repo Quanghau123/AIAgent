@@ -2,6 +2,20 @@
 
 All notable changes to AIAgent are documented here.
 
+## 0.1.5 - 2026-11-27
+
+### Added & Fixed
+
+- **Workflow & Neural Graph Connectivity (Phase 1)**:
+  - Wired `aiagent-test-crafting` (Dual-Gate), `ops-facade-reuse`, and `ops-message-convention` into `implement-agent` (core + Claude adapter), `WORKFLOW.md`, and `aiagent-fast` (Rapid-Synapse Mode).
+  - Connected `flow-spec-review` across `WORKFLOW.md`, `aiagent-flow`, `commands/aiagent-flow.md`, `orchestrator-agent` (`spec-review` route), `ba-analyst`, `plan-agent`, and `flow-requirements-elicitation` / `flow-requirements-output` (`**Spec Review:**` status + per-step discussion blocks).
+  - Added `## Pre-Implementation Gate` to `flow-plan-output` and enforced Intake Gate (`OPEN (BLOCKING)`) in `plan-agent` + `implement-agent`.
+  - Split oversized sections of `code-api-design`, `code-automapper`, `ops-solution-design` (into `references/appendix.md`), and `rules/architecture.md` (into `docs/ARCHITECTURE_APPENDIX.md`) so all preloaded bodies fit within Antigravity's 24,000-byte limit with zero content loss.
+  - Added regression suite `tests/test_workflow_graph.py`.
+- **Hardening & Public Data Hygiene (Phase 2)**:
+  - Added `Grep` fallback instructions when LSP tools are unavailable in `aiagent-test-crafting` and `FLOW.md`, and mapped standalone utility skills (`aiagent-setup`, `flow-onboard`, `flow-humanizer`, `flow-skill-creator`) in `FLOW.md`.
+  - Sanitized remaining sample slugs (`media-owner`/`uc26` → `order`/`v2`, `Spot` → quota allocation example), fixed broken doc paths in `flow-delivery-report` and `flow-onboard/references/audiences.md`, added `.gitattributes`, and silenced intentional failure stdout/stderr in `tests/test_sync_plugin_version.py`.
+
 ## 0.1.4 - 2026-11-27
 
 ### Added

@@ -34,7 +34,7 @@ Cách **giải thích** chỉnh tự do. Cái gì được **hiện** thì theo 
 
 `sharing: external` (khách, đối tác, cơ quan):
 - Không hiện: log thô, tên người, ai làm sai, chi phí/giá nội bộ, tranh luận nội bộ, đường dẫn và host nội bộ, token, IP.
-- Chạy `scripts/redact.py` trên nguồn trước khi trích. check.py báo lỗi nếu còn dữ liệu nhạy cảm.
+- Chạy `<SKILL_DIR>/scripts/redact.py` trên nguồn trước khi trích. `check.py` báo lỗi nếu còn dữ liệu nhạy cảm.
 - Nói về nguyên nhân bằng cơ chế ("scheduler bỏ qua lượt"), không bằng con người.
 
 `sharing: internal`: được hiện chi tiết kỹ thuật và log cần thiết, vẫn không đưa thông tin cá nhân không liên quan.

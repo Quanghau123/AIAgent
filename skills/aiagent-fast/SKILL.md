@@ -37,7 +37,8 @@ Skill chuyên trách xử lý các task khẩn cấp, hotfix, micro-feature ho�
   - Kiểu dữ liệu và hợp đồng API (API contracts).
   - Trạng thái DB và ràng buộc dữ liệu (DB constraints).
   - Không phá vỡ chữ ký hàm (signature) công khai đang có nhiều caller.
-  - **Verify Before Reuse:** Nếu tái sử dụng hàm/helper có sẵn, đọc thân hàm để kiểm tra logic, side-effect và edge case — không gọi mù quáng theo tên hàm.
+  - **Verify Before Reuse:** Nếu tái sử dụng hàm/helper có sẵn, đọc thân hàm để kiểm tra logic, side-effect và edge case — không gọi mù quáng theo tên hàm. Khi chạm `Infrastructure/Facades`/base class dùng chung, nạp `ops-facade-reuse`.
+- **Rapid-Synapse Mode (`aiagent-test-crafting`)**: Viết đúng 1 failing test tái hiện lỗi (Red) trước khi sửa; không dựng ma trận 6 chiều, không tạo file trung gian. Xem `skills/aiagent-test-crafting/SKILL.md` mục 1.1.
 
 ### Bước 3 — Surgical Code Edit (Phẫu thuật mã nguồn chính xác)
 - Thực hiện chỉnh sửa mã nguồn với diff tối thiểu (Surgical diff).
@@ -49,6 +50,7 @@ Skill chuyên trách xử lý các task khẩn cấp, hotfix, micro-feature ho�
 ### Bước 4 — Local Verification & Direct Chat Report (Xác minh tại chỗ & Báo cáo chat)
 - Chạy ngay lệnh build, linter, hoặc unit test liên quan của module bị ảnh hưởng.
 - Nếu test đỏ $\rightarrow$ Fix ngay tại chỗ hoặc khôi phục mã nguồn, tuyệt đối không bàn giao code lỗi.
+- Nếu thay đổi chạm Worker/Stream/DB thật hoặc cần bằng chứng Before/After trên hạ tầng thật: dùng `infra-e2e-verification`; nếu phát sinh rủi ro cần theo dõi: ghi bằng `flow-risk`; không sinh `flow-delivery-report` trừ khi user yêu cầu (Zero-Doc).
 - Báo cáo kết quả trực tiếp trong chat theo mẫu ngắn gọn:
   1. **Mục tiêu đã xong**: Tóm tắt 1 câu việc đã hoàn tất.
   2. **File đã phẫu thuật**: Danh sách file kèm diff chính.

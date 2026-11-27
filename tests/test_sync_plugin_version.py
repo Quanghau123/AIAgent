@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -108,15 +110,18 @@ class SyncPluginVersionTests(unittest.TestCase):
             self._setup_fixture_repo(repo_root, "0.3.0", "0.2.0", "0.2.0")
 
             # Check fails before sync
-            exit_code_check_before = main(["--check", "--repo-root", str(repo_root)])
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                exit_code_check_before = main(["--check", "--repo-root", str(repo_root)])
             self.assertEqual(exit_code_check_before, 1)
 
             # Sync succeeds
-            exit_code_sync = main(["--repo-root", str(repo_root)])
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                exit_code_sync = main(["--repo-root", str(repo_root)])
             self.assertEqual(exit_code_sync, 0)
 
             # Check passes after sync
-            exit_code_check_after = main(["--check", "--repo-root", str(repo_root)])
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                exit_code_check_after = main(["--check", "--repo-root", str(repo_root)])
             self.assertEqual(exit_code_check_after, 0)
 
 

@@ -26,12 +26,14 @@ BẮT BUỘC đọc trực tiếp từ thư mục gốc của plugin (`${CLAUDE_
 
 ### Bước 2 — Phân loại yêu cầu vào 1 trong 6 nhánh
 Đối chiếu yêu cầu với cây quyết định trong `FLOW.md`:
-- **Nhánh 1: Tính năng mới** (Full Elicitation $\rightarrow$ Solution Design $\rightarrow$ Phased Plan $\rightarrow$ Gate Duyệt Plan $\rightarrow$ Implement $\rightarrow$ Delivery).
+- **Nhánh 1: Tính năng mới** (Full Elicitation $\rightarrow$ Cross-Functional Spec Review `flow-spec-review` (bỏ qua nếu nghiệp vụ đơn giản) $\rightarrow$ Solution Design $\rightarrow$ Phased Plan (có Pre-Implementation Gate) $\rightarrow$ Gate Duyệt Plan $\rightarrow$ Implement $\rightarrow$ Delivery).
 - **Nhánh 2: Mở rộng / Delta** (Blast Radius Scan $\rightarrow$ Delta Spec $\rightarrow$ Mini Plan $\rightarrow$ Implement).
 - **Nhánh 3: Sửa lỗi / Bugfix** (Repro Failing Test $\rightarrow$ RCA $\rightarrow$ Surgical Patch $\rightarrow$ Regression Verify).
 - **Nhánh 4: Refactor & Clean Code** (Test Safety Net $\rightarrow$ Flat Code $\rightarrow$ Step Refactor $\rightarrow$ Zero Regression).
 - **Nhánh 5: Rà soát & Review** (Read-Only Audit $\rightarrow$ 5-Dimension Check $\rightarrow$ Severity Ranking $\rightarrow$ PoC Test nếu có lỗi High/Critical).
-- **Nhánh 6: Khảo sát & Spike / Tư vấn** (Tuần tự: `ops-project-discovery` $\rightarrow$ `flow-old-flow-analysis` $\rightarrow$ `ops-solution-design` $\rightarrow$ chuyển giao `aiagent-review` 5 chiều nếu có rủi ro/soát lỗi $\rightarrow$ chạy PoC testcase thực chứng nếu có lỗi High/Critical $\rightarrow$ Chat Report).
+- **Nhánh 6: Khảo sát & Spike / Tư vấn** (Tuần tự: `ops-project-discovery` $\rightarrow$ `flow-old-flow-analysis` $\rightarrow$ `ops-solution-design` (và `flow-spec-review` nếu là rà soát tài liệu BA/spec) $\rightarrow$ chuyển giao `aiagent-review` 5 chiều nếu có rủi ro/soát lỗi $\rightarrow$ chạy PoC testcase thực chứng nếu có lỗi High/Critical $\rightarrow$ Chat Report).
+
+**Dual-Gate bắt buộc cho Nhánh 1–4:** trước khi sửa code chạy Gate 1 của `aiagent-test-crafting`; trước khi báo hoàn tất chạy Gate 2.
 
 ### Bước 3 — Thực thi theo ma trận Neural Handoff
 Tự động nạp các skill kỹ thuật liên quan từ `<plugin-root>/skills/<skill-name>/SKILL.md` (`../<skill-name>/SKILL.md` tính từ skill hiện tại hoặc `${CLAUDE_PLUGIN_ROOT}/skills/<skill-name>/SKILL.md`) theo đúng chặng chuyển giao nơ-ron quy định trong `rules/skills-routing.md`.

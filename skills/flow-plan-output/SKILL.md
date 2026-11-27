@@ -17,6 +17,7 @@ description: >
 
 - Skill `flow-task-breakdown` đã hoàn tất phân tích phase
 - Có requirement file tại `docs/requirements/<artifact-group-slug>-requirement.md`
+- Requirement không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (đã chốt, hoặc user đã chấp nhận rủi ro rõ ràng)
 
 ---
 
@@ -160,6 +161,18 @@ Base class hoặc pattern tương tự đang được dùng.]
 
 ---
 
+## Pre-Implementation Gate
+
+> BẮT BUỘC. `implement-agent` chỉ bắt đầu khi mọi mục dưới đây là `[x]`. Chỉ người dùng được tick; plan-agent để trống khi mới ghi file.
+
+- [ ] Requirement không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (hoặc user chấp nhận rủi ro bằng văn bản ở mục "Rủi ro và lưu ý")
+- [ ] Không còn câu hỏi tồn đọng chặn trong requirement
+- [ ] Database Design Baseline đã được user duyệt (nếu có thay đổi schema)
+- [ ] Gate 1 (`aiagent-test-crafting`): Blast Radius và ma trận test case đã được chốt cho các phase
+- [ ] User đã nắm migration note (agent không tự tạo hoặc chạy migration)
+
+---
+
 *File này là output của Plan Agent.
 Bước tiếp theo: bạn review, annotate trực tiếp vào file,
 rồi gọi implement-agent với file plan này.*
@@ -176,7 +189,7 @@ rồi gọi implement-agent với file plan này.*
 ---
 
 ## Done when:
-- File plan được tạo đúng cú pháp, đầy đủ các phase và có sẵn phần Database Design Baseline.
+- File plan được tạo đúng cú pháp, đầy đủ các phase, có sẵn phần Database Design Baseline và section `## Pre-Implementation Gate`.
 
 ## Next step:
 - Người dùng review, annotate và phê duyệt plan trước khi bàn giao cho implement-agent.

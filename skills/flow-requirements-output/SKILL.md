@@ -118,6 +118,9 @@ Do not proceed to planning or implementation. The file is the final output of th
 ## Phase 1 — [Tên Phase]
 
 **Status:** Draft
+**Spec Review:** Not reviewed
+
+> `Spec Review` nhận một trong ba giá trị: `Not reviewed` · `Has OPEN (BLOCKING)` · `Resolved`. Chỉ `flow-spec-review` được đổi giá trị này; BA luôn ghi `Not reviewed` khi tạo mới. `plan-agent` đọc dòng này ở Intake Gate.
 
 ### Description
 
@@ -139,6 +142,10 @@ Do not proceed to planning or implementation. The file is the final output of th
 **Dependencies:**
 - [Module/feature khác mà tính năng này phụ thuộc vào]
 
+#### Vấn đề cần làm rõ và thảo luận
+
+> Do `flow-spec-review` điền ngay cuối từng Feature (khuôn mẫu: `skills/flow-spec-review/references/step-output-template.md`). BA để trống mục này; không viết nội dung kỹ thuật vào đây.
+
 ---
 
 ### Feature 2: [Tên tính năng]
@@ -157,12 +164,17 @@ Do not proceed to planning or implementation. The file is the final output of th
 **Dependencies:**
 - ...
 
+#### Vấn đề cần làm rõ và thảo luận
+
+> Do `flow-spec-review` điền (xem chú thích ở Feature 1).
+
 ---
 
 ## Câu hỏi còn tồn đọng
 
 - [ ] [Câu hỏi chưa có câu trả lời — cần confirm trước khi plan]
 - [ ] [Assumption cần verify]
+- *(Mục `OPEN (BLOCKING)` từ `flow-spec-review` phải được liệt kê lại ở đây dưới dạng một dòng trỏ về Feature tương ứng.)*
 
 ---
 
@@ -187,5 +199,6 @@ Bước tiếp theo: Plan Agent đọc file này để lên plan.*
 - File requirement hoàn chỉnh được lưu tại `docs/requirements/<artifact-group-slug>-requirement.md` với đầy đủ 6 chiều khám phá và Acceptance Criteria rõ ràng.
 
 ## Next step:
-- Chuyển sang `flow-task-breakdown` và `ops-solution-design` để phân tích kiến trúc và phân rã các phase thực thi sau khi người dùng duyệt requirement.
+- Nếu nghiệp vụ có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung: chuyển sang `flow-spec-review` (cập nhật dòng `**Spec Review:**`) trước khi sang `flow-task-breakdown`/`ops-solution-design`.
+- Ngược lại: chuyển sang `flow-task-breakdown` và `ops-solution-design` để phân tích kiến trúc và phân rã các phase thực thi sau khi người dùng duyệt requirement.
 

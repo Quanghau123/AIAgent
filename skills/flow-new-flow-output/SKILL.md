@@ -36,7 +36,7 @@ Quy tắc:
 
 - Dùng `kebab-case`, không dấu, không khoảng trắng.
 - Lưu file trực tiếp dưới `docs/new_flows/` theo cấu trúc phẳng để đồng bộ với toàn bộ hệ thống artifacts.
-- `<artifact-group-slug>` là slug chung của chức năng, ví dụ `media-owner-create`, phải trùng với BA/brainstorm/requirement/plan/test/report liên quan.
+- `<artifact-group-slug>` là slug chung của chức năng, ví dụ `order-create`, phải trùng với BA/brainstorm/requirement/plan/test/report liên quan.
 - Không đặt tên chung như `new-flow.md`, `flow.md`, `result.md`.
 - Nếu đã có file cùng flow, cập nhật file đó thay vì tạo bản gần giống.
 - Không ghi đè `docs/new_flows/template-new-flow.md`.

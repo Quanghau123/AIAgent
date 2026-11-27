@@ -24,7 +24,7 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
      │                   │                   │                    │                   │                   │
      ▼                   ▼                   ▼                    ▼                   ▼                   ▼
 • Elicit & Gap Check • Blast Radius Scan • Repro Fail Test/Log• Test Safety Net   • Diff / PR Scope   • Codebase Discovery
-• Solution Design ADR• Old Flow Inspect  • Root Cause Analysis• Invariant Protect • 5-Dimension Audit • Trade-Off Matrix
+• Spec Review + ADR• Old Flow Inspect  • Root Cause Analysis• Invariant Protect • 5-Dimension Audit • Trade-Off Matrix
 • Database Baseline  • Delta Spec (Đổi)  • Surgical Patch     • Step Refactoring  • Severity Ranking  • Feasibility Report
 • Full Spec & Invar  • Mini Plan (1-2)   • Regression Verify  • Zero Regression   • Before/After Code • (KHÔNG sinh doc
 • Phased Plan Gate   • Implement & Test  • 3-line RCA Note    • Report Kiến Trúc  • READ-ONLY Gate       hay kế hoạch ảo)
@@ -199,8 +199,8 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 **Nguyên tắc thép:** Cứ đụng đến sửa code là phải kiểm thử có phương pháp. Mọi nhánh có tác động mã nguồn (Nhánh 1, Nhánh 2, Nhánh 3, Nhánh 4, Fast-Track) BẮT BUỘC tuân thủ Kiến trúc Cổng Kép:
 1. **Gate 1 — Cổng Đầu (Pre-Code Gate / Shift-Left Invariant Probing)**:
    - **Chế độ Phản xạ Thích ứng (Adaptive Latency Reflex)**:
-     - *Nhánh 1, 2, 4 (Full-Scan Mode)*: Quét Bán Kính Vỡ Lan (Blast Radius qua LSP) và soi chiếu 6 chiều nghiệp vụ. Dừng lại làm rõ nếu còn điểm mờ. Thiết kế trước Ma Trận Test Case (BVA & SFDIPOT).
-     - *Fast-Track / Hotfix (Rapid-Synapse Mode)*: Quét nhanh callers qua LSP trong ≤ 30s để bảo vệ API contract. Viết 1 test tái hiện lỗi (Red). Bỏ qua toàn bộ ma trận lý thuyết và giữ zero-doc footprint để tối ưu tốc độ.
+     - *Nhánh 1, 2, 4 (Full-Scan Mode)*: Quét Bán Kính Vỡ Lan (Blast Radius qua LSP; fallback sang `Grep`/`rg` nếu môi trường không có LSP) và soi chiếu 6 chiều nghiệp vụ. Dừng lại làm rõ nếu còn điểm mờ. Thiết kế trước Ma Trận Test Case (BVA & SFDIPOT).
+     - *Fast-Track / Hotfix (Rapid-Synapse Mode)*: Quét nhanh callers qua LSP (hoặc fallback `Grep`) trong ≤ 30s để bảo vệ API contract. Viết 1 test tái hiện lỗi (Red). Bỏ qua toàn bộ ma trận lý thuyết và giữ zero-doc footprint để tối ưu tốc độ.
 2. **Gate 2 — Cổng Cuối (Pre-QC Gate / Black-Box Verification)**:
    - Triệt tiêu "AI Test Slop": Cấm assert mock gọi hàm nội bộ (`Received(1)`). Bắt buộc assert hộp đen thực chứng: State biến đổi của Entity, DB record thật, Outbox event phát ra, và tính toán toàn vẹn khi rollback exception.
    - Chạy thực thi 100% test suite tự động đạt kết quả PASS kèm evidence log.
@@ -220,6 +220,10 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 | Tách class, tối ưu code sạch | **Nhánh 4** | Không | Không | Refactored Code + Test Safety Net |
 | Review PR hoặc kiểm tra code | **Nhánh 5** | Không | Không | Báo cáo Review 5 chiều (Read-Only) |
 | Tìm hiểu xem code chạy thế nào | **Nhánh 6** | Không | Không | Câu trả lời tư vấn kỹ thuật trong chat |
+| Cài đặt Project Binding cho repo mới | **Tiện ích (`aiagent-setup`)** | Không | Không | Cấu hình Project Binding & kiểm tra quyền |
+| Giải trình / onboard trực quan thành trang HTML/slide | **Tiện ích (`flow-onboard`)** | Không | Không | Trang giải trình một file HTML + báo lại nguồn |
+| Viết lại văn bản tự nhiên, bớt giọng AI | **Tiện ích (`flow-humanizer`)** | Không | Không | Bản prose tự nhiên (không dùng cho code/format cứng) |
+| Tạo mới hoặc cải tiến skill của plugin | **Tiện ích (`flow-skill-creator`)** | Không | Không | Skill mới đúng chuẩn cấu trúc `skills/<name>/SKILL.md` |
 
 ---
 

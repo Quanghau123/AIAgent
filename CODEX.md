@@ -192,7 +192,7 @@ Khi người dùng yêu cầu xử lý task gấp (hotfix, micro-feature, sửa 
 
 ## Artifact Naming
 
-Mọi artifact cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Ví dụ `media-owner-create` phải xuất hiện ở đầu BA, brainstorm, requirement, plan, test, new flow và report. Xem `docs/ARTIFACT_NAMING.md`.
+Mọi artifact cùng một chức năng phải dùng chung `artifact-group-slug` ở đầu tên file. Ví dụ `order-create` phải xuất hiện ở đầu BA, brainstorm, requirement, plan, test, new flow và report. Xem `docs/ARTIFACT_NAMING.md`.
 
 ## Artifact Output
 
