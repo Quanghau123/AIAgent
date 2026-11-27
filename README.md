@@ -23,10 +23,10 @@ Kho tài nguyên của AIAgent được cấu trúc thành các khối module đ
   - *Infrastructure & Multi-Node (10)*: Background Jobs (`infra-background-jobs`), Caching (`infra-cache`), Redis (`infra-redis`), đồng bộ đa cụm (`infra-distributed-sync`), Elasticsearch (`infra-elasticsearch`), File Storage (`infra-file-storage`), Logging (`infra-logging`), MQTT (`infra-mqtt`), phục hồi build (`infra-dotnet-build-recovery`), kiểm thử E2E hạ tầng thật (`infra-e2e-verification`).
   - *Flow & Artifacts (13)*: Thu thập yêu cầu, thẩm định đặc tả liên ngành BA–Dev–QC (`flow-spec-review`), phân rã task, phân tích luồng cũ, xuất đặc tả, kế hoạch, hướng dẫn kiểm thử, báo cáo bàn giao và dựng trang giải trình/onboard trực quan (`flow-onboard`).
 - **5 Agent Chuyên Trách (`agents/`)**:
-  - `orchestrator-agent`: Điều phối và định tuyến tổng thể workflow.
-  - `ba-analyst`: Thu thập, chất vấn và làm rõ yêu cầu nghiệp vụ.
-  - `plan-agent`: Thiết kế giải pháp kiến trúc và lập kế hoạch thực thi theo phase.
-  - `implement-agent`: Viết mã nguồn kèm unit test bám sát kế hoạch.
+  - `orchestrator-agent`: Điều phối và định tuyến tổng thể workflow (`new-feature`, `continuation`, `spec-review`, `old-flow`).
+  - `ba-analyst`: Thu thập, chất vấn và làm rõ yêu cầu nghiệp vụ; bàn giao sang `flow-spec-review` khi có công thức/tài nguyên dùng chung.
+  - `plan-agent`: Kiểm **Spec Review Gate** (`OPEN (BLOCKING)`), thiết kế giải pháp kiến trúc, lập kế hoạch theo phase kèm `## Pre-Implementation Gate`.
+  - `implement-agent`: Kiểm `Pre-Implementation Gate`, nạp Dual-Gate (`aiagent-test-crafting`), `ops-facade-reuse`, `ops-message-convention` và viết mã nguồn kèm unit test.
   - `old-flow-analyst`: Dò vết chuỗi gọi hàm và phân tích luồng thực thi kế thừa.
 - **5 Lệnh Slash Command Trực Tiếp (`commands/`)**:
   - `/aiagent:aiagent-fast` (hoặc `/aiagent-fast`): Quy trình Fast-Track giải quyết task khẩn cấp, hotfix, micro-feature với zero-doc footprint.
@@ -36,13 +36,78 @@ Kho tài nguyên của AIAgent được cấu trúc thành các khối module đ
   - `/aiagent:aiagent-setup` (hoặc `/aiagent-setup`): Hướng dẫn kiểm tra và cấu hình nhanh Project Binding cho dự án hiện tại.
 - **Quy Chuẩn Kiến Trúc & Định Tuyến (`rules/`)**:
   - `rules/AGENTS.md`: Luật nền luôn bật khi nạp plugin trên Antigravity (6-branch routing, safe reuse, dual-gate verification).
-  - `rules/architecture.md`: Khung kiến trúc phân tầng kèm Project Binding Section.
+  - `rules/architecture.md`: Khung kiến trúc phân tầng kèm Project Binding Section (các mục mở rộng tách sang `docs/ARCHITECTURE_APPENDIX.md`, giữ kích thước nạp dưới 24.000 byte).
   - `rules/coding_conventions.md`: Quy chuẩn đặt tên, xử lý bất đồng bộ và an toàn bộ nhớ.
-  - `rules/skills-routing.md`: Bảng chỉ mục nạp kỹ năng tiết kiệm token.
+  - `rules/skills-routing.md`: Bảng chỉ mục nạp kỹ năng tiết kiệm token (tối ưu phần thân `SKILL.md` dưới 24.000 byte; các phụ lục mở rộng đặt tại `references/appendix.md`).
 
 ---
 
 ## 3. Sơ Đồ Luồng Hoạt Động (System Flow)
+
+### 3.0. Sơ Đồ Tổng Thể Luồng Vận Hành & Ánh Xạ Thành Phần Plugin
+
+Sơ đồ dưới đây mô tả toàn bộ vòng đời xử lý một yêu cầu từ lúc tiếp nhận đến khi bàn giao, cùng bảng ánh xạ từng khối sang đúng thành phần bên trong plugin `AIAgent`:
+
+```mermaid
+flowchart TD
+    U["Người dùng gửi yêu cầu"] --> R0["Tầng Luật Nền Luôn Bật (Quy tắc cốt lõi và Chỉ mục kỹ năng)"]
+    R0 --> RT["Bộ Định Tuyến Trung Tâm (Phân loại 6 nhánh, Làn khẩn cấp và Tiện ích)"]
+
+    RT -.->|"Cần công cụ hỗ trợ nhanh"| UTIL["Nhóm Tiện Ích Độc Lập (Cài dự án, Trang giải trình HTML, Làm tự nhiên lời văn, Tạo skill mới)"]
+
+    RT -->|"Lỗi gấp production hoặc sửa nhỏ 1-3 file"| FAST["Làn Khẩn Cấp (Sửa nhanh không sinh tài liệu trung gian)"]
+    FAST -->|"Quét nhanh callers dưới 30 giây và 1 test đỏ"| G1
+
+    RT -->|"Nhánh 1: Tính năng mới"| B1_BA["Bước 1A: Làm rõ nghiệp vụ theo vai trò BA"]
+    RT -->|"Nhánh 2: Mở rộng nhỏ"| B2["Quét vùng ảnh hưởng và Đặc tả phần thay đổi"]
+    RT -->|"Nhánh 3: Sửa lỗi"| B3["Tái hiện lỗi bằng test đỏ và Tìm nguyên nhân gốc"]
+    RT -->|"Nhánh 4: Tái cấu trúc code"| B4["Bọc lưới an toàn bằng Unit Test rồi tách bước nhỏ"]
+    RT -->|"Nhánh 5: Review PR hoặc Diff"| REV["Rà soát 5 chiều Chỉ-Đọc (Kiến trúc, Hiệu năng, Bảo mật, Luồng, Cú pháp)"]
+    RT -->|"Nhánh 6: Khảo sát hoặc Tư vấn"| B6["Khảo sát dự án, Dò vết luồng cũ và Tư vấn kiến trúc trong chat"]
+
+    B1_BA -->|"Ghi đặc tả kèm trạng thái Chưa thẩm định"| REQ["Tài liệu Đặc tả Yêu cầu"]
+    REQ -->|"Nghiệp vụ có công thức, tải lớn hoặc tài nguyên dùng chung"| SR["Bước 1B: Thẩm định đặc tả liên ngành BA - Dev - QC (5 trục)"]
+    SR -->|"Còn mục CHẶN chưa chốt"| STOP1["DỪNG: Họp chốt câu hỏi mở, cấm suy diễn"]
+    SR -->|"Đã chốt toàn bộ mục CHẶN"| DESIGN["Thiết kế giải pháp và Chuẩn hóa CSDL nền"]
+    REQ -->|"Nghiệp vụ đơn giản"| DESIGN
+    DESIGN --> PLAN["Lập kế hoạch theo từng giai đoạn (Kèm Cổng Tiền Thi Công)"]
+    PLAN -->|"Người dùng rà soát, ghi chú và tick duyệt"| GATE_P["Cổng Tiền Thi Công (Bắt buộc đủ dấu duyệt)"]
+
+    GATE_P --> G1["Cổng Kiểm Thử 1: Trước khi viết code (Quét ảnh hưởng, 6 chiều lỗi, Chốt điểm mờ)"]
+    B2 --> G1
+    B3 --> G1
+    B4 --> G1
+
+    G1 --> IMPL["Thi công mã nguồn theo từng lớp (Code sạch, Kiểm tra trước khi tái sử dụng, Chuẩn thông điệp và Hạ tầng)"]
+    IMPL --> G2["Cổng Kiểm Thử 2: Trước khi giao QC (Chạy test thật, Kiểm chứng trạng thái CSDL và E2E)"]
+
+    G2 -->|"Bàn giao đầy đủ cho Nhánh 1, 2, 4"| DOCS["Bộ Hồ Sơ Bàn Giao (Luồng mới, Hướng dẫn kiểm thử, Báo cáo nghiệm thu, Ghi nhận rủi ro)"]
+    G2 -->|"Vá gọn cho Làn khẩn cấp hoặc Nhánh 3"| CHAT["Báo cáo trực tiếp trong chat (Không sinh tài liệu thừa)"]
+    G2 -->|"Tự kiểm duyệt trước khi chốt"| REV
+
+    B6 -->|"Có yêu cầu soát lỗi hoặc đánh giá rủi ro"| REV
+    REV -->|"Phát hiện lỗi Nghiêm trọng hoặc Cao"| POC["Chạy bài test phản chứng thực tế trong môi trường cô lập"]
+    POC -->|"Xác nhận lỗi thật hoặc hạ mức nếu không tái hiện"| REV
+```
+
+#### Chú thích ánh xạ từng khối trên sơ đồ sang thành phần của plugin:
+
+| Khối trên sơ đồ | Thành phần trong plugin `AIAgent` | Vai trò cụ thể |
+| :--- | :--- | :--- |
+| **Tầng Luật Nền Luôn Bật** | `rules/AGENTS.md`, `rules/skills-routing.md`, `CODEX.md` | Nạp ngay từ đầu; áp đặt quy tắc 6 nhánh, kiểm tra trước khi tái sử dụng, cấm tự chạy migration/commit và chỉ mục 43 skills |
+| **Bộ Định Tuyến Trung Tâm** | `FLOW.md`, `WORKFLOW.md`, `aiagent-flow` (skill + command), `agents/orchestrator-agent.md` | Phân loại yêu cầu vào 6 nhánh, Làn khẩn cấp hoặc Tiện ích; điều phối `ba → spec-review → plan → implement` |
+| **Nhóm Tiện Ích Độc Lập** | `aiagent-setup`, `flow-onboard`, `flow-humanizer`, `flow-skill-creator` | Gọi trực tiếp theo nhu cầu: cấu hình dự án, tạo trang giải trình HTML đa ngữ, chỉnh văn phong tự nhiên, hoặc tạo skill mới |
+| **Làn Khẩn Cấp** | `aiagent-fast` (skill + command) | Vá nhanh hotfix trên 1–3 file; kích hoạt Rapid-Synapse (≤ 30 giây + 1 test đỏ), không sinh file tài liệu trung gian |
+| **Bước 1A: Làm rõ nghiệp vụ (BA)** | `agents/ba-analyst.md`, `flow-requirements-elicitation`, `flow-requirements-output` | Hỏi sâu theo 7 chiều / 5 tầng nghiệp vụ (không đụng kỹ thuật), xuất `docs/requirements/` kèm `Spec Review: Not reviewed` |
+| **Bước 1B: Thẩm định đặc tả 5 trục** | `skills/flow-spec-review/` (main assistant nạp trực tiếp) | Phản biện BA–Dev–QC: ISO 29148/Decision Table, Big-O quy đổi chi phí số, Incremental CRUD, FMEA/Lock Ordering; chèn *"Vấn đề cần làm rõ và thảo luận"* cuối từng bước |
+| **Thiết kế giải pháp & Lập kế hoạch** | `agents/plan-agent.md`, `ops-solution-design`, `code-ef-core`, `code-repository`, `flow-task-breakdown`, `flow-plan-output` | Kiểm Intake Gate (chặn nếu còn `OPEN (BLOCKING)`), thiết kế DB Baseline, chia phase vào `docs/plans/` kèm `## Pre-Implementation Gate` |
+| **Cổng Kiểm Thử 1 & 2 (Dual-Gate)** | `aiagent-test-crafting`, `code-unit-test`, `infra-e2e-verification` | **Gate 1**: quét callers bằng LSP (hoặc fallback `Grep`), rào 6 chiều nghiệp vụ trước code. **Gate 2**: kiểm chứng DB/Outbox/E2E thật trước khi giao QC |
+| **Thi công mã nguồn theo từng lớp** | `agents/implement-agent.md`, `ops-project-discovery`, `ops-facade-reuse`, `ops-message-convention`, nhóm 10 `code-*`, nhóm 10 `infra-*`, `rules/architecture.md`, `rules/coding_conventions.md` | Kiểm đủ `Pre-Implementation Gate`, đọc thân hàm trước khi tái sử dụng (báo bug ẩn nếu thấy), viết code sạch theo đúng layer |
+| **Rà soát 5 chiều & Phản chứng PoC** | `aiagent-review` (skill + command), `ops-code-review-checklist`, vòng lặp ngược sang `aiagent-test-crafting` | Review chỉ-đọc 5 chiều xếp hạng `Critical → Low`; mọi phát hiện `High/Critical` buộc chạy test PoC cô lập trên code thật rồi dọn sạch |
+| **Khảo sát & Dò vết luồng cũ** | `agents/old-flow-analyst.md`, `flow-old-flow-analysis`, `ops-project-discovery` | Lần call chain theo code production thật (DB/Redis/Worker/API), phục vụ Nhánh 2 và Nhánh 6 |
+| **Bộ Hồ Sơ Bàn Giao** | `flow-new-flow-output`, `flow-test-guide-output`, `flow-delivery-report`, `flow-risk` | Xuất chuẩn hóa sang `docs/new_flows/`, `docs/Test/`, `docs/report/` và `docs/risks/` |
+
+---
 
 ### 3.1. Cây Quyết Định Động 6 Nhánh (Dynamic Routing Tree)
 
@@ -141,6 +206,8 @@ Toàn bộ 43 kỹ năng và 5 entrypoint slash commands được liên kết th
    Thiết lập cầu nối phản hồi động giữa `aiagent-review` và `aiagent-test-crafting`. Mọi cảnh báo tĩnh Critical/High được tự động biên dịch thành **Proof-of-Concept Failing Test**. Nhờ đó, defect được thực chứng trên môi trường chạy thật, chấm dứt tranh cãi cảm tính.
 5. **Verify Before Reuse & Latent Risk Disclosure (Kiểm Tra Trước Khi Tái Sử Dụng)**:
    Trước khi tái sử dụng hàm/facade có sẵn, agent bắt buộc đọc thân hàm để kiểm tra side-effect, transaction boundary, concurrency và edge case. Nếu phát hiện lỗi hoặc rủi ro tiềm ẩn ở code cũ tái sử dụng, bắt buộc công bố rõ trong chat và mục `Reused Code Latent Issues` của Delivery Report.
+6. **Spec Review Gate & Pre-Implementation Gate (Chốt Đa Tầng Trước Thi Công)**:
+   Khi nghiệp vụ có công thức phức tạp, xử lý hàng loạt hoặc tài nguyên dùng chung, `flow-spec-review` thẩm định từng bước và khóa trạng thái `OPEN (BLOCKING)`. `plan-agent` chặn lên plan nếu còn mục `BLOCKING`, và sinh `## Pre-Implementation Gate` để `implement-agent` kiểm bắt buộc trước khi viết bất kỳ dòng code nào.
 
 ---
 
@@ -408,7 +475,7 @@ Khi repository AIAgent có các tính năng hoặc cải tiến mới được p
 
 #### Trên Antigravity:
 
-Cài đặt lại từ repo hoặc thư mục mới nhất để cập nhật bundle:
+Cài đặt lại từ repo hoặc thư mục mới nhất để cập nhật bundle *(trên Windows nên đóng Antigravity IDE trước khi chạy ở terminal ngoài để tránh file watcher khóa thư mục `~/.gemini/config/plugins/aiagent` gây `Access is denied`)*:
 
 ```bash
 agy plugin install https://github.com/Quanghau123/AIAgent
