@@ -1,6 +1,6 @@
 {
   "name": "aiagent",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Portable engineering skills and workflow templates for Codex, Claude Code, and Antigravity.",
   "author": {
     "name": "AIAgent"

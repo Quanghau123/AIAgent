@@ -183,6 +183,20 @@ Run the repository suite and plugin validation (`python -m unittest discover -s 
 
 ---
 
+## MODE C — Eval & Trigger Matrix (Kiểm chứng hiệu quả & chống trùng trigger)
+
+Dùng khi vừa thêm skill mới, sửa `description`, hoặc nghi ngờ 2 skill bị nạp nhầm nhau:
+
+1. **Trigger Matrix & Description Audit**:
+   ```bash
+   python skills/flow-skill-creator/scripts/eval_triggers.py --skills-dir skills --top 10
+   ```
+   - Rà các cặp có `Similarity >= 0.15` để làm sắc `description` (thêm điều kiện loại trừ `"Không dùng cho..."`).
+   - Sửa mọi warning về thiếu trigger cue (`khi/when/use/trigger`).
+2. **Baseline vs Skill Check**: Chạy 2–3 prompt thực tế (1 prompt chuẩn, 1 prompt biên, 1 prompt nhiễu không nên trigger) để kiểm chứng skill tạo ra output tốt hơn model trần và không bị over-trigger.
+
+---
+
 ## .NET-Specific Notes
 
 Apply these whenever the skill being created or improved touches these areas:

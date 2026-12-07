@@ -161,9 +161,23 @@ Internally identify:
 
 
 
-## BA Source Input
+## BA Source Input & Đọc Tài Liệu BA Dài (Zero-Drop Sharding Gate)
 
-Nếu user cung cấp tài liệu BA theo module/feature, chuẩn hóa hoặc lưu tại `docs/ba/` theo `docs/ba/template-ba-module.md` trước khi biến thành requirement. Khi elicitation requirement, đọc BA docs liên quan trước và ghi rõ rule/open question nào đến từ BA source.
+Khi user đưa nguyên một file tài liệu BA dài, transcript họp, hoặc ý tưởng thô, **KHÔNG ĐƯỢC đọc lướt một lần rồi bỏ sót phần cuối**. Thực hiện theo đúng 3 cổng sau:
+
+1. **Pre-BA Ingest (khi đầu vào là transcript họp, chat thread, voice memo):**
+   - Tách thành **Cited Note** trước khi phân tích: mỗi business rule / quyết định / câu hỏi đều phải gắn trích dẫn nguồn (`[Dòng X–Y]` hoặc `[Người nói / Mục]`). Tuyệt đối không tự suy diễn thêm ý không có trong bản ghi thô.
+2. **Idea Stress-Test (khi ý tưởng mới còn mơ hồ / chưa chốt):**
+   - Trước khi viết requirement, phản biện nhanh 3 điểm: (a) Giả định nào chưa kiểm chứng? (b) Ai chịu ảnh hưởng nếu quy tắc này sai/thiếu? (c) Lát cắt nhỏ nhất có thể kiểm chứng là gì?
+3. **Chunked Reading & Sharding Gate (khi tài liệu BA > 250 dòng hoặc > 12 KB):**
+   - Chạy script cắt file không mất chữ:
+     ```bash
+     python skills/flow-requirements-elicitation/scripts/shard_doc.py <path-to-ba-file>
+     ```
+     *(Nếu dùng PowerShell/không chạy được script, tách thủ công theo `docs/ba/template-ba-module.md` + `docs/ba/template-ba-split-index.md`.)*
+   - Đọc `00-index.md` để nắm toàn bộ bản đồ mục và tổng số dòng/byte.
+   - **Đọc tuần tự từng shard từ `01` đến `N`** (tuyệt đối không nhảy cóc). Sau mỗi shard, ghi nhận tóm tắt rule/edge case/open question và đánh dấu `[x]` vào `00-index.md`.
+   - Chỉ bắt đầu đặt câu hỏi làm rõ cho user sau khi đã đọc đủ `N/N` shards. Nếu có mâu thuẫn giữa các shard (ví dụ mục đầu nói A, mục cuối nói B), liệt kê rõ cả hai vị trí để user chốt.
 
 ---
 

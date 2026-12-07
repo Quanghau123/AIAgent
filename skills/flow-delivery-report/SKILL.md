@@ -78,6 +78,7 @@ Bắt buộc làm rõ:
 - Cảnh báo hàm/logic có sẵn đã tái sử dụng (Reused Code Latent Issues): nếu khi đọc để reuse phát hiện bug logic, side-effect ngầm, hoặc điểm rủi ro tiềm ẩn ở hàm cũ, bắt buộc báo cáo rõ `File / Method`, bản chất vấn đề, ảnh hưởng tới caller mới & cũ, cách đã tránh/giảm thiểu và khuyến nghị xử lý (hoặc ghi `Không phát hiện` nếu đã kiểm tra sạch).
 - Artifact liên quan đã cập nhật.
 - Git status hoặc lý do không chạy được.
+- Retrospective & Agent Pitfalls (khi kết thúc epic/feature lớn hoặc bug khó): ghi rõ bài học rút ra từ chuỗi commit/lỗi lặp lại (nếu có) để cập nhật vào `AGENTS.md` / `learnings.md` của repo đích, tránh lặp lại ở sprint sau.
 - Next steps cụ thể.
 
 ## Quy Tắc Chất Lượng

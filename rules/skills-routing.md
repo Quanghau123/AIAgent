@@ -21,7 +21,7 @@ Trước khi implement task không-trivial, kiểm tra skill liên quan trong fi
      - `infra-*`: Cơ chế hạ tầng phân tán, background jobs, đồng bộ, cache, outbox.
   4. **Trần `24.000 byte` cho `SKILL.md` & `rules/*.md` (Antigravity Preload Limit)**: Phần thân `SKILL.md` (không tính frontmatter, tính cả CRLF) và mỗi `rules/*.md` nên giữ `<= 21.000 byte` và bắt buộc `<= 24.000 byte`. Khi vượt ngưỡng, tách ví dụ/mục mở rộng sang `references/appendix.md` (hoặc `docs/*_APPENDIX.md`) kèm con trỏ ở mục gốc — cấm cắt bỏ nội dung.
   5. **Chuẩn cấu trúc & Liên kết đồ thị (Contract & Graph Integrity)**: Mọi `SKILL.md` phải có `## Done when:`, `## Next step:`, ví dụ minh họa, đánh số mục không trùng, dùng tên skill đầy đủ prefix (`flow-*`/`ops-*`/`code-*`/`infra-*`), có fallback `Grep` nếu dùng LSP/MCP, không để path chết hoặc tên dự án riêng (`docs/PUBLIC_DATA_POLICY.md`). Khi thêm skill mới hoặc đổi luồng, đồng bộ `FLOW.md`, `WORKFLOW.md`, `rules/skills-routing.md`, `agents/*.md` (+ `adapters/claude/agents/*.md`), `docs/*` templates liên quan, `README.md`, `docs/QUICKSTART_INTEGRATION.md` và chạy `python -m unittest discover -s tests -p "test_*.py"` + `agy plugin validate .`.
-- BA docs: khi user cung cấp BA source lớn, tách thành nhiều file nhỏ bằng `docs/ba/template-ba-module.md` và tạo split index bằng `docs/ba/template-ba-split-index.md`. Khi task cần nghiệp vụ, đọc `docs/ba/README.md` và đúng file BA liên quan trong `docs/ba/` trước khi lập brainstorm hoặc plan.
+- BA docs: khi user cung cấp BA source lớn (> 250 dòng hoặc > 12 KB), bắt buộc shard bằng `skills/flow-requirements-elicitation/scripts/shard_doc.py` (hoặc tách theo `docs/ba/template-ba-module.md` + `docs/ba/template-ba-split-index.md`) và đọc tuần tự đủ `N/N` shards để không sót ý. Khi task cần nghiệp vụ, đọc `docs/ba/README.md` và đúng file BA liên quan trong `docs/ba/` trước khi lập brainstorm hoặc plan.
 - Spec / BA–Dev–QC Review: khi user yêu cầu rà soát/bổ sung tài liệu BA hoặc spec theo từng bước, phản biện công thức/thuật toán Big-O bằng ngôn ngữ dễ hiểu, đánh giá hiệu năng `×2/×5/×10`, ảnh hưởng dây chuyền/khóa đồng thời và gắn mục "Vấn đề cần làm rõ và thảo luận" ở cuối mỗi bước, đọc `flow-spec-review` trước khi chuyển sang `ops-solution-design`.
 
 - Discovery/design/review: dùng `ops-project-discovery`, `ops-solution-design`, `ops-code-review-checklist` khi task đủ phức tạp hoặc user yêu cầu rõ.
@@ -77,7 +77,7 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 ```
 
 1. **Từ Khảo sát sang Kế hoạch (Discovery $\rightarrow$ Spec $\rightarrow$ Review $\rightarrow$ Plan)**:
-   - `ops-project-discovery` khảo sát kiến trúc $\rightarrow$ bàn giao quy ước cho `flow-requirements-elicitation`.
+   - `ops-project-discovery` khảo sát kiến trúc (nạp thêm `.aiagent/custom/` nếu có) $\rightarrow$ bàn giao cho `flow-requirements-elicitation` (nếu BA doc dài > 250 dòng/12KB hoặc là transcript thô: bắt buộc chạy `shard_doc.py` / Pre-BA Ingest trước).
    - `flow-requirements-elicitation` chốt nghiệp vụ $\rightarrow$ bàn giao cho `flow-spec-review` thẩm định 5 trục BA–Dev–QC và khóa mục `BLOCKING` theo từng bước $\rightarrow$ chuyển sang `ops-solution-design` đánh giá quy mô ($O$), trade-off và chia phase.
    - `ops-solution-design` $\rightarrow$ bàn giao cho `flow-task-breakdown` và `flow-plan-output` định dạng kế hoạch.
 2. **Từ Kế hoạch sang Thi công (Plan $\rightarrow$ Code Layers)**:
@@ -90,7 +90,7 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
      - *Full-Scan Mode (Nhánh 1, 2, 4)*: Quét blast radius qua LSP và rào 6 chiều nghiệp vụ $\rightarrow$ `code-unit-test` viết test focused theo ma trận.
      - *Rapid-Synapse Mode (Fast-Track/Hotfix)*: Quét nhanh callers (≤ 30s) + viết 1 test tái hiện lỗi (Red), zero-doc footprint.
    - Sau khi code xong: `aiagent-test-crafting` (Gate 2) xác minh thực chứng (Unit/Domain qua `code-unit-test` và Live E2E qua `infra-e2e-verification` khi đụng Worker/Stream/DB thật) $\rightarrow$ kích hoạt **Mechanical Enforcement Gate** khóa cứng chuyển tiếp sang `flow-test-guide-output` nếu thiếu log thực chứng.
-   - **Bidirectional Feedback Loop**: `aiagent-review` khi phát hiện defect Critical/High lập tức kích hoạt `aiagent-test-crafting` sinh testcase phản chứng thực tế $\rightarrow$ `flow-delivery-report` xuất bản kết quả cuối cùng.
+   - **Bidirectional Feedback Loop**: `aiagent-review` (gồm cả `Claims Check` & `Deletion Check`) khi phát hiện defect Critical/High lập tức kích hoạt `aiagent-test-crafting` sinh testcase phản chứng thực tế $\rightarrow$ `flow-delivery-report` xuất bản kết quả + ghi nhận `Retrospective / Pitfall` nếu kết thúc epic/bug khó.
 
 ## Danh Sách Skills
 

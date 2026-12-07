@@ -15,3 +15,4 @@ Plugin `aiagent` cung cấp bộ quy trình 6 nhánh, 43 skills kỹ thuật và
 3. **Pattern Discovery & Safe Reuse**: Đọc 1-2 implementation tương tự và kiểm tra trực tiếp thân hàm trước khi tái sử dụng code có sẵn (không gọi mù quáng theo tên hàm). Nếu phát hiện hàm/logic cũ tái sử dụng có bug hoặc rủi ro tiềm ẩn, **bắt buộc báo cáo lại rõ ràng** trong chat và Delivery Report (vị trí, nguyên nhân, phạm vi ảnh hưởng, khuyến nghị).
 4. **Safety Boundaries**: Không tự tạo migration file hoặc chạy migration command, và không commit/push nếu user chưa yêu cầu rõ.
 5. **Dual-Gate Verification**: Mọi thay đổi code đều tuân thủ kiểm thử 2 cổng (`aiagent-test-crafting`) và chạy test/build xác minh trước khi báo hoàn tất.
+6. **Local Custom Overrides**: Nếu repository đích có thư mục `.aiagent/custom/`, đọc các file override tại đó (team rules/bindings/templates) và ưu tiên áp dụng cho repo đích mà không sửa trực tiếp plugin core.

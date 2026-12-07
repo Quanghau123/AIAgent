@@ -22,6 +22,9 @@ Skill rà soát chất lượng mã nguồn 5 chiều toàn diện ở chế đ�
    - **Bảo mật**: Hardcoded secret, SQL Injection, thiếu xác thực/ủy quyền, IDOR, rò rỉ PII.
    - **Concurrency & Luồng**: Race condition, Atomic CAS, TTL lock phân tán, deadlock.
    - **Cú pháp & Clean Code**: Flat code, triệt tiêu try-catch & if-else lồng nhau.
+   - **Claims & Deletion Check** (kiểm tra chéo diff):
+     - *Claims Check*: Đối chiếu mô tả PR/commit/report với code thật (nếu ghi "đã thêm validation/test/lock" mà diff không có $\rightarrow$ gắn nhãn `High/Medium`).
+     - *Deletion Check*: Soi mọi dòng `-` trong diff xem có xóa nhầm guard, authorization check, audit log hoặc fallback cũ khi refactor không.
 3. Xuất báo cáo xếp hạng mức độ nghiêm trọng từ 🔴 Critical $\rightarrow$ 🟠 High $\rightarrow$ 🟡 Medium $\rightarrow$ 🟢 Low/Nit kèm Before/After code fix.
 4. **Vòng Lặp Phản Hồi Hai Chiều & Ràng Buộc Kiểm Chứng Thực Nghiệm (Bidirectional Neural Synapse Loop & Empirical PoC Verification)**:
    - Khi phát hiện nghi vấn lỗi `Critical` hoặc `High` (nghi vấn logic/concurrency/IDOR/data corruption), hệ thống kích hoạt `aiagent-test-crafting`.

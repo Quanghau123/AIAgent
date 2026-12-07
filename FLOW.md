@@ -112,7 +112,7 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 - **Dấu hiệu**: Feature hoàn toàn mới, module mới, schema DB mới, nghiệp vụ phức tạp.
 - **Tài liệu đọc**: `AGENTS.md`, `CODEX.md`, `docs/ba/*` (nếu có), skills `flow-spec-review`, `ops-solution-design`, `code-ef-core`, `code-repository`, `flow-task-breakdown`.
 - **Vòng đời thực thi**:
-  1. *BA Elicitation & Gap Check*: Làm rõ nghiệp vụ, chất vấn các điểm hở (edge cases, timeout, error states).
+  1. *BA Elicitation & Gap Check*: Làm rõ nghiệp vụ, chất vấn các điểm hở (edge cases, timeout, error states). Nếu tài liệu BA dài (> 250 dòng / > 12 KB) hoặc là transcript thô, bắt buộc shard bằng `shard_doc.py` và đọc tuần tự đủ `N/N` shards trước khi chốt.
   2. *Cross-Functional Spec Review (`skills/flow-spec-review`)*: Thẩm định đặc tả liên ngành BA–Dev–QC theo 5 trục (ISO 29148/Decision Table, quy đổi Big-O sang chi phí số cho BA/QC, Incremental CRUD vs tính lại toàn bộ, SFMEA/Lock Ordering, khả năng kiểm thử độc lập); đặt mục *"Vấn đề cần làm rõ và thảo luận"* ngay cuối từng bước và chốt hết mục `BLOCKING` trước khi thiết kế giải pháp.
   3. *Solution Design (ADR)*: Thiết kế giải pháp kỹ thuật, đánh giá trade-off (Outbox, Cache, Concurrency).
   4. *Database Design Baseline (Chuẩn Hóa CSDL)*: Thiết kế thực thể, bảng, khóa chính và khóa ngoại. Xác định quan hệ (1-N, N-N), Index phục vụ lọc, nullability và ma trận derived data trước khi viết code logic.
@@ -162,7 +162,7 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 - **Tài liệu đọc**: `skills/ops-code-review-checklist`, `skills/ops-message-convention`.
 - **Vòng đời thực thi (Nguyên tắc Read-Only Tuyệt Đối)**:
   1. *Diff Intake*: Xác định vùng diff (`git diff main`, commit range hoặc PR file list).
-  2. *5-Dimension Audit*: Soi chiếu qua 5 trục: Tính đúng đắn, Hiệu năng/DB, Bất đồng bộ/Tài nguyên, Bảo mật/PII, Kiến trúc/Ranh giới.
+  2. *5-Dimension Audit + Claims & Deletion Check*: Soi chiếu qua 5 trục (Tính đúng đắn, Hiệu năng/DB, Bất đồng bộ/Tài nguyên, Bảo mật/PII, Kiến trúc/Ranh giới) kết hợp đối chiếu tuyên bố PR với code thật (`Claims Check`) và kiểm tra xóa nhầm guard/logic cũ (`Deletion Check`).
   3. *Severity Ranking*: Xếp hạng phát hiện từ 🔴 Critical $\rightarrow$ 🟠 High $\rightarrow$ 🟡 Medium $\rightarrow$ 🟢 Low/Nit.
   4. *Before/After Code Fix*: Cung cấp code sửa mẫu trực quan cho từng phát hiện.
   5. *Verdict Gate*: Kết luận `Pass`, `Pass with notes`, hoặc `Needs changes`. **CẤM tự ý sửa code khi chưa có lệnh**; mọi PoC test (nếu chạy) phải thực hiện trong môi trường cô lập hoặc hoàn tác ngay, giữ working tree 100% sạch.

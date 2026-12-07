@@ -2,6 +2,23 @@
 
 All notable changes to AIAgent are documented here.
 
+## 0.1.7 - 2026-12-07
+
+### Added & Fixed
+
+- **Zero-Drop Long BA Reading & Pre-BA Triage**:
+  - Added `skills/flow-requirements-elicitation/scripts/shard_doc.py` to losslessly split long BA/spec documents (`> 250` lines or `> 12 KB`) along heading boundaries (outside code fences) with byte-exact SHA-256 verification and a compact `00-index.md` sequential reading checklist.
+  - Updated `flow-requirements-elicitation`, `ba-analyst` (core + Claude adapter), `rules/skills-routing.md`, `FLOW.md`, and `WORKFLOW.md` with **Pre-BA Ingest** (cited notes), **Idea Stress-Test**, and **Chunked Reading & Sharding Gate**.
+- **Review Cross-Checks (`Claims Check` & `Deletion Check`)**:
+  - Added `Claims Check` (PR/report claims verified against actual diff) and `Deletion Check` (guard/auth/token/tracking accidental removal check) to `aiagent-review`, `ops-code-review-checklist`, `FLOW.md` (Branch 5), and `rules/skills-routing.md`.
+- **Skill Eval & Trigger Matrix**:
+  - Added `skills/flow-skill-creator/scripts/eval_triggers.py` and **MODE C — Eval & Trigger Matrix** in `flow-skill-creator` to audit description quality and detect trigger-overlap risks across all 43 skills.
+- **Retrospective Pitfalls & Local Custom Overrides**:
+  - Added `Retrospective & Agent Pitfalls` to `flow-delivery-report`, `docs/report/template-delivery-report.md`, `WORKFLOW.md`, and `rules/skills-routing.md`.
+  - Added `.aiagent/custom/` local override convention to `aiagent-setup` and `rules/AGENTS.md` (Rule #6) so repo-specific rules stay intact across plugin upgrades.
+- **Test Hardening**:
+  - Added `tests/test_new_scripts.py` (lossless sharding, binary rejection, trigger matrix scan) and skipped `__pycache__`/`.pyc` in `tests/test_core_layout.py`.
+
 ## 0.1.6 - 2026-11-27
 
 ### Added & Fixed

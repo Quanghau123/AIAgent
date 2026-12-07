@@ -132,6 +132,10 @@ Ghi nhận các hàm/helper/facade có sẵn đã đọc để tái sử dụng 
 1. `<next step cụ thể>`
 2. `<next step cụ thể hoặc N/A>`
 
+### Retrospective & Agent Pitfalls (Nếu kết thúc Epic / Bug khó)
+- **Pitfall ghi nhận (record vào `AGENTS.md` / `learnings.md` nếu lặp lại):** `<N/A hoặc mô tả ngắn + cách phòng tránh>`
+- **Action item cho phase sau:** `<N/A hoặc việc cần cải thiện>`
+
 ## 15. Checklist Trước Khi Lưu
 
 - [ ] Tên file đúng `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.

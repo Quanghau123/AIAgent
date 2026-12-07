@@ -199,7 +199,18 @@ public async Task<PagedList<ProductDto>> GetProductsAsync(int page = 1, int page
 
 ---
 
-## 3. Quy Trình Review & Báo Cáo Chuẩn
+## 3. Kiểm Tra Chéo Diff (Claims Check & Deletion Check)
+
+Trước khi chốt báo cáo review, luôn chạy 2 bước đối chiếu nhanh trên `git diff`:
+
+- **Claims Check (Đối chiếu tuyên bố vs Code thật)**:
+  - Mọi tuyên bố trong PR description, commit message, hoặc delivery report ("đã xử lý idempotency", "đã thêm test", "không đổi behavior") phải kiểm chứng trực tiếp trên code diff. Tuyên bố không có bằng chứng code $\rightarrow$ gắn **🟠 High**.
+- **Deletion Check (Kiểm tra xóa nhầm logic cũ)**:
+  - Rà các khối bị xóa (`-`) trong diff khi refactor hoặc dọn code. Xác nhận không làm rơi guard check (`if/throw`), permission attribute, `CancellationToken`, `AsNoTracking()`, hay audit trail đã có trước đó.
+
+---
+
+## 4. Quy Trình Review & Báo Cáo Chuẩn
 
 Khi hoàn thành một lượt review, Agent xuất báo cáo theo mẫu sau:
 

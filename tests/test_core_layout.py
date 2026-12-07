@@ -118,6 +118,8 @@ class CoreLayoutTests(unittest.TestCase):
         )
         for root in (ROOT / "skills", ROOT / "rules", ROOT / "agents", ROOT / "adapters", ROOT / "commands"):
             for path in root.rglob("*"):
+                if "__pycache__" in path.parts or path.suffix == ".pyc":
+                    continue
                 if path.is_file():
                     content = path.read_text(encoding="utf-8")
                     self.assertFalse(

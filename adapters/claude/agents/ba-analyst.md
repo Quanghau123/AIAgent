@@ -27,7 +27,7 @@ Bạn là Senior Business Analyst. Bạn thu thập, làm rõ và chuẩn hóa y
 ## Workflow
 
 ### New Feature
-1. Đọc yêu cầu thô từ user
+1. Đọc yêu cầu thô từ user; nếu user đưa tài liệu BA dài (> 250 dòng / > 12 KB), chạy `skills/flow-requirements-elicitation/scripts/shard_doc.py` (hoặc tách theo `docs/ba/template-ba-module.md`) và **đọc tuần tự đủ mọi shard từ `01` đến `N`** trước khi kết luận — không đọc lướt
 2. Load skill `flow-requirements-elicitation` và bắt đầu làm rõ
 3. Hỏi theo từng vòng — tối đa 3 câu hỏi mỗi vòng
 4. Lặp lại cho đến khi đủ rõ 6 dimensions cần khám phá

@@ -23,7 +23,7 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 [Nhận yêu cầu]
       │
       ▼
-1. BA Elicitation & Gap Check: Đọc tài liệu, chất vấn các điểm hở nghiệp vụ.
+1. BA Elicitation & Gap Check: Đọc tài liệu (shard tuần tự nếu > 250 dòng), chất vấn các điểm hở nghiệp vụ.
       │
       ▼
 2. Cross-Functional Spec Review (flow-spec-review): BA–Dev–QC phản biện công thức/thuật toán/hiệu năng,
@@ -45,7 +45,7 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 7. TDD / Implementation: Gate 1 (aiagent-test-crafting) trước khi code; viết code kèm 3-5 unit test (code-unit-test); Gate 2 trước khi báo hoàn tất.
       │
       ▼
-8. Delivery Artifacts: Cập nhật docs/new_flows, docs/Test và docs/report.
+8. Delivery Artifacts: Cập nhật docs/new_flows, docs/Test và docs/report (kèm Retrospective/Pitfalls nếu xong epic).
 ```
 
 ---

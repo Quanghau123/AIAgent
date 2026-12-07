@@ -27,6 +27,9 @@ Khởi tạo và cấu hình nhanh môi trường làm việc cho AIAgent trong 
 ```
 
 4. Xác nhận danh sách lệnh cho phép chạy tự động (`dotnet build`, `dotnet test`, `git status`) và kiểm tra `git status -s` sạch trước khi bắt đầu task đầu tiên.
+5. **Local Customization Layer (Không sửa plugin core)**:
+   - Khi dự án đích cần rule riêng, override convention, hoặc template bổ sung, lưu tại `.aiagent/custom/` (ví dụ `.aiagent/custom/rules.md` cho team, hoặc `.aiagent/custom/personal.local.md` được gitignore cho cá nhân) và khai báo con trỏ trong `AGENTS.md` của repo đích.
+   - Tuyệt đối không sửa trực tiếp vào thư mục cài đặt plugin `aiagent` để khi nâng cấp phiên bản plugin không bị mất cấu hình riêng.
 
 ## Done when:
 - Project Binding Context đã được xác nhận với tên class thực tế của dự án và cấu hình cấp quyền tự động đã hoàn tất.
