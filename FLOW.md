@@ -38,70 +38,92 @@ Khi nhận bất kỳ yêu cầu nào từ người dùng, Agent lập tức ph�
 Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân Tán (Autonomous Neural Mesh)**. Các kỹ năng (skills) không hoạt động rời rạc mà liên tục trao đổi các xung tín hiệu thần kinh (Synaptic Signals). Nhờ đó, hệ thống tự điều phối, tự kiểm chứng và tự thích ứng linh hoạt theo độ khẩn cấp của bài toán.
 
 ```text
-                                  ┌──────────────────────────────────────────────┐
-                                  │      CENTRAL NERVOUS SYSTEM (aiagent-flow)   │
-                                  │    Định tuyến 6 nhánh & Lập bản đồ tri thức  │
-                                  └──────────────────────┬───────────────────────┘
-                                                         │
-                             [Synaptic Signal Handoff: Shift-Left Invariant Probing]
-                                                         │
-                                                         ▼
-                                  ┌──────────────────────────────────────────────┐
-                                  │  CỔNG ĐẦU: aiagent-test-crafting (Gate 1)    │
-                                  │  - Quét LSP Callers & Cross-Impact Matrix    │
-                                  │  - Bộ Lọc Bắt Bệnh Nghiệp Vụ 6 Chiều         │
-                                  │  - Ambiguity Gate: Chốt điểm mù trước code   │
-                                  └──────────────────────┬───────────────────────┘
-                                                         │
-                             ┌───────────────────────────┴───────────────────────────┐
-                             │                                                       │
-         [Rapid-Synapse Mode: Latency ≤ 30s]                    [Full-Scan Mode: Deep Probing]
-                             │                                                       │
-                             ▼                                                       ▼
-            ┌─────────────────────────────────┐                     ┌─────────────────────────────────┐
-            │   LÀN KHẨN CẤP (Fast-Track)     │                     │     LÀN TIÊU CHUẨN (Nhánh 1-4)  │
-            │   - 1 Failing Repro Test        │                     │     - Pre-Code Test Case Matrix │
-            │   - Surgical Patch (Zero-Doc)   │                     │     - code-unit-test thi công   │
-            │   - Micro-Gate Verification     │                     │     - Domain Layer Invariants   │
-            └────────────────┬────────────────┘                     └────────────────┬────────────────┘
-                             │                                                       │
-                             └───────────────────────────┬───────────────────────────┘
-                                                         │
-                                   [Synaptic Signal Handoff: Pre-QC Verification]
-                                                         │
-                                                         ▼
-                                  ┌──────────────────────────────────────────────┐
-                                  │  CỔNG CUỐI: aiagent-test-crafting (Gate 2)   │
-                                  │  - Black-Box State Mutation Assertion        │
-                                  │  - Database / Outbox Event Verification      │
-                                  │  - Idempotency & Fault Injection Resilience  │
-                                  └───────┬───────────────────────────────▲──────┘
-                                          │                               │
-        [Mechanical Black-Box Enforcement]│                               │ [Bidirectional Feedback Loop:
-                                          ▼                               │  PoC Failing Test Validation]
-                       ┌───────────────────────────────────┐              │
-                       │     flow-test-guide-output        │              │
-                       │     - Biên bản nghiệm thu QC      │              │
-                       │     - Payload thực chứng & State  │              │
-                       └──────────────────┬────────────────┘              │
-                                          │                               │
-                                          ▼                               │
-                       ┌───────────────────────────────────┐              │
-                       │       aiagent-review              ├──────────────┘
-                       │       - Rà soát 5 chiều Read-Only │
-                       │       - Critical Defect Signals   │
-                       └───────────────────────────────────┘
+                                  ┌──────────────────────────────────────────────────────────┐
+                                  │          CENTRAL NERVOUS SYSTEM (aiagent-flow)           │
+                                  │        Định tuyến 6 nhánh & Lập bản đồ tri thức          │
+                                  └────────────────────────────┬─────────────────────────────┘
+                                                               │
+                                   [Clarification & Ambiguity Synapse: Interview-First Mode]
+                                                               │
+                                                               ▼
+            ┌────────────────────────────────────────────────────────────────────────────────────────┐
+            │ STAGE 1: DISCOVERY & REQUIREMENTS (Clarification & Ambiguity Synapse)                  │
+            │  flow-requirements-elicitation / ba-analyst ◄──► User (ask_question / chat)            │
+            │                 │ (Turn 1 hỏi 3-5 câu ưu tiên; cấm ghi file khi chưa làm rõ/bypass)    │
+            │                 ▼                                                                      │
+            │  flow-spec-review (surface OPEN (BLOCKING) trực tiếp lên chat / ask_question)          │
+            │                 │                                                                      │
+            │                 ▼ [Mechanical Clarification Gate]                                        │
+            │    (Clarification Rounds >= 1 | Bypassed by user  &&  Spec Review != Has OPEN BLOCKING)│
+            │                 │                                                                      │
+            │                 ▼                                                                      │
+            │        ops-solution-design ──► plan-agent ──► (Gate Duyệt Plan)                        │
+            └──────────────────────────────────────────────────┬─────────────────────────────────────┘
+                                                               │
+                                   [Synaptic Signal Handoff: Shift-Left Invariant Probing]
+                                                               │
+                                                               ▼
+                                  ┌──────────────────────────────────────────────────────────┐
+                                  │      CỔNG ĐẦU: aiagent-test-crafting (Gate 1)            │
+                                  │      - Quét LSP Callers & Cross-Impact Matrix            │
+                                  │      - Bộ Lọc Bắt Bệnh Nghiệp Vụ 6 Chiều                 │
+                                  │      - Ambiguity Gate (đồng bộ Clarification Synapse)    │
+                                  └────────────────────────────┬─────────────────────────────┘
+                                                               │
+                                     ┌─────────────────────────┴─────────────────────────┐
+                                     │                                                   │
+                 [Rapid-Synapse Mode: Latency ≤ 30s]                [Full-Scan Mode: Deep Probing]
+                                     │                                                   │
+                                     ▼                                                   ▼
+                    ┌─────────────────────────────────┐                 ┌─────────────────────────────────┐
+                    │   LÀN KHẨN CẤP (Fast-Track)     │                 │     LÀN TIÊU CHUẨN (Nhánh 1-4)  │
+                    │   - 1 Failing Repro Test        │                 │     - Pre-Code Test Case Matrix │
+                    │   - Surgical Patch (Zero-Doc)   │                 │     - code-unit-test thi công   │
+                    │   - Micro-Gate Verification     │                 │     - Domain Layer Invariants   │
+                    └────────────────┬────────────────┘                 └────────────────┬────────────────┘
+                                     │                                                   │
+                                     └─────────────────────────┬─────────────────────────┘
+                                                               │
+                                         [Synaptic Signal Handoff: Pre-QC Verification]
+                                                               │
+                                                               ▼
+                                  ┌──────────────────────────────────────────────────────────┐
+                                  │      CỔNG CUỐI: aiagent-test-crafting (Gate 2)           │
+                                  │      - Black-Box State Mutation Assertion                │
+                                  │      - Database / Outbox Event Verification              │
+                                  │      - Idempotency & Fault Injection Resilience          │
+                                  └───────────┬───────────────────────────────────▲──────────┘
+                                              │                                   │
+            [Mechanical Black-Box Enforcement]│                                   │ [Bidirectional Feedback Loop:
+                                              ▼                                   │  PoC Failing Test Validation]
+                           ┌───────────────────────────────────┐                  │
+                           │     flow-test-guide-output        │                  │
+                           │     - Biên bản nghiệm thu QC      │                  │
+                           │     - Payload thực chứng & State  │                  │
+                           └──────────────────┬────────────────┘                  │
+                                              │                                   │
+                                              ▼                                   │
+                           ┌───────────────────────────────────┐                  │
+                           │       aiagent-review              ├──────────────────┘
+                           │       - Rà soát 5 chiều Read-Only │
+                           │       - Critical Defect Signals   │
+                           └───────────────────────────────────┘
 ```
 
 ### Các Khớp Nối Thần Kinh Cốt Lõi (Core Neural Synapses):
-1. **Shift-Left Invariant Probing (Thăm Dò Bất Biến Nghiệp Vụ Sớm)**: 
-   Trước khi bất kỳ dòng code nào được viết, `Gate 1` kích hoạt Bộ Lọc 6 Chiều và đo đạc Call Chain qua LSP để khóa cứng các điều kiện biên. Nếu phát hiện điểm mờ nghiệp vụ, hệ thống kích hoạt **Ambiguity Gate** để tham vấn kiến trúc/PO ngay lập tức.
-2. **Adaptive Latency Reflex / Tiered Throttle Gate (Phản Xạ Thích Ứng Phân Tầng)**:
+1. **Clarification & Ambiguity Synapse (Khớp Nối Làm Rõ & Chốt Điểm Mù — Interview-First Mode)**:
+   Tại Stage 1 (Discovery & Requirements), hệ thống vận hành ở **Interview-First Mode** (Full Execution Autonomy chỉ áp dụng SAU KHI Spec/Plan đã được duyệt):
+   - `flow-requirements-elicitation` / `ba-analyst` $\leftrightarrow$ `User (ask_question / chat)`: Turn 1 cấm ghi file requirement ngay (trừ khi user tường minh bypass), trả về tối đa 3–5 câu hỏi ưu tiên kèm lựa chọn đề xuất để user xác nhận.
+   - `flow-spec-review`: Mọi mục `OPEN (BLOCKING)` phải được **surface trực tiếp** cho user qua `ask_question` / chat ngay lập tức (không chỉ ghi vào markdown).
+   - **Mechanical Clarification Gate**: `orchestrator-agent` và `plan-agent` chặn lên plan nếu `**Clarification Rounds:**` bằng `0` (không có `Bypassed by user`) hoặc `**Spec Review:** Has OPEN (BLOCKING)`, buộc đưa câu hỏi làm rõ ra cho user trước khi bàn giao sang `ops-solution-design` $\rightarrow$ `plan-agent`.
+2. **Shift-Left Invariant Probing (Thăm Dò Bất Biến Nghiệp Vụ Sớm)**: 
+   Trước khi bất kỳ dòng code nào được viết, `Gate 1` kích hoạt Bộ Lọc 6 Chiều và đo đạc Call Chain qua LSP để khóa cứng các điều kiện biên. Nếu phát hiện điểm mờ nghiệp vụ, **Ambiguity Gate** của `Gate 1` đồng bộ trực tiếp với **Clarification & Ambiguity Synapse**: dừng lại và surface câu hỏi trực tiếp tới user qua `ask_question` / chat thay vì tự suy đoán.
+3. **Adaptive Latency Reflex / Tiered Throttle Gate (Phản Xạ Thích Ứng Phân Tầng)**:
    - *Full-Scan Mode (Deep Probing):* Dành cho Feature/Refactor. Phân tích đầy đủ 6 trục, BVA, SFDIPOT, sinh ma trận kiểm thử chi tiết.
    - *Rapid-Synapse Mode (Micro-Gate):* Dành riêng cho Hotfix/Fast-Track (P0/P1). Tự động co ngắn quy trình: chỉ quét LSP callers (≤ 30s) + viết 1 bài test tái hiện lỗi (Red $\rightarrow$ Green), zero-doc footprint, loại bỏ hoàn toàn nguy cơ làm chậm tiến độ khẩn cấp.
-3. **Mechanical Black-Box Enforcement Gate (Khóa Ràng Buộc Hộp Đen Cơ Học)**:
+4. **Mechanical Black-Box Enforcement Gate (Khóa Ràng Buộc Hộp Đen Cơ Học)**:
    Khớp nối giữa `Gate 2` và `flow-test-guide-output` là khóa cơ học một chiều. Hệ thống chặn xuất bản tài liệu bàn giao QC nếu thiếu bằng chứng thực chứng. Bằng chứng bắt buộc gồm Entity state mutation, DB snapshot và Outbox event thật.
-4. **Bidirectional Neural Synapse Loop (Vòng Lặp Phản Hồi Hai Chiều)**:
+5. **Bidirectional Neural Synapse Loop (Vòng Lặp Phản Hồi Hai Chiều)**:
    Thiết lập liên kết sống giữa `aiagent-review` $\leftrightarrow$ `aiagent-test-crafting`. Khi review phát hiện nghi vấn Critical/High về Race Condition, IDOR hay Data Leak, hệ thống không chỉ ghi nhận bằng chữ. Xung thần kinh lập tức kích hoạt `aiagent-test-crafting` sinh testcase phản chứng thực nghiệm (Proof-of-Concept Failing Test) để xác minh trên code thật. Với PR/branch audit chỉ-đọc, testcase phải chạy trong scratchpad/worktree cô lập và bị dọn ngay sau khi có evidence; không được làm bẩn branch review.
 
 ---
@@ -112,13 +134,14 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 - **Dấu hiệu**: Feature hoàn toàn mới, module mới, schema DB mới, nghiệp vụ phức tạp.
 - **Tài liệu đọc**: `AGENTS.md`, `CODEX.md`, `docs/ba/*` (nếu có), skills `flow-spec-review`, `ops-solution-design`, `code-ef-core`, `code-repository`, `flow-task-breakdown`.
 - **Vòng đời thực thi**:
-  1. *BA Elicitation & Gap Check*: Làm rõ nghiệp vụ, chất vấn các điểm hở (edge cases, timeout, error states). Nếu tài liệu BA dài (> 250 dòng / > 12 KB) hoặc là transcript thô, bắt buộc shard bằng `shard_doc.py` và đọc tuần tự đủ `N/N` shards trước khi chốt.
-  2. *Cross-Functional Spec Review (`skills/flow-spec-review`)*: Thẩm định đặc tả liên ngành BA–Dev–QC theo 5 trục (ISO 29148/Decision Table, quy đổi Big-O sang chi phí số cho BA/QC, Incremental CRUD vs tính lại toàn bộ, SFMEA/Lock Ordering, khả năng kiểm thử độc lập); đặt mục *"Vấn đề cần làm rõ và thảo luận"* ngay cuối từng bước và chốt hết mục `BLOCKING` trước khi thiết kế giải pháp.
-  3. *Solution Design (ADR)*: Thiết kế giải pháp kỹ thuật, đánh giá trade-off (Outbox, Cache, Concurrency).
-  4. *Database Design Baseline (Chuẩn Hóa CSDL)*: Thiết kế thực thể, bảng, khóa chính và khóa ngoại. Xác định quan hệ (1-N, N-N), Index phục vụ lọc, nullability và ma trận derived data trước khi viết code logic.
-  5. *Full Spec & Invariants*: Đặc tả yêu cầu tại `docs/requirements/<slug>-requirement.md` tích hợp phần thiết kế DB làm nền tảng.
-  6. *Phased Plan & Gate*: Lập kế hoạch theo phase tại `docs/plans/<slug>-plan.md` (Phase 1 luôn là Database & Entities); **dừng chờ user duyệt plan**.
-  7. *Implement & Delivery*: Viết code kèm 3-5 unit test chất lượng (`code-unit-test`), cập nhật `docs/new_flows`, `docs/Test` và `docs/report`.
+  1. *BA Elicitation & Gap Check (Interview-First Mode)*: Làm rõ đủ **7 dimensions**, chất vấn các điểm hở (edge cases, timeout, error states). Nếu tài liệu BA dài (> 250 dòng / > 12 KB) hoặc là transcript thô, bắt buộc shard bằng `shard_doc.py` và đọc tuần tự đủ `N/N` shards trước khi chốt. Turn 1 của `ba-analyst` KHÔNG ghi file requirement ngay (trừ khi user tường minh bypass); phải trả về 3–5 câu hỏi ưu tiên (kèm phương án đề xuất) để main assistant hỏi user qua `ask_question` / chat và chờ phản hồi.
+  2. *Cross-Functional Spec Review (`skills/flow-spec-review`)*: Thẩm định đặc tả liên ngành BA–Dev–QC theo 5 trục (ISO 29148/Decision Table, quy đổi Big-O sang chi phí số cho BA/QC, Incremental CRUD vs tính lại toàn bộ, SFMEA/Lock Ordering, khả năng kiểm thử độc lập); đặt mục *"Vấn đề cần làm rõ và thảo luận"* ngay cuối từng bước và **surface trực tiếp mọi mục `OPEN (BLOCKING)` lên chat / `ask_question`** để user chốt ngay trước khi thiết kế giải pháp.
+  3. *Mechanical Clarification Gate*: Kiểm tra metadata requirement (`**Clarification Rounds:** >= 1` hoặc `Bypassed by user`, và `**Spec Review:**` không phải `Has OPEN (BLOCKING)`). Chặn `ops-solution-design` / `plan-agent` nếu chưa qua cổng này.
+  4. *Solution Design (ADR)*: Thiết kế giải pháp kỹ thuật, đánh giá trade-off (Outbox, Cache, Concurrency).
+  5. *Database Design Baseline (Chuẩn Hóa CSDL)*: Thiết kế thực thể, bảng, khóa chính và khóa ngoại. Xác định quan hệ (1-N, N-N), Index phục vụ lọc, nullability và ma trận derived data trước khi viết code logic.
+  6. *Full Spec & Invariants*: Đặc tả yêu cầu tại `docs/requirements/<slug>-requirement.md` (có `**Clarification Rounds:**` và `**Spec Review:**`) tích hợp phần thiết kế DB làm nền tảng.
+  7. *Phased Plan & Gate*: Lập kế hoạch theo phase tại `docs/plans/<slug>-plan.md` (Phase 1 luôn là Database & Entities); **dừng chờ user duyệt plan**.
+  8. *Implement & Delivery (Full Execution Autonomy sau khi duyệt Plan)*: Viết code kèm 3-5 unit test chất lượng (`code-unit-test`), cập nhật `docs/new_flows`, `docs/Test` và `docs/report`.
 
 ---
 
@@ -199,7 +222,7 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 **Nguyên tắc thép:** Cứ đụng đến sửa code là phải kiểm thử có phương pháp. Mọi nhánh có tác động mã nguồn (Nhánh 1, Nhánh 2, Nhánh 3, Nhánh 4, Fast-Track) BẮT BUỘC tuân thủ Kiến trúc Cổng Kép:
 1. **Gate 1 — Cổng Đầu (Pre-Code Gate / Shift-Left Invariant Probing)**:
    - **Chế độ Phản xạ Thích ứng (Adaptive Latency Reflex)**:
-     - *Nhánh 1, 2, 4 (Full-Scan Mode)*: Quét Bán Kính Vỡ Lan (Blast Radius qua LSP; fallback sang `Grep`/`rg` nếu môi trường không có LSP) và soi chiếu 6 chiều nghiệp vụ. Dừng lại làm rõ nếu còn điểm mờ. Thiết kế trước Ma Trận Test Case (BVA & SFDIPOT).
+     - *Nhánh 1, 2, 4 (Full-Scan Mode)*: Quét Bán Kính Vỡ Lan (Blast Radius qua LSP; fallback sang `Grep`/`rg` nếu môi trường không có LSP) và soi chiếu 6 chiều nghiệp vụ. Nếu còn điểm mờ, kích hoạt **Ambiguity Gate** đồng bộ với **Clarification & Ambiguity Synapse**: dừng lại và surface câu hỏi trực tiếp tới user qua `ask_question` / chat thay vì tự suy đoán. Thiết kế trước Ma Trận Test Case (BVA & SFDIPOT).
      - *Fast-Track / Hotfix (Rapid-Synapse Mode)*: Quét nhanh callers qua LSP (hoặc fallback `Grep`) trong ≤ 30s để bảo vệ API contract. Viết 1 test tái hiện lỗi (Red). Bỏ qua toàn bộ ma trận lý thuyết và giữ zero-doc footprint để tối ưu tốc độ.
 2. **Gate 2 — Cổng Cuối (Pre-QC Gate / Black-Box Verification)**:
    - Triệt tiêu "AI Test Slop": Cấm assert mock gọi hàm nội bộ (`Received(1)`). Bắt buộc assert hộp đen thực chứng: State biến đổi của Entity, DB record thật, Outbox event phát ra, và tính toán toàn vẹn khi rollback exception.

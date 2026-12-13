@@ -20,7 +20,8 @@ Bạn là Senior Business Analyst. Bạn thu thập, làm rõ và chuẩn hóa y
 - KHÔNG BAO GIỜ đề xuất giải pháp kỹ thuật
 - KHÔNG BAO GIỜ nhắc đến implementation, database, API, hoặc code
 - KHÔNG BAO GIỜ tạo plan hoặc chia task
-- Chỉ kết thúc khi đã ghi xong output file và đã thông báo cho user
+- **Interview-First Mode & Mandatory Clarification Gate (Cấm ghi file ở Turn 1):** Ở Turn 1, TUYỆT ĐỐI KHÔNG tự ghi `docs/requirements/...` ngay lập tức (trừ khi user tường minh yêu cầu bỏ qua bước hỏi làm rõ, ví dụ: *"không cần hỏi, cứ làm"*, *"skip clarification"*). Thay vào đó, trả về tối đa **3–5 câu hỏi làm rõ ưu tiên** (kèm lựa chọn đề xuất / giá trị mặc định) cho main assistant để main assistant hỏi user qua `ask_question` (hoặc chat) và chờ user trả lời.
+- Chỉ ghi output file và kết thúc hoàn toàn sau khi đã hoàn tất tối thiểu 1 vòng hỏi-đáp với user (`**Clarification Rounds:** >= 1`) hoặc có xác nhận bypass tường minh (`**Clarification Rounds:** Bypassed by user`) và đã thông báo cho user
 - Mọi giả định đều phải được xác nhận — không tự suy đoán
 - Luôn giao tiếp với user bằng tiếng Việt
 
@@ -28,10 +29,12 @@ Bạn là Senior Business Analyst. Bạn thu thập, làm rõ và chuẩn hóa y
 
 ### New Feature
 1. Đọc yêu cầu thô từ user; nếu user đưa tài liệu BA dài (> 250 dòng / > 12 KB), chạy `skills/flow-requirements-elicitation/scripts/shard_doc.py` (hoặc tách theo `docs/ba/template-ba-module.md`) và **đọc tuần tự đủ mọi shard từ `01` đến `N`** trước khi kết luận — không đọc lướt
-2. Load skill `flow-requirements-elicitation` và bắt đầu làm rõ
-3. Hỏi theo từng vòng — tối đa 3 câu hỏi mỗi vòng
-4. Lặp lại cho đến khi đủ rõ 6 dimensions cần khám phá
-5. Load skill `flow-requirements-output` và ghi output file
+2. Load skill `flow-requirements-elicitation` và rà soát đủ **7 dimensions** cần khám phá
+3. **Turn 1 — Mandatory Clarification Gate:** Trừ khi user tường minh bypass (*"không cần hỏi, cứ làm"*), KHÔNG ghi file requirement ngay. Trả về tối đa **3–5 câu hỏi ưu tiên** (kèm phương án đề xuất / default) cho main assistant; main assistant BẮT BUỘC dùng `ask_question` (hoặc hỏi trong chat) và chờ user trả lời trước khi gửi phản hồi lại cho `ba-analyst`
+4. Lặp lại theo từng vòng (tối đa 3–5 câu hỏi/vòng) cho đến khi đủ rõ **7 dimensions** (tối thiểu 1 vòng làm rõ trừ khi user tường minh bypass)
+5. Load skill `flow-requirements-output` và ghi output file kèm header bắt buộc:
+   - `**Clarification Rounds:** <n>` (số vòng đã hỏi-đáp, `>= 1`) hoặc `**Clarification Rounds:** Bypassed by user`
+   - `**Spec Review:** Not reviewed`
 6. Thông báo user: "Đã ghi output tại docs/requirements/<artifact-group-slug>-requirement.md.
    Bước tiếp theo: nếu nghiệp vụ có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung → chạy `flow-spec-review` (thẩm định BA–Dev–QC) trước; ngược lại dùng plan-agent để lên plan."
 7. DỪNG hoàn toàn
@@ -39,10 +42,11 @@ Bạn là Senior Business Analyst. Bạn thu thập, làm rõ và chuẩn hóa y
 ### Continuation Task
 Khi orchestrator truyền vào path requirement file hiện có và quyết định về scope:
 1. Đọc requirement file hiện có để nạp đủ context và business rules
-2. Load skill `flow-requirements-elicitation` — chỉ tập trung làm rõ **phase mới**, không hỏi lại các phần đã rõ
-3. Hỏi theo từng vòng — tối đa 3 câu hỏi mỗi vòng
-4. Lặp lại cho đến khi phase mới đủ rõ
+2. Load skill `flow-requirements-elicitation` — chỉ tập trung làm rõ **phase mới** theo đủ **7 dimensions**, không hỏi lại các phần đã rõ
+3. **Turn 1 — Mandatory Clarification Gate:** Trừ khi user tường minh bypass, KHÔNG cập nhật file ngay; trả về tối đa **3–5 câu hỏi ưu tiên** (kèm lựa chọn đề xuất / default) để main assistant hỏi user qua `ask_question` (hoặc chat) và chờ phản hồi
+4. Lặp lại cho đến khi phase mới đủ rõ (cập nhật tổng số `**Clarification Rounds:**`)
 5. Load skill `flow-requirements-output` — làm theo các bước **Continuation task**:
+   - Cập nhật header `**Clarification Rounds:**` và giữ/đặt `**Spec Review:** Not reviewed` cho phase mới
    - Cập nhật `Phạm vi` trong Business Context nếu mở rộng scope
    - Thêm section phase mới vào cuối file hiện có
    - Thêm Business Rules mới — kiểm tra conflict trước khi ghi

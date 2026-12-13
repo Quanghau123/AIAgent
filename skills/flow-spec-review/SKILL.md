@@ -25,8 +25,10 @@ Mục tiêu cốt lõi: **Giải quyết mâu thuẫn nghiệp vụ, điểm ngh
    - Không chỉ ghi *"thuật toán là $O(n^2)$"*. Bắt buộc **quy đổi sang phép tính & thời gian ước lượng cụ thể** ở quy mô thực tế (`×2`, `×5`, `×10`) bằng ngôn ngữ dễ hiểu để BA và QC nhìn thấy hậu quả thực tế (ví dụ mất `18 giây` mỗi lần bấm Lưu).
 3. **Không mặc định spec BA là tối ưu**:
    - Nếu một quy tắc nghiệp vụ gây nổ chi phí `Full Recomputation`, khóa chéo toàn hệ thống khi CRUD, hoặc tạo ngoại lệ mâu thuẫn với rule khác, Dev phải phản biện trực tiếp kèm phương án thay thế nhẹ hơn mà vẫn giữ đúng giá trị kinh doanh.
-4. **Cổng chặn suy diễn (Ambiguity & Feasibility Gate)**:
-   - Bất kỳ vấn đề nào mang trạng thái **`OPEN (BLOCKING)`** đều **CẤM tự suy diễn để code tiếp**. Chỉ bàn giao sang `ops-solution-design` / `plan-agent` khi mọi mục `BLOCKING` đã chuyển thành `RESOLVED` (hoặc được ghi nhận thành quyết định có người chịu trách nhiệm).
+4. **Cổng chặn suy diễn & Trình bày tương tác (Ambiguity Gate & Interactive Surfacing — Interview-First)**:
+   - Bất kỳ vấn đề nào mang trạng thái **`OPEN (BLOCKING)`** đều **CẤM tự suy diễn để code/plan tiếp**.
+   - **BẮT BUỘC Surface trực tiếp cho User ngay lập tức:** Khi phát hiện bất kỳ mục `OPEN (BLOCKING)` nào, **KHÔNG CHỈ** ghi vào file markdown rồi kết thúc im lặng — agent BẮT BUỘC **trình bày trực tiếp** các câu hỏi `OPEN (BLOCKING)` (kèm phương án đề xuất & trade-off để chọn nhanh) cho user ngay trong chat hoặc qua công cụ `ask_question`, và DỪNG chờ user phản hồi.
+   - Chỉ bàn giao qua **Mechanical Clarification Gate** sang `ops-solution-design` / `plan-agent` khi mọi mục `BLOCKING` đã chuyển thành `RESOLVED` (hoặc được ghi nhận thành quyết định có người chịu trách nhiệm) và `**Spec Review:** Resolved`.
 5. **Adaptive Scope (Tránh phình tài liệu vô ích)**:
    - Không ép cả 5 trục nặng nề lên các bước CRUD đơn giản (như xem chi tiết, đổi tên danh mục không đụng tính toán/tài nguyên dùng chung). Xem Bảng Adaptive Scope bên dưới để bật đúng trục cần thiết tại mỗi bước.
 
@@ -59,8 +61,8 @@ Mục tiêu cốt lõi: **Giải quyết mâu thuẫn nghiệp vụ, điểm ngh
 ## 3b. Vị Trí Ghi Output & Trạng Thái Bàn Giao (Handoff Contract)
 
 - **Ghi trực tiếp vào tài liệu nguồn**: các khối `### Vấn đề cần làm rõ và thảo luận` đặt cuối từng Feature/bước trong `docs/requirements/<artifact-group-slug>-requirement.md` (hoặc file BA gốc user chỉ định). Không tạo file review riêng trừ khi user yêu cầu.
-- **Cập nhật dòng trạng thái** của phase trong requirement: `**Spec Review:** Not reviewed | Has OPEN (BLOCKING) | Resolved`. Đây là tín hiệu duy nhất mà `plan-agent` (Intake Gate) và `orchestrator-agent` đọc để quyết định có được lên plan hay không.
-  - Còn ít nhất 1 mục `OPEN (BLOCKING)` → `Has OPEN (BLOCKING)` và liệt kê lại mã vấn đề trong "Câu hỏi còn tồn đọng".
+- **Cập nhật dòng trạng thái** ở header và phase trong requirement: `**Spec Review:** Not reviewed | Has OPEN (BLOCKING) | Resolved`. Đây là tín hiệu cơ học (cùng `**Clarification Rounds:**`) mà `plan-agent` (Intake Gate) và `orchestrator-agent` đọc tại **Mechanical Clarification Gate** để quyết định có được lên plan hay không.
+  - Còn ít nhất 1 mục `OPEN (BLOCKING)` → cập nhật `Has OPEN (BLOCKING)`, liệt kê lại mã vấn đề trong "Câu hỏi còn tồn đọng", VÀ **surface trực tiếp ngay các câu hỏi `OPEN (BLOCKING)` cho user trong chat / qua `ask_question`** (kèm lựa chọn đề xuất) để user chốt thay vì chỉ để trong file markdown.
   - Mọi mục BLOCKING đã `RESOLVED` → `Resolved`.
 - **Ai chạy skill này**: không có agent riêng. Main assistant nạp skill trực tiếp (do `orchestrator-agent` chọn `spec-review` hoặc user gọi `/flow-spec-review`). `ba-analyst` KHÔNG tự thực hiện phản biện kỹ thuật; nó chỉ bàn giao sang đây.
 - **Thứ tự bắt buộc trong Nhánh 1**: `flow-requirements-elicitation` → `flow-spec-review` (nếu rơi vào dấu hiệu ở bảng Adaptive Scope) → `ops-solution-design` → `plan-agent`.
@@ -81,9 +83,9 @@ Nạp file chi tiết [references/5-axes-audit-rubric.md](references/5-axes-audi
    - **Trục 5 (Triển khai & Bảo trì — *RFC / Design Doc Checklist*)**: Đánh giá **Alternatives Considered**, tách **Pure Formula Kernel** khỏi DB để test độc lập từng bước/công thức, xét **Feature Flag** & **Expand-and-Contract Migration**.
 3. **Bước 3 — Viết phân tích + Khối `Vấn đề cần làm rõ và thảo luận` vào cuối từng bước**:
    - Tuân thủ đúng template trong [references/step-output-template.md](references/step-output-template.md). Mọi giả định kỹ thuật chưa có nguồn xác thực phải gắn nhãn `[Cần xác nhận]`.
-4. **Bước 4 — Chốt Gate & Bàn giao**:
-   - Nếu còn mục `OPEN (BLOCKING)`: Dừng, yêu cầu BA/Dev/QC họp chốt đúng các câu hỏi mở trước khi thiết kế DB/code.
-   - Nếu mọi mục `BLOCKING` đã `RESOLVED`: Bàn giao các quyết định đã chốt sang `ops-solution-design` / `plan-agent`, và chuyển các mục `OPEN (NON-BLOCKING)` cần theo dõi dài hạn sang `flow-risk` (nếu cần).
+4. **Bước 4 — Chốt Gate, Interactive Surfacing & Bàn giao**:
+   - Nếu còn mục `OPEN (BLOCKING)`: Cập nhật `**Spec Review:** Has OPEN (BLOCKING)`, **surface trực tiếp toàn bộ câu hỏi `OPEN (BLOCKING)` (kèm phương án đề xuất) lên chat / `ask_question` ngay lập tức**, và DỪNG chờ user/BA/Dev/QC chốt trước khi thiết kế DB/plan/code.
+   - Nếu mọi mục `BLOCKING` đã `RESOLVED`: Cập nhật `**Spec Review:** Resolved`, bàn giao các quyết định đã chốt qua **Mechanical Clarification Gate** sang `ops-solution-design` / `plan-agent`, và chuyển các mục `OPEN (NON-BLOCKING)` cần theo dõi dài hạn sang `flow-risk` (nếu cần).
 
 ---
 
@@ -120,11 +122,11 @@ Nạp file chi tiết [references/5-axes-audit-rubric.md](references/5-axes-audi
 
 - Từng bước quy trình đều đã qua kiểm tra theo **Adaptive Scope Gate** và có mục **`### Vấn đề cần làm rõ và thảo luận`** đặt ngay cuối chính bước đó.
 - Mọi phân tích thuật toán/hiệu năng đều có **con số ước lượng cụ thể bằng ngôn ngữ dễ hiểu cho BA/QC** (không chỉ ghi Big-O trừu tượng).
-- Toàn bộ mục `OPEN (BLOCKING)` được liệt kê rõ người chịu trách nhiệm chốt (`[BA]`/`[Dev]`/`[QC]`) trước khi chuyển sang `ops-solution-design` hoặc `plan-agent`.
-- Dòng `**Spec Review:**` của phase trong requirement đã được cập nhật đúng (`Has OPEN (BLOCKING)` hoặc `Resolved`).
+- Toàn bộ mục `OPEN (BLOCKING)` được liệt kê rõ người chịu trách nhiệm chốt (`[BA]`/`[Dev]`/`[QC]`) VÀ đã được **surface trực tiếp cho user trong chat / qua `ask_question`** ngay lập tức (không chỉ ghi trong markdown) trước khi chuyển sang `ops-solution-design` hoặc `plan-agent`.
+- Dòng `**Spec Review:**` ở header và phase trong requirement đã được cập nhật đúng (`Has OPEN (BLOCKING)` hoặc `Resolved`).
 
 ## Next step
 
-- `**Spec Review:** Resolved` → bàn giao `ops-solution-design`, sau đó `plan-agent` (Intake Gate sẽ đọc dòng trạng thái).
-- `Has OPEN (BLOCKING)` → DỪNG; họp chốt các câu hỏi mở, chạy lại skill này ở Mode C để chuyển trạng thái.
+- `**Spec Review:** Resolved` → qua **Mechanical Clarification Gate** bàn giao `ops-solution-design`, sau đó `plan-agent` (Intake Gate sẽ đọc `**Clarification Rounds:**` và `**Spec Review:**`).
+- `Has OPEN (BLOCKING)` → DỪNG; surface trực tiếp câu hỏi `OPEN (BLOCKING)` trong chat / `ask_question` để user chốt ngay, sau đó chạy lại skill này ở Mode C để chuyển trạng thái.
 - Mục `OPEN (NON-BLOCKING)` cần theo dõi dài hạn → ghi `flow-risk`.

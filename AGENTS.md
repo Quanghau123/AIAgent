@@ -28,7 +28,9 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 
 ## Luật Không Được Bỏ Qua
 
-- **Quyền hạn thực thi tối đa (Full Execution Autonomy)**: Mọi thao tác công cụ đều được cấp quyền tự động thực hiện (`Allow All`), không hỏi quyền. Agent chỉ hỏi người dùng khi gặp nghiệp vụ mơ hồ hoặc quyết định kiến trúc then chốt.
+- **Quyền hạn thực thi tối đa (Full Execution Autonomy) & Chế độ Hỏi Trước (Interview-First Mode)**:
+  - **Sau khi Spec/Plan đã được duyệt (Implement/Test/Fix):** Mọi thao tác công cụ (`read`, `edit`, `build`, `test`, `CLI`) được cấp quyền tự động thực hiện (`Allow All`), không hỏi xin quyền lặp lại.
+  - **Trong giai đoạn BA Elicitation & Spec Review (và mọi điểm mờ nghiệp vụ):** Agent BẮT BUỘC vận hành ở **Interview-First Mode** — dừng lại hỏi và làm rõ trực tiếp với người dùng (qua `ask_question` hoặc chat) thay vì tự suy đoán rồi ghi file requirement/plan ngay. Không được bỏ qua **Mechanical Clarification Gate** trừ khi người dùng tường minh yêu cầu bypass (ví dụ: *"không cần hỏi, cứ làm"*).
 - **Ràng buộc chuyển giao nơ-ron (Neural Handoff Enforcement)**: Khi người dùng yêu cầu phân tích rủi ro hay soát lỗi hệ thống, Agent không được đọc file rồi trả lời chay. Bắt buộc phải chuyển giao và tuân thủ quy trình kiểm duyệt 5 chiều (`skills/aiagent-review` hoặc `ops-code-review-checklist`).
 - Không code task không-trivial khi chưa nạp rule/convention, hiểu requirement, phân tích impact và tìm pattern/code có sẵn.
 - Không quét toàn bộ `docs` hoặc `skills` mặc định; tìm theo TASK-ID, module, feature slug, endpoint, artifact hoặc artifact-group-slug.

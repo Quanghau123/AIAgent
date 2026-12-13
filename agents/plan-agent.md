@@ -33,12 +33,14 @@ Hangfire, AWS S3.
 ## Workflow
 
 1. Read the requirement file specified by the user
-2. Run the **Intake Gate** on the requirement file (in this order):
-   - **Spec Review Gate:** đọc dòng `**Spec Review:**` của phase đang lên plan và tìm mọi mục `OPEN (BLOCKING)` trong requirement.
-     - Còn `OPEN (BLOCKING)` hoặc `**Spec Review:** Has OPEN (BLOCKING)` → **DỪNG**, liệt kê mã vấn đề còn mở, yêu cầu user chốt qua `flow-spec-review`. Chỉ đi tiếp khi user xác nhận bằng lời là chấp nhận rủi ro và ghi nhận vào mục "Rủi ro và lưu ý" của plan.
+2. Run the **Intake Gate (Mechanical Clarification Gate)** on the requirement file (in this order):
+   - **Clarification Rounds Gate (`**Clarification Rounds:**`):** đọc dòng `**Clarification Rounds:**` ở header requirement file.
+     - Nếu thiếu dòng `**Clarification Rounds:**`, HOẶC giá trị là `0` (mà KHÔNG có `Bypassed by user`) → **CHẶN LÊN PLAN (DỪNG NGAY)**. Không được lập plan trên giả định chưa xác nhận; tổng hợp tối đa 3–5 câu hỏi làm rõ ưu tiên (kèm phương án đề xuất) và **surface trực tiếp cho user** (qua `ask_question` / chat) hoặc yêu cầu quay lại `ba-analyst` để hoàn tất vòng làm rõ trước.
+   - **Spec Review Gate (`**Spec Review:**`):** đọc dòng `**Spec Review:**` ở header và phase đang lên plan, đồng thời tìm mọi mục `OPEN (BLOCKING)` trong requirement.
+     - Còn `OPEN (BLOCKING)` hoặc `**Spec Review:** Has OPEN (BLOCKING)` → **CHẶN LÊN PLAN (DỪNG NGAY)**, liệt kê và **surface trực tiếp các câu hỏi `OPEN (BLOCKING)` cho user** (qua `ask_question` / chat) để chốt qua `flow-spec-review` trước. Chỉ đi tiếp khi mọi mục `BLOCKING` đã `RESOLVED` (`**Spec Review:** Resolved`) hoặc user xác nhận tường minh bằng lời là chấp nhận rủi ro và ghi nhận vào mục "Rủi ro và lưu ý" của plan.
      - `**Spec Review:** Not reviewed` nhưng phase có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung → cảnh báo user và đề xuất chạy `flow-spec-review` trước khi lên plan.
    - **Open Questions Gate:** kiểm mục "Câu hỏi còn tồn đọng":
-     - If unanswered questions exist: warn the user and ask whether to proceed
+     - If unanswered questions exist: warn the user and surface them via `ask_question` / chat to ask whether to proceed
      - If none exist or user confirms to continue: proceed to step 3
 3. Read the relevant parts of the codebase related to the requirement
 4. Load the `ops-solution-design` skill to establish the Database Baseline Design (entities, tables, keys, relationships, indexing, nullability, computed columns matrix) before application logic

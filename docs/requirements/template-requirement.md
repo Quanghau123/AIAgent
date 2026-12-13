@@ -15,8 +15,12 @@ docs/requirements/<artifact-group-slug>-requirement.md
 **Artifact group slug:** <artifact-group-slug>.  
 **Tác giả:** <BA Agent>.  
 **Trạng thái:** Draft | Reviewed | Approved | Updated.  
+**Clarification Rounds:** <n> | Bypassed by user  
+**Spec Review:** Not reviewed | Has OPEN (BLOCKING) | Resolved  
 **Nguồn yêu cầu:** <ticket/link/user request/meeting note nếu có>.  
 **Module/Area liên quan:** <Module/Feature/Business area>.
+
+> **Mechanical Clarification Gate:** `**Clarification Rounds:**` phải `>= 1` (số vòng hỏi-đáp thực tế với user) hoặc `Bypassed by user` nếu user tường minh bỏ qua bước hỏi làm rõ; giá trị `0` (không bypass) hoặc `**Spec Review:** Has OPEN (BLOCKING)` sẽ bị `orchestrator-agent` và `plan-agent` chặn lên plan.
 
 ---
 
