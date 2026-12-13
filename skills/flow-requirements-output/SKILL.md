@@ -49,7 +49,7 @@ Derive the slug from the feature name confirmed during elicitation. Keep it shor
   - Update `## 1. Business Context > Phạm vi` if scope is being expanded:
     - Remove the old "ngoài scope" line for this feature.
     - Add new "ngoài scope" items if any remain.
-  - Append the new `## Phase [N]` section at the bottom of the file (before "Câu hỏi còn tồn đọng").
+  - Append the new `## Phase [N]` section at the bottom of the file (before "Câu hỏi còn tồn đọng") — BẮT BUỘC khai báo riêng **per-phase metadata** `**Clarification Rounds:** <n> | Bypassed by user` (tính riêng cho phase mới này, KHÔNG kế thừa số vòng của Phase 1) và `**Spec Review:** Not reviewed`.
   - Append new Business Rules to `## Business Rules` — see rules below.
   - Do NOT recreate or rewrite existing sections.
 
@@ -84,9 +84,10 @@ Do not proceed to planning or implementation. The file is the final output of th
 **Clarification Rounds:** <n> | Bypassed by user
 **Spec Review:** Not reviewed | Has OPEN (BLOCKING) | Resolved
 
-> **Mechanical Clarification Gate Metadata:**
-> - `**Clarification Rounds:**` ghi số nguyên `>= 1` (số vòng hỏi-đáp thực tế với user) hoặc `Bypassed by user` (khi user tường minh yêu cầu bỏ qua bước làm rõ). Nếu giá trị là `0` (không có `Bypassed by user`) hoặc thiếu dòng này, `orchestrator-agent` và `plan-agent` BẮT BUỘC CHẶN lên plan và đưa câu hỏi làm rõ ra cho user trước.
-> - `**Spec Review:**` nhận một trong ba giá trị `Not reviewed` | `Has OPEN (BLOCKING)` | `Resolved`. BA luôn ghi `Not reviewed` khi tạo mới; chỉ `flow-spec-review` cập nhật sang `Has OPEN (BLOCKING)` hoặc `Resolved`.
+> **Mechanical Clarification Gate Metadata (Per-Phase Source of Truth):**
+> - Header trên ghi trạng thái tổng hợp gần nhất, còn **mỗi `## Phase [N]` BẮT BUỘC khai báo riêng `**Clarification Rounds:**` và `**Spec Review:**` cho chính phase đó** (tương tự nhau, tránh Phase 2+ lách cổng bằng giá trị của Phase 1).
+> - `**Clarification Rounds:**` ghi số nguyên `>= 1` (số vòng hỏi-đáp thực tế với user cho phase mục tiêu) hoặc `Bypassed by user` (khi user tường minh yêu cầu bỏ qua bước làm rõ). Nếu target phase thiếu dòng này hoặc có giá trị `0` (không có `Bypassed by user`), `orchestrator-agent` và `plan-agent` BẮT BUỘC CHẶN lên plan và đưa câu hỏi làm rõ ra cho user trước.
+> - `**Spec Review:**` nhận một trong ba giá trị `Not reviewed` | `Has OPEN (BLOCKING)` | `Resolved`. BA luôn ghi `Not reviewed` khi tạo mới; chỉ `flow-spec-review` cập nhật sang `Has OPEN (BLOCKING)` hoặc `Resolved` sau khi user chốt.
 
 ---
 
@@ -125,9 +126,10 @@ Do not proceed to planning or implementation. The file is the final output of th
 ## Phase 1 — [Tên Phase]
 
 **Status:** Draft
+**Clarification Rounds:** <n> | Bypassed by user
 **Spec Review:** Not reviewed
 
-> `Spec Review` nhận một trong ba giá trị: `Not reviewed` · `Has OPEN (BLOCKING)` · `Resolved`. Chỉ `flow-spec-review` được đổi giá trị này; BA luôn ghi `Not reviewed` khi tạo mới. `plan-agent` đọc dòng này ở Intake Gate.
+> Mỗi `## Phase [N]` BẮT BUỘC có dòng `**Clarification Rounds:**` riêng cho chính phase đó (`>= 1` hoặc `Bypassed by user`; Continuation Task Phase 2+ KHÔNG được kế thừa giá trị Phase 1). `Spec Review` nhận một trong ba giá trị: `Not reviewed` · `Has OPEN (BLOCKING)` · `Resolved`; chỉ `flow-spec-review` được đổi giá trị này và BA luôn ghi `Not reviewed` khi tạo mới. `orchestrator-agent` và `plan-agent` kiểm cả hai dòng này của **target phase** ở Intake Gate.
 
 ### Description
 

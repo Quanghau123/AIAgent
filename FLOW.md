@@ -115,7 +115,8 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
    Tại Stage 1 (Discovery & Requirements), hệ thống vận hành ở **Interview-First Mode** (Full Execution Autonomy chỉ áp dụng SAU KHI Spec/Plan đã được duyệt):
    - `flow-requirements-elicitation` / `ba-analyst` $\leftrightarrow$ `User (ask_question / chat)`: Turn 1 cấm ghi file requirement ngay (trừ khi user tường minh bypass), trả về tối đa 3–5 câu hỏi ưu tiên kèm lựa chọn đề xuất để user xác nhận.
    - `flow-spec-review`: Mọi mục `OPEN (BLOCKING)` phải được **surface trực tiếp** cho user qua `ask_question` / chat ngay lập tức (không chỉ ghi vào markdown).
-   - **Mechanical Clarification Gate**: `orchestrator-agent` và `plan-agent` chặn lên plan nếu `**Clarification Rounds:**` bằng `0` (không có `Bypassed by user`) hoặc `**Spec Review:** Has OPEN (BLOCKING)`, buộc đưa câu hỏi làm rõ ra cho user trước khi bàn giao sang `ops-solution-design` $\rightarrow$ `plan-agent`.
+   - **Mechanical Clarification Gate**: `orchestrator-agent` và `plan-agent` chặn lên plan nếu `**Clarification Rounds:**` của **target phase (`## Phase [N]`)** bằng `0` (không có `Bypassed by user`) hoặc thiếu (không dùng giá trị Phase 1 cho Phase 2+), hoặc `**Spec Review:** Has OPEN (BLOCKING)`, buộc đưa câu hỏi làm rõ ra cho user trước khi bàn giao sang `ops-solution-design` $\rightarrow$ `plan-agent`.
+   - **Branch 2 (Delta) Ambiguity Check**: Sau `Blast Radius Scan`, nếu edge case, validation rule hoặc tác động nghiệp vụ còn mờ, BẮT BUỘC dừng làm rõ với user qua `ask_question` / chat trước khi chốt `Delta Spec` / `Mini Plan`.
 2. **Shift-Left Invariant Probing (Thăm Dò Bất Biến Nghiệp Vụ Sớm)**: 
    Trước khi bất kỳ dòng code nào được viết, `Gate 1` kích hoạt Bộ Lọc 6 Chiều và đo đạc Call Chain qua LSP để khóa cứng các điều kiện biên. Nếu phát hiện điểm mờ nghiệp vụ, **Ambiguity Gate** của `Gate 1` đồng bộ trực tiếp với **Clarification & Ambiguity Synapse**: dừng lại và surface câu hỏi trực tiếp tới user qua `ask_question` / chat thay vì tự suy đoán.
 3. **Adaptive Latency Reflex / Tiered Throttle Gate (Phản Xạ Thích Ứng Phân Tầng)**:
@@ -150,10 +151,11 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 - **Tài liệu đọc**: Module hiện có, skill kỹ thuật liên quan, `docs/old_flows/*` (nếu cần trace).
 - **Vòng đời thực thi**:
   1. *Blast Radius Scan*: Dùng Grep/LSP quét vùng chạm và các bên gọi (callers) của module hiện có.
-  2. *Delta Spec*: Chỉ ghi nhận phần thay đổi (Trước đây $\rightarrow$ Bây giờ) và các bất biến cần giữ nguyên.
-  3. *Mini Plan*: Kế hoạch ngắn gọn 1-2 bước thực thi.
-  4. *Implement & Regression Verify*: Cập nhật code, bổ sung unit test cho case mới, kiểm tra hồi quy test cũ.
-  5. *Sync Delivery*: Cập nhật nhẹ `docs/new_flows` và `docs/report`. Không viết tài liệu cồng kềnh.
+  2. *Ambiguity Check / Clarification Gate (Interview-First)*: Ngay sau `Blast Radius Scan`, nếu edge case, validation rule hoặc tác động nghiệp vụ còn mờ, BẮT BUỘC dừng lại và làm rõ trực tiếp với user qua `ask_question` hoặc chat (tối đa 3–5 câu hỏi ưu tiên kèm lựa chọn đề xuất) trước khi chốt `Delta Spec` / `Mini Plan`.
+  3. *Delta Spec*: Chỉ ghi nhận phần thay đổi (Trước đây $\rightarrow$ Bây giờ) và các bất biến cần giữ nguyên.
+  4. *Mini Plan*: Kế hoạch ngắn gọn 1-2 bước thực thi.
+  5. *Implement & Regression Verify*: Cập nhật code, bổ sung unit test cho case mới, kiểm tra hồi quy test cũ.
+  6. *Sync Delivery*: Cập nhật nhẹ `docs/new_flows` và `docs/report`. Không viết tài liệu cồng kềnh.
 
 ---
 

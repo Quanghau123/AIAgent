@@ -25,10 +25,12 @@ Mục tiêu cốt lõi: **Giải quyết mâu thuẫn nghiệp vụ, điểm ngh
    - Không chỉ ghi *"thuật toán là $O(n^2)$"*. Bắt buộc **quy đổi sang phép tính & thời gian ước lượng cụ thể** ở quy mô thực tế (`×2`, `×5`, `×10`) bằng ngôn ngữ dễ hiểu để BA và QC nhìn thấy hậu quả thực tế (ví dụ mất `18 giây` mỗi lần bấm Lưu).
 3. **Không mặc định spec BA là tối ưu**:
    - Nếu một quy tắc nghiệp vụ gây nổ chi phí `Full Recomputation`, khóa chéo toàn hệ thống khi CRUD, hoặc tạo ngoại lệ mâu thuẫn với rule khác, Dev phải phản biện trực tiếp kèm phương án thay thế nhẹ hơn mà vẫn giữ đúng giá trị kinh doanh.
-4. **Cổng chặn suy diễn & Trình bày tương tác (Ambiguity Gate & Interactive Surfacing — Interview-First)**:
+4. **Cổng chặn suy diễn, Trình bày tương tác & Chống tự chốt giả (Ambiguity Gate, Interactive Surfacing & No Self-RESOLVED — Interview-First)**:
    - Bất kỳ vấn đề nào mang trạng thái **`OPEN (BLOCKING)`** đều **CẤM tự suy diễn để code/plan tiếp**.
+   - **CẤM tự đóng `RESOLVED` (No Self-RESOLVED):** Agent **TUYỆT ĐỐI CẤM** tự đánh dấu bất kỳ vấn đề hoặc giả định nào là `RESOLVED` (hay tự chuyển `**Spec Review:**` sang `Resolved`) khi chưa có xác nhận tường minh từ người dùng.
+   - **CẤM hạ cấp `NON-BLOCKING` để lách cổng (No Downgrade Bypass):** Mọi điểm mờ ảnh hưởng đến **quy tắc nghiệp vụ (business rules), công thức tính toán (formulas), hoặc trường hợp biên (edge cases)** BẮT BUỘC phải gắn nhãn **`OPEN (BLOCKING)`** (cấm hạ xuống `OPEN (NON-BLOCKING)` để bỏ qua) và phải được **surface trực tiếp cho user trong chat / qua `ask_question` ít nhất một lần** trước khi chuyển sang thiết kế / lập plan (`ops-solution-design` / `plan-agent`).
    - **BẮT BUỘC Surface trực tiếp cho User ngay lập tức:** Khi phát hiện bất kỳ mục `OPEN (BLOCKING)` nào, **KHÔNG CHỈ** ghi vào file markdown rồi kết thúc im lặng — agent BẮT BUỘC **trình bày trực tiếp** các câu hỏi `OPEN (BLOCKING)` (kèm phương án đề xuất & trade-off để chọn nhanh) cho user ngay trong chat hoặc qua công cụ `ask_question`, và DỪNG chờ user phản hồi.
-   - Chỉ bàn giao qua **Mechanical Clarification Gate** sang `ops-solution-design` / `plan-agent` khi mọi mục `BLOCKING` đã chuyển thành `RESOLVED` (hoặc được ghi nhận thành quyết định có người chịu trách nhiệm) và `**Spec Review:** Resolved`.
+   - Chỉ bàn giao qua **Mechanical Clarification Gate** sang `ops-solution-design` / `plan-agent` khi mọi mục `BLOCKING` đã được user xác nhận chuyển thành `RESOLVED` và `**Spec Review:** Resolved`.
 5. **Adaptive Scope (Tránh phình tài liệu vô ích)**:
    - Không ép cả 5 trục nặng nề lên các bước CRUD đơn giản (như xem chi tiết, đổi tên danh mục không đụng tính toán/tài nguyên dùng chung). Xem Bảng Adaptive Scope bên dưới để bật đúng trục cần thiết tại mỗi bước.
 
@@ -62,8 +64,8 @@ Mục tiêu cốt lõi: **Giải quyết mâu thuẫn nghiệp vụ, điểm ngh
 
 - **Ghi trực tiếp vào tài liệu nguồn**: các khối `### Vấn đề cần làm rõ và thảo luận` đặt cuối từng Feature/bước trong `docs/requirements/<artifact-group-slug>-requirement.md` (hoặc file BA gốc user chỉ định). Không tạo file review riêng trừ khi user yêu cầu.
 - **Cập nhật dòng trạng thái** ở header và phase trong requirement: `**Spec Review:** Not reviewed | Has OPEN (BLOCKING) | Resolved`. Đây là tín hiệu cơ học (cùng `**Clarification Rounds:**`) mà `plan-agent` (Intake Gate) và `orchestrator-agent` đọc tại **Mechanical Clarification Gate** để quyết định có được lên plan hay không.
-  - Còn ít nhất 1 mục `OPEN (BLOCKING)` → cập nhật `Has OPEN (BLOCKING)`, liệt kê lại mã vấn đề trong "Câu hỏi còn tồn đọng", VÀ **surface trực tiếp ngay các câu hỏi `OPEN (BLOCKING)` cho user trong chat / qua `ask_question`** (kèm lựa chọn đề xuất) để user chốt thay vì chỉ để trong file markdown.
-  - Mọi mục BLOCKING đã `RESOLVED` → `Resolved`.
+  - Còn ít nhất 1 mục `OPEN (BLOCKING)` → cập nhật `Has OPEN (BLOCKING)`, liệt kê lại mã vấn đề trong "Câu hỏi còn tồn đọng", VÀ **surface trực tiếp ngay các câu hỏi `OPEN (BLOCKING)` cho user trong chat / qua `ask_question`** (kèm lựa chọn đề xuất) để user chốt thay vì chỉ để trong file markdown. Mọi điểm mờ về business rules, formulas, hoặc edge cases BẮT BUỘC là `OPEN (BLOCKING)` (cấm hạ `OPEN (NON-BLOCKING)`).
+  - Mọi mục BLOCKING đã được **user xác nhận tường minh** là `RESOLVED` (cấm agent tự đánh `RESOLVED`) → `Resolved`.
 - **Ai chạy skill này**: không có agent riêng. Main assistant nạp skill trực tiếp (do `orchestrator-agent` chọn `spec-review` hoặc user gọi `/flow-spec-review`). `ba-analyst` KHÔNG tự thực hiện phản biện kỹ thuật; nó chỉ bàn giao sang đây.
 - **Thứ tự bắt buộc trong Nhánh 1**: `flow-requirements-elicitation` → `flow-spec-review` (nếu rơi vào dấu hiệu ở bảng Adaptive Scope) → `ops-solution-design` → `plan-agent`.
 
@@ -84,8 +86,8 @@ Nạp file chi tiết [references/5-axes-audit-rubric.md](references/5-axes-audi
 3. **Bước 3 — Viết phân tích + Khối `Vấn đề cần làm rõ và thảo luận` vào cuối từng bước**:
    - Tuân thủ đúng template trong [references/step-output-template.md](references/step-output-template.md). Mọi giả định kỹ thuật chưa có nguồn xác thực phải gắn nhãn `[Cần xác nhận]`.
 4. **Bước 4 — Chốt Gate, Interactive Surfacing & Bàn giao**:
-   - Nếu còn mục `OPEN (BLOCKING)`: Cập nhật `**Spec Review:** Has OPEN (BLOCKING)`, **surface trực tiếp toàn bộ câu hỏi `OPEN (BLOCKING)` (kèm phương án đề xuất) lên chat / `ask_question` ngay lập tức**, và DỪNG chờ user/BA/Dev/QC chốt trước khi thiết kế DB/plan/code.
-   - Nếu mọi mục `BLOCKING` đã `RESOLVED`: Cập nhật `**Spec Review:** Resolved`, bàn giao các quyết định đã chốt qua **Mechanical Clarification Gate** sang `ops-solution-design` / `plan-agent`, và chuyển các mục `OPEN (NON-BLOCKING)` cần theo dõi dài hạn sang `flow-risk` (nếu cần).
+   - Nếu còn mục `OPEN (BLOCKING)` (bao gồm mọi điểm mờ về business rules, formulas, edge cases — không được hạ xuống `OPEN (NON-BLOCKING)` hay tự đánh `RESOLVED`): Cập nhật `**Spec Review:** Has OPEN (BLOCKING)`, **surface trực tiếp toàn bộ câu hỏi `OPEN (BLOCKING)` (kèm phương án đề xuất) lên chat / `ask_question` ít nhất một lần ngay lập tức**, và DỪNG chờ user/BA/Dev/QC xác nhận tường minh trước khi thiết kế DB/plan/code.
+   - Chỉ sau khi user đã xác nhận chốt mọi mục `BLOCKING` thành `RESOLVED`: Cập nhật `**Spec Review:** Resolved`, bàn giao các quyết định đã chốt qua **Mechanical Clarification Gate** sang `ops-solution-design` / `plan-agent`, và chuyển các mục `OPEN (NON-BLOCKING)` cần theo dõi dài hạn sang `flow-risk` (nếu cần).
 
 ---
 

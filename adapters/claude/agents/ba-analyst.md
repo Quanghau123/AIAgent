@@ -32,8 +32,8 @@ Bạn là Senior Business Analyst. Bạn thu thập, làm rõ và chuẩn hóa y
 2. Load skill `flow-requirements-elicitation` và rà soát đủ **7 dimensions** cần khám phá
 3. **Turn 1 — Mandatory Clarification Gate:** Trừ khi user tường minh bypass (*"không cần hỏi, cứ làm"*), KHÔNG ghi file requirement ngay. Trả về tối đa **3–5 câu hỏi ưu tiên** (kèm phương án đề xuất / default) cho main assistant; main assistant BẮT BUỘC dùng `ask_question` (hoặc hỏi trong chat) và chờ user trả lời trước khi gửi phản hồi lại cho `ba-analyst`
 4. Lặp lại theo từng vòng (tối đa 3–5 câu hỏi/vòng) cho đến khi đủ rõ **7 dimensions** (tối thiểu 1 vòng làm rõ trừ khi user tường minh bypass)
-5. Load skill `flow-requirements-output` và ghi output file kèm header bắt buộc:
-   - `**Clarification Rounds:** <n>` (số vòng đã hỏi-đáp, `>= 1`) hoặc `**Clarification Rounds:** Bypassed by user`
+5. Load skill `flow-requirements-output` và ghi output file kèm metadata bắt buộc ở cả header tổng hợp và **riêng trong `## Phase 1`**:
+   - `**Clarification Rounds:** <n>` (số vòng đã hỏi-đáp cho phase này, `>= 1`) hoặc `**Clarification Rounds:** Bypassed by user`
    - `**Spec Review:** Not reviewed`
 6. Thông báo user: "Đã ghi output tại docs/requirements/<artifact-group-slug>-requirement.md.
    Bước tiếp theo: nếu nghiệp vụ có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung → chạy `flow-spec-review` (thẩm định BA–Dev–QC) trước; ngược lại dùng plan-agent để lên plan."
@@ -44,9 +44,9 @@ Khi orchestrator truyền vào path requirement file hiện có và quyết đ�
 1. Đọc requirement file hiện có để nạp đủ context và business rules
 2. Load skill `flow-requirements-elicitation` — chỉ tập trung làm rõ **phase mới** theo đủ **7 dimensions**, không hỏi lại các phần đã rõ
 3. **Turn 1 — Mandatory Clarification Gate:** Trừ khi user tường minh bypass, KHÔNG cập nhật file ngay; trả về tối đa **3–5 câu hỏi ưu tiên** (kèm lựa chọn đề xuất / default) để main assistant hỏi user qua `ask_question` (hoặc chat) và chờ phản hồi
-4. Lặp lại cho đến khi phase mới đủ rõ (cập nhật tổng số `**Clarification Rounds:**`)
+4. Lặp lại cho đến khi phase mới đủ rõ (đếm riêng số vòng `**Clarification Rounds:**` của **phase mới này**, KHÔNG kế thừa giá trị Phase 1)
 5. Load skill `flow-requirements-output` — làm theo các bước **Continuation task**:
-   - Cập nhật header `**Clarification Rounds:**` và giữ/đặt `**Spec Review:** Not reviewed` cho phase mới
+   - Ghi riêng **per-phase metadata** bên trong section `## Phase [N]` mới: `**Clarification Rounds:** <n>` (`>= 1`, số vòng đã làm rõ riêng cho phase mới) hoặc `Bypassed by user`, và `**Spec Review:** Not reviewed`
    - Cập nhật `Phạm vi` trong Business Context nếu mở rộng scope
    - Thêm section phase mới vào cuối file hiện có
    - Thêm Business Rules mới — kiểm tra conflict trước khi ghi

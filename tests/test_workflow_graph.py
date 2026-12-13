@@ -239,6 +239,67 @@ class WorkflowGraphTests(unittest.TestCase):
             self.assertIn("Has OPEN (BLOCKING)", text, relative)
             self.assertIn("ask_question", text, relative)
 
+    def test_per_phase_clarification_rounds_prevents_continuation_bypass(self) -> None:
+        for relative in (
+            "skills/flow-requirements-output/SKILL.md",
+            "docs/requirements/template-requirement.md",
+        ):
+            text = read(relative)
+            self.assertIn("## Phase 1", text, relative)
+            phase1_section = text.split("## Phase 1", 1)[1]
+            self.assertIn(
+                "**Clarification Rounds:** <n> | Bypassed by user",
+                phase1_section,
+                f"Phase 1 section in {relative} must declare per-phase Clarification Rounds",
+            )
+            self.assertIn("target phase", text, relative)
+
+        for relative in (
+            "agents/ba-analyst.md",
+            "adapters/claude/agents/ba-analyst.md",
+        ):
+            text = read(relative)
+            self.assertIn("per-phase metadata", text, relative)
+            self.assertIn("KHÔNG kế thừa", text, relative)
+
+        for relative in (
+            "agents/plan-agent.md",
+            "adapters/claude/agents/plan-agent.md",
+            "agents/orchestrator-agent.md",
+            "adapters/claude/agents/orchestrator-agent.md",
+        ):
+            text = read(relative)
+            self.assertIn("target phase (`## Phase [N]`)", text, relative)
+            self.assertIn("Phase 2+", text, relative)
+
+    def test_branch2_delta_requires_ambiguity_check_after_blast_radius_scan(self) -> None:
+        for relative in ("FLOW.md", "WORKFLOW.md", "rules/skills-routing.md", "skills/aiagent-flow/SKILL.md"):
+            text = read(relative)
+            self.assertIn("Blast Radius Scan", text, relative)
+            self.assertIn("Ambiguity Check / Clarification", text, relative)
+            self.assertIn("Delta Spec", text, relative)
+            self.assertIn("Mini Plan", text, relative)
+            self.assertIn("ask_question", text, relative)
+
+    def test_spec_review_forbids_self_resolved_and_non_blocking_bypass(self) -> None:
+        spec_review = read("skills/flow-spec-review/SKILL.md")
+        self.assertIn("No Self-RESOLVED", spec_review)
+        self.assertIn("No Downgrade Bypass", spec_review)
+        self.assertIn("OPEN (NON-BLOCKING)", spec_review)
+        self.assertIn("business rules", spec_review)
+        self.assertIn("formulas", spec_review)
+        self.assertIn("edge cases", spec_review)
+        self.assertIn("ít nhất một lần", spec_review)
+
+        for relative in (
+            "agents/orchestrator-agent.md",
+            "adapters/claude/agents/orchestrator-agent.md",
+        ):
+            text = read(relative)
+            self.assertIn("OPEN (NON-BLOCKING)", text, relative)
+            self.assertIn("tự đánh dấu `RESOLVED`", text, relative)
+            self.assertIn("ít nhất một lần", text, relative)
+
 
 if __name__ == "__main__":
     unittest.main()

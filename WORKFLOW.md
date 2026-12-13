@@ -33,8 +33,8 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
    Còn OPEN (BLOCKING) → DỪNG (bỏ qua nếu nghiệp vụ đơn giản: Adaptive Scope).
       │
       ▼
-3. Mechanical Clarification Gate: Kiểm header requirement (**Clarification Rounds:** >= 1 hoặc Bypassed by user,
-   **Spec Review:** != Has OPEN (BLOCKING)). Thiếu hoặc bằng 0 không bypass → CHẶN lên plan, hỏi user trước.
+3. Mechanical Clarification Gate: Kiểm per-phase metadata của target phase ## Phase [N] (**Clarification Rounds:** >= 1 hoặc Bypassed by user,
+   **Spec Review:** != Has OPEN (BLOCKING); không dùng giá trị Phase 1 cho Phase 2+). Thiếu hoặc bằng 0 không bypass → CHẶN lên plan, hỏi user trước.
       │
       ▼
 4. Solution Design (ADR): Chọn pattern (Outbox, Cache, Lock) và lập ma trận trade-off (ops-solution-design).
@@ -69,16 +69,20 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 1. Blast Radius Scan: Quét LSP/Grep tìm tất cả các vị trí đang gọi module hiện tại.
       │
       ▼
-2. Delta Spec: Chỉ mô tả phần thay đổi (Trước đây -> Bây giờ) và các bất biến cần giữ.
+2. Ambiguity Check / Clarification Gate (Interview-First): Ngay sau Blast Radius Scan, nếu edge cases, validation rules
+   hoặc tác động nghiệp vụ còn mờ, BẮT BUỘC dừng hỏi rõ user qua ask_question / chat trước khi chốt Delta Spec / Mini Plan.
       │
       ▼
-3. Mini Plan: Kế hoạch nhanh gồm 1-2 bước thực thi cụ thể.
+3. Delta Spec: Chỉ mô tả phần thay đổi (Trước đây -> Bây giờ) và các bất biến cần giữ.
       │
       ▼
-4. Implement & Regression Test: Gate 1 (aiagent-test-crafting) trước khi sửa; sửa code, thêm unit test cho case mới, chạy lại test cũ; Gate 2 trước khi báo hoàn tất.
+4. Mini Plan: Kế hoạch nhanh gồm 1-2 bước thực thi cụ thể.
       │
       ▼
-5. Sync Report: Cập nhật ngắn gọn docs/new_flows và docs/report.
+5. Implement & Regression Test: Gate 1 (aiagent-test-crafting) trước khi sửa; sửa code, thêm unit test cho case mới, chạy lại test cũ; Gate 2 trước khi báo hoàn tất.
+      │
+      ▼
+6. Sync Report: Cập nhật ngắn gọn docs/new_flows và docs/report.
 ```
 
 ---

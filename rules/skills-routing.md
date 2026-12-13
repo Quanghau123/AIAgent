@@ -80,8 +80,8 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 ```
 
 1. **Từ Khảo sát sang Kế hoạch (Clarification & Ambiguity Synapse $\rightarrow$ Plan)**:
-   - `ops-project-discovery` khảo sát kiến trúc (nạp `.aiagent/custom/` nếu có) $\rightarrow$ bàn giao `flow-requirements-elicitation` / `ba-analyst` ở **Interview-First Mode** (shard nếu BA doc > 250 dòng/12KB; Turn 1 hỏi 3–5 câu ưu tiên qua `ask_question`/chat, không ghi file ngay trừ khi user bypass).
-   - `flow-requirements-elicitation` chốt đủ 7 dimensions $\rightarrow$ `flow-spec-review` thẩm định 5 trục và **surface trực tiếp `OPEN (BLOCKING)` cho user** $\rightarrow$ **Mechanical Clarification Gate** (`Clarification Rounds >= 1` hoặc `Bypassed by user`, không còn `Has OPEN (BLOCKING)`) $\rightarrow$ `ops-solution-design` $\rightarrow$ `plan-agent` (`flow-task-breakdown` + `flow-plan-output`).
+   - `ops-project-discovery` khảo sát kiến trúc (nạp `.aiagent/custom/` nếu có) $\rightarrow$ `flow-requirements-elicitation` / `ba-analyst` ở **Interview-First Mode** (shard nếu BA doc > 250 dòng/12KB; Turn 1 hỏi 3–5 câu ưu tiên qua `ask_question`/chat, cấm ghi file ngay trừ khi bypass). Với **Nhánh 2 (Delta)**: sau `Blast Radius Scan`, chạy **Ambiguity Check / Clarification** qua `ask_question`/chat nếu edge case, validation rule hoặc business impact còn mờ trước khi chốt `Delta Spec` / `Mini Plan`.
+   - `flow-requirements-elicitation` chốt 7 dimensions $\rightarrow$ `flow-spec-review` thẩm định 5 trục, **surface `OPEN (BLOCKING)` cho user** (cấm tự `RESOLVED` hoặc hạ `NON-BLOCKING`) $\rightarrow$ **Mechanical Clarification Gate** (kiểm per-phase `Clarification Rounds >= 1` hoặc `Bypassed by user`, không còn `Has OPEN (BLOCKING)`) $\rightarrow$ `ops-solution-design` $\rightarrow$ `plan-agent` (`flow-task-breakdown` + `flow-plan-output`).
 2. **Từ Kế hoạch sang Thi công (Plan $\rightarrow$ Code Layers)**:
    - Phase 1 (Schema & DB): `code-module-structure` $\rightarrow$ `code-ef-core` $\rightarrow$ `code-repository`.
    - Phase 2 (Hạ tầng & Đồng thời): `ops-facade-reuse` kết nối với `code-concurrency-patterns`, `infra-redis`, `infra-cache`, `infra-background-jobs`.
