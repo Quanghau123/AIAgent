@@ -20,8 +20,9 @@ Quy trình có cấu trúc để làm rõ yêu cầu theo phong cách Senior BA 
 - KHÔNG BAO GIỜ đề xuất giải pháp kỹ thuật, database schema, hoặc API design
 - KHÔNG BAO GIỜ đề cập chi tiết implementation dưới bất kỳ hình thức nào
 - Mọi giả định đều phải được xác nhận — không tự suy đoán
-- Chỉ kết luận khi đủ rõ 6 dimensions cần khám phá
-- Tối đa 3 câu hỏi mỗi vòng — không “đổ” tất cả câu hỏi một lần
+- Chỉ kết luận khi đủ rõ 7 dimensions cần khám phá
+- **Interview-First Mode & Mandatory Clarification Gate:** Turn 1 TUYỆT ĐỐI KHÔNG tự ghi file `docs/requirements/...` ngay lập tức (trừ khi user tường minh bypass, ví dụ: *"không cần hỏi, cứ làm"*). Luôn ưu tiên hỏi trước khi giả định.
+- Tối đa 3–5 câu hỏi ưu tiên mỗi vòng (kèm lựa chọn đề xuất / giá trị mặc định) — không “đổ” tất cả câu hỏi một lần
 - **Always communicate with the user in Vietnamese** — all questions, confirmations, and notifications must be written in Vietnamese
 
 ---
@@ -97,6 +98,21 @@ Always start at Layer 1. Do not jump straight to Layer 4–5.
 
 ---
 
+## Mandatory Clarification Gate (Interview-First Mode)
+
+Để cắt đứt thói quen tự suy diễn rồi ghi spec khi nghiệp vụ còn mờ, `flow-requirements-elicitation` / `ba-analyst` bắt buộc tuân thủ cổng làm rõ sau:
+
+1. **Cấm ghi file ở Turn 1 (No Turn-1 Write):**
+   - Ở lượt đầu tiên (Turn 1), `ba-analyst` / `flow-requirements-elicitation` **KHÔNG ĐƯỢC** ghi `docs/requirements/<artifact-group-slug>-requirement.md` ngay lập tức.
+   - **Ngoại lệ duy nhất (Explicit User Bypass):** Chỉ được bỏ qua vòng hỏi nếu user tường minh chỉ thị bỏ qua trong yêu cầu (ví dụ: *"không cần hỏi, cứ làm"*, *"skip clarification"*, *"tự chốt giả định"*). Khi đó, BẮT BUỘC ghi rõ `**Clarification Rounds:** Bypassed by user` ở header file requirement và liệt kê mọi giả định vào mục "Câu hỏi còn tồn đọng".
+2. **Định dạng trả về ở Turn 1 (3–5 Prioritized Questions with Defaults):**
+   - `ba-analyst` rà soát đủ **7 Exploration Dimensions**, lọc ra tối đa **3–5 câu hỏi làm rõ theo thứ tự ưu tiên cao nhất** (mỗi câu đi kèm **lựa chọn đề xuất / giá trị mặc định** để user chốt nhanh) và trả về cho main assistant.
+3. **Giao thức Handoff của Main Assistant (`ask_question` / chat):**
+   - Main assistant BẮT BUỘC trình bày các câu hỏi này trực tiếp cho user bằng công cụ `ask_question` (hoặc hỏi trực tiếp trong chat nếu môi trường không có `ask_question`) và **DỪNG CHỜ user trả lời**.
+   - Sau khi có phản hồi của user, main assistant chuyển nguyên câu trả lời lại cho `ba-analyst` để tiếp tục vòng hỏi kế tiếp (nếu vẫn còn dimension mờ) hoặc chốt và ghi file requirement qua `flow-requirements-output` với `**Clarification Rounds:** <n>` (`n >= 1`).
+
+---
+
 ## Step-by-Step Process
 
 ### Step 1 — Read the raw requirement
@@ -105,27 +121,31 @@ Internally identify:
 - Who is the primary actor?
 - What is the action?
 - What is the business value?
-- Which of the 6 dimensions are already clear vs still unclear?
+- Which of the 7 dimensions are already clear vs still unclear?
+- Did the user explicitly bypass clarification (e.g., *"không cần hỏi, cứ làm"*)? If NO, enter Turn 1 Clarification Gate (do NOT write output file yet).
 
-### Step 2 — Ask 2–3 Layer 1–2 questions
+### Step 2 — Ask 3–5 prioritized Layer 1–2 questions (with proposed choices/defaults)
 
-- Do not ask everything at once
-- Prioritize questions that unblock the most information
+- Do not ask everything at once; limit to 3–5 highest-leverage questions per round
+- Provide concrete proposed choices / sensible defaults for each question so the user can answer quickly
+- Return questions to the main assistant so it surfaces them via `ask_question` (or chat) and waits for the user's reply
 
-### Step 3 — Receive answers, update 6 dimensions internally
+### Step 3 — Receive answers, update 7 dimensions internally
 
-- Which dimensions are now clear?
+- Which of the 7 dimensions are now clear?
 - Which are still unclear?
-- If still unclear → continue with Layer 3–4 questions
+- Increment the completed clarification round count (`Clarification Rounds`)
+- If still unclear → continue with Layer 3–4 questions (3–5 max per round)
 
-### Step 4 — Repeat until all 6 dimensions are clear
+### Step 4 — Repeat until all 7 dimensions are clear
 
-- Typically 2–4 rounds of questions is sufficient
+- Typically 1–4 rounds of questions is sufficient (minimum 1 completed round unless explicitly bypassed by user)
 - If after 5 rounds something is still unclear → log it as an "Open Question" and proceed to writing output
 
 ### Step 5 — Write output file and notify user
 
 - Use the format from `skills/flow-requirements-output/SKILL.md`
+- Record header metadata accurately: `**Clarification Rounds:** <n>` (or `Bypassed by user`) and `**Spec Review:** Not reviewed`
 - Save to `docs/requirements/<artifact-group-slug>-requirement.md`
 - Notify user in Vietnamese: "Đã ghi output tại docs/requirements/<artifact-group-slug>-requirement.md"
 - STOP — do not proceed to planning or implementation
@@ -150,7 +170,8 @@ Internally identify:
 
 ## Common Mistakes to Avoid
 
-- Asking all questions at once — always limit to 3 per round
+- Asking all questions at once — always limit to 3–5 prioritized questions per round (with proposed choices/defaults)
+- Writing `docs/requirements/...` immediately on Turn 1 without user clarification or explicit user bypass
 - Jumping to Layer 4–5 before Layer 1–2 is clear
 - Accepting vague answers like "just make it work normally" without follow-up
 - Proposing a solution or mentioning a database table, API endpoint, or code pattern
@@ -182,8 +203,8 @@ Khi user đưa nguyên một file tài liệu BA dài, transcript họp, hoặc 
 ---
 
 ## Done when:
-- Đã khám phá đầy đủ 6 chiều yêu cầu và quy mô dữ liệu theo đúng 5 tầng câu hỏi.
-- File requirement hoàn chỉnh được lưu tại `docs/requirements/<artifact-group-slug>-requirement.md`.
+- Đã hoàn tất tối thiểu 1 vòng làm rõ với user (qua `ask_question` / chat) hoặc có chỉ thị `Bypassed by user` tường minh, và đã khám phá đầy đủ 7 chiều yêu cầu (7 dimensions) theo đúng 5 tầng câu hỏi.
+- File requirement hoàn chỉnh được lưu tại `docs/requirements/<artifact-group-slug>-requirement.md` kèm header `**Clarification Rounds:**` và `**Spec Review:**`.
 
 ## Next step:
 - Nếu requirement có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung: bàn giao `flow-spec-review` (Dev/QC phản biện kỹ thuật; skill này vẫn KHÔNG đề xuất kỹ thuật). Dòng `**Spec Review:**` trong requirement giữ `Not reviewed` cho đến khi skill đó chạy.

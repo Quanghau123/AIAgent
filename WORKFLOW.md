@@ -23,29 +23,37 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 [Nhận yêu cầu]
       │
       ▼
-1. BA Elicitation & Gap Check: Đọc tài liệu (shard tuần tự nếu > 250 dòng), chất vấn các điểm hở nghiệp vụ.
+1. BA Elicitation & Gap Check (Interview-First Mode — Clarification & Ambiguity Synapse):
+   - Đọc tài liệu (shard tuần tự nếu > 250 dòng), rà đủ 7 dimensions; Turn 1 của ba-analyst KHÔNG tự ghi file
+     (trừ khi user bypass), trả về 3-5 câu hỏi ưu tiên để main assistant hỏi user qua ask_question / chat.
       │
       ▼
 2. Cross-Functional Spec Review (flow-spec-review): BA–Dev–QC phản biện công thức/thuật toán/hiệu năng,
-   gắn mục "Vấn đề cần làm rõ và thảo luận" cuối từng bước. Còn OPEN (BLOCKING) → DỪNG (bỏ qua nếu nghiệp vụ đơn giản: Adaptive Scope).
+   gắn mục "Vấn đề cần làm rõ và thảo luận" cuối từng bước và surface trực tiếp OPEN (BLOCKING) lên chat / ask_question.
+   Còn OPEN (BLOCKING) → DỪNG (bỏ qua nếu nghiệp vụ đơn giản: Adaptive Scope).
       │
       ▼
-3. Solution Design (ADR): Chọn pattern (Outbox, Cache, Lock) và lập ma trận trade-off.
+3. Mechanical Clarification Gate: Kiểm per-phase metadata của target phase ## Phase [N] (**Clarification Rounds:** >= 1 hoặc Bypassed by user,
+   **Spec Review:** != Has OPEN (BLOCKING); không dùng giá trị Phase 1 cho Phase 2+). Thiếu hoặc bằng 0 không bypass → CHẶN lên plan, hỏi user trước.
       │
       ▼
-4. Database Design Baseline: Thiết kế bảng, quan hệ, khóa chính/ngoại, index và computed data.
+4. Solution Design (ADR): Chọn pattern (Outbox, Cache, Lock) và lập ma trận trade-off (ops-solution-design).
       │
       ▼
-5. Full Spec: Viết đặc tả yêu cầu tại docs/requirements/<slug>-requirement.md (kèm schema DB).
+5. Database Design Baseline: Thiết kế bảng, quan hệ, khóa chính/ngoại, index và computed data.
       │
       ▼
-6. Phased Plan & Gate: Chia nhỏ phase tại docs/plans/<slug>-plan.md (Phase 1 là DB, có Pre-Implementation Gate). DỪNG CHỜ USER DUYỆT.
+6. Full Spec: Đặc tả yêu cầu hoàn chỉnh tại docs/requirements/<slug>-requirement.md (kèm header Clarification Rounds & Spec Review).
       │
       ▼
-7. TDD / Implementation: Gate 1 (aiagent-test-crafting) trước khi code; viết code kèm 3-5 unit test (code-unit-test); Gate 2 trước khi báo hoàn tất.
+7. Phased Plan & Gate (plan-agent): Chia nhỏ phase tại docs/plans/<slug>-plan.md (Phase 1 là DB, có Pre-Implementation Gate). DỪNG CHỜ USER DUYỆT.
       │
       ▼
-8. Delivery Artifacts: Cập nhật docs/new_flows, docs/Test và docs/report (kèm Retrospective/Pitfalls nếu xong epic).
+8. TDD / Implementation (Full Execution Autonomy sau khi duyệt Plan): Gate 1 (aiagent-test-crafting, Ambiguity Gate đồng bộ Clarification Synapse)
+   trước khi code; viết code kèm 3-5 unit test (code-unit-test); Gate 2 trước khi báo hoàn tất.
+      │
+      ▼
+9. Delivery Artifacts: Cập nhật docs/new_flows, docs/Test và docs/report (kèm Retrospective/Pitfalls nếu xong epic).
 ```
 
 ---
@@ -61,16 +69,20 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 1. Blast Radius Scan: Quét LSP/Grep tìm tất cả các vị trí đang gọi module hiện tại.
       │
       ▼
-2. Delta Spec: Chỉ mô tả phần thay đổi (Trước đây -> Bây giờ) và các bất biến cần giữ.
+2. Ambiguity Check / Clarification Gate (Interview-First): Ngay sau Blast Radius Scan, nếu edge cases, validation rules
+   hoặc tác động nghiệp vụ còn mờ, BẮT BUỘC dừng hỏi rõ user qua ask_question / chat trước khi chốt Delta Spec / Mini Plan.
       │
       ▼
-3. Mini Plan: Kế hoạch nhanh gồm 1-2 bước thực thi cụ thể.
+3. Delta Spec: Chỉ mô tả phần thay đổi (Trước đây -> Bây giờ) và các bất biến cần giữ.
       │
       ▼
-4. Implement & Regression Test: Gate 1 (aiagent-test-crafting) trước khi sửa; sửa code, thêm unit test cho case mới, chạy lại test cũ; Gate 2 trước khi báo hoàn tất.
+4. Mini Plan: Kế hoạch nhanh gồm 1-2 bước thực thi cụ thể.
       │
       ▼
-5. Sync Report: Cập nhật ngắn gọn docs/new_flows và docs/report.
+5. Implement & Regression Test: Gate 1 (aiagent-test-crafting) trước khi sửa; sửa code, thêm unit test cho case mới, chạy lại test cũ; Gate 2 trước khi báo hoàn tất.
+      │
+      ▼
+6. Sync Report: Cập nhật ngắn gọn docs/new_flows và docs/report.
 ```
 
 ---

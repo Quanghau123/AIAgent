@@ -25,7 +25,7 @@ docs/plans/<artifact-group-slug>-plan.md
 
 Trước khi bất kỳ code nào được viết từ plan này, các điều kiện sau phải đáp ứng:
 
-1. **Requirement đã rõ:** có file `docs/requirements/<artifact-group-slug>-requirement.md` ở trạng thái `Approved` hoặc user confirm không cần requirement file.
+1. **Requirement đã rõ & Mechanical Clarification Gate:** có file `docs/requirements/<artifact-group-slug>-requirement.md` với `**Clarification Rounds:** >= 1` (hoặc `Bypassed by user`), trạng thái `Approved` hoặc user confirm không cần requirement file.
 2. **Spec Review Gate:** requirement không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (dòng `**Spec Review:** Resolved` hoặc user đã chấp nhận rủi ro bằng văn bản).
 3. **Brainstorm đã đóng:** (nếu có) không còn open question cản trở implement.
 4. **BA context đã nạp:** (nếu có business) agent đã đọc BA doc nhỏ đúng module/action và không còn ambiguity về slug.
@@ -36,7 +36,7 @@ Trước khi bất kỳ code nào được viết từ plan này, các điều k
 
 ## Checklist Gate
 
-- [ ] Requirement file có status Approved/Không cần
+- [ ] Requirement file đã qua Mechanical Clarification Gate (`Clarification Rounds >= 1` hoặc `Bypassed by user`) và có status Approved/Không cần
 - [ ] Không còn mục `OPEN (BLOCKING)` của `flow-spec-review`
 - [ ] BA context đã nạp và slug rõ ràng
 - [ ] Gate 1 (`aiagent-test-crafting`) đã chốt Blast Radius & test matrix

@@ -15,8 +15,12 @@ docs/requirements/<artifact-group-slug>-requirement.md
 **Artifact group slug:** <artifact-group-slug>.  
 **Tác giả:** <BA Agent>.  
 **Trạng thái:** Draft | Reviewed | Approved | Updated.  
+**Clarification Rounds:** <n> | Bypassed by user  
+**Spec Review:** Not reviewed | Has OPEN (BLOCKING) | Resolved  
 **Nguồn yêu cầu:** <ticket/link/user request/meeting note nếu có>.  
 **Module/Area liên quan:** <Module/Feature/Business area>.
+
+> **Mechanical Clarification Gate (Per-Phase):** Mọi `## Phase [N]` BẮT BUỘC khai báo riêng `**Clarification Rounds:**` (`>= 1` hoặc `Bypassed by user`) và `**Spec Review:**` cho chính phase đó; Phase 2+ (Continuation Task) KHÔNG được kế thừa `Clarification Rounds` ở header Phase 1. Nếu target phase thiếu dòng này, có giá trị `0` (không bypass), hoặc `**Spec Review:** Has OPEN (BLOCKING)`, `orchestrator-agent` và `plan-agent` sẽ chặn lên plan.
 
 ---
 
@@ -71,9 +75,10 @@ Feature này bổ sung <năng lực mới> để <kết quả mong muốn>.
 ## Phase 1 — `<Tên Phase>`
 
 **Status:** Draft
+**Clarification Rounds:** <n> | Bypassed by user
 **Spec Review:** Not reviewed
 
-> `Spec Review` nhận một trong ba giá trị: `Not reviewed` · `Has OPEN (BLOCKING)` · `Resolved`. Chỉ `flow-spec-review` được đổi giá trị này; BA luôn ghi `Not reviewed` khi tạo mới. `plan-agent` đọc dòng này ở Intake Gate.
+> Mỗi `## Phase [N]` BẮT BUỘC khai báo riêng `**Clarification Rounds:**` (`>= 1` hoặc `Bypassed by user`) và `**Spec Review:**` (`Not reviewed` · `Has OPEN (BLOCKING)` · `Resolved`). Chỉ `flow-spec-review` được đổi `Spec Review`; BA luôn ghi `Not reviewed` khi tạo mới. `orchestrator-agent` và `plan-agent` kiểm cả hai dòng này của **target phase** ở Intake Gate.
 
 ### Description
 

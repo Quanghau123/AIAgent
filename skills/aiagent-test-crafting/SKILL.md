@@ -21,7 +21,7 @@ Skill chuyên trách đóng vai trò **Nhạc trưởng thiết kế kiểm th�
 │ NHỊP 1: CỔNG ĐẦU (GATE 1 - PRE-CODE GATE) — "RÀO TRƯỚC LỖI & CHỐT NGHIỆP VỤ"          │
 │ 1. Blast Radius Scan (LSP / Call Chain: Ai gọi? DB? Queue? Cache?)                    │
 │ 2. Bộ Lọc Bắt Bệnh Nghiệp Vụ 6 Chiều (Invariants, State, Boundary, Limits, Saga)       │
-│ 3. Cổng Thảo Luận Nghiệp Vụ: Nêu các câu hỏi bỏ ngỏ, CHỐT với User/PO trước khi code!  │
+│ 3. Ambiguity Gate (đồng bộ Clarification Synapse): Surface câu hỏi qua ask_question/chat! │
 │ 4. Sinh Ma Trận Test Case (Unit + Integration + E2E Scenarios)                         │
 └───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │
@@ -86,9 +86,9 @@ Trước khi chạm vào 1 file/hàm:
 5. **Trục 5: Thất bại dở dang & Bù trừ (Saga Compensation & Partial Failure)**
    - Chuỗi xử lý gồm Bước 1 $\rightarrow$ Bước 2 $\rightarrow$ Bước 3.
    - Nếu Bước 3 bị lỗi hoặc timeout: Dữ liệu ở Bước 1 và Bước 2 có được Rollback sạch sẽ không, hay bị treo ở trạng thái dở dang (dirty state)?
-6. **Trục 6: Cổng phát hiện điểm mù & thảo luận trước (Pre-Code Ambiguity Gate)**
+6. **Trục 6: Cổng phát hiện điểm mù & thảo luận trước (Pre-Code Ambiguity Gate — đồng bộ Clarification & Ambiguity Synapse)**
    - Phát hiện các giả định ngầm mà tài liệu chưa nêu rõ.
-   - **QUY TẮC BẮT BUỘC:** Nếu phát hiện câu hỏi nghiệp vụ chưa có câu trả lời rõ ràng, **DỪNG LẠI NGAY LẬP TỨC** và thảo luận chốt phương án với User/PO trước khi bắt đầu code!
+   - **QUY TẮC BẮT BUỘC (Interview-First Alignment):** Nếu phát hiện câu hỏi nghiệp vụ chưa có câu trả lời rõ ràng, **DỪNG LẠI NGAY LẬP TỨC** và **surface trực tiếp** câu hỏi (kèm lựa chọn đề xuất) tới User/PO qua `ask_question` hoặc chat để chốt phương án trước khi bắt đầu code — đồng bộ cùng **Clarification & Ambiguity Synapse** ở Stage 1!
 
 ### Bước 1.3: Kỹ Thuật Sinh Ma Trận Test Case Chuẩn Hóa
 Áp dụng các kỹ thuật chính thống:

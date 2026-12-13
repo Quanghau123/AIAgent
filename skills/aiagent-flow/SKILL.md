@@ -17,17 +17,21 @@ Skill điều phối và định tuyến toàn trình theo cây quyết định 
 
 ### Bước 1 — Nạp bộ tứ luật nền từ Plugin Core (Canonical Plugin Core Loading)
 BẮT BUỘC đọc trực tiếp từ thư mục gốc của plugin (`${CLAUDE_PLUGIN_ROOT}` trên Claude Code, hoặc `../../` tính từ file `SKILL.md` này trên Codex / Antigravity):
-1. `<plugin-root>/AGENTS.md` (Luật nền bất biến, Full Execution Autonomy & Neural Handoff Enforcement).
+1. `<plugin-root>/AGENTS.md` (Luật nền bất biến, Interview-First Mode, Full Execution Autonomy sau khi duyệt Spec/Plan & Neural Handoff Enforcement).
 2. `<plugin-root>/FLOW.md` (Cây phân nhánh 6 quyết định & các chuỗi chuyển giao tuần tự).
 3. `<plugin-root>/CODEX.md` (Chuẩn mực coding & kiến trúc chung).
 4. `<plugin-root>/rules/skills-routing.md` (Ma trận nơ-ron dẫn truyền).
 
 *CẤM nạp các file này tại repository đích của người dùng để tránh tình trạng file rỗng, thiếu sót hoặc sai lệch quy tắc.*
 
-### Bước 2 — Phân loại yêu cầu vào 1 trong 6 nhánh
+### Bước 2 — Phân loại yêu cầu vào 1 trong 6 nhánh & Chế độ Tự Chủ Có Phạm Vi
+- **Phạm vi Full Execution Autonomy vs Interview-First Mode:**
+  - **Interview-First Mode (BA Elicitation, Spec Review & Delta Ambiguity Check):** Trước khi có Spec/Plan được duyệt, agent BẮT BUỘC dừng hỏi làm rõ trực tiếp với user (qua `ask_question` hoặc chat) thay vì tự suy đoán. `ba-analyst` không được ghi requirement ngay ở Turn 1 (trừ khi user tường minh bypass), `flow-spec-review` phải surface ngay các mục `OPEN (BLOCKING)` cho user (cấm tự đánh `RESOLVED`), mọi luồng lập plan phải qua **Mechanical Clarification Gate** theo **từng target phase** (`**Clarification Rounds:** >= 1` hoặc `Bypassed by user`, và không còn `Has OPEN (BLOCKING)`), và Nhánh 2 (Delta) phải chạy **Ambiguity Check / Clarification** ngay sau `Blast Radius Scan` nếu edge case, validation rule hoặc tác động nghiệp vụ còn mờ.
+  - **Full Execution Autonomy (Implement/Test/Fix):** Chỉ kích hoạt tự chủ công cụ tối đa (`Allow All`) SAU KHI Spec/Plan đã được duyệt (hoặc cho các nhánh sửa lỗi/refactor đã rõ scope).
+
 Đối chiếu yêu cầu với cây quyết định trong `FLOW.md`:
-- **Nhánh 1: Tính năng mới** (Full Elicitation $\rightarrow$ Cross-Functional Spec Review `flow-spec-review` (bỏ qua nếu nghiệp vụ đơn giản) $\rightarrow$ Solution Design $\rightarrow$ Phased Plan (có Pre-Implementation Gate) $\rightarrow$ Gate Duyệt Plan $\rightarrow$ Implement $\rightarrow$ Delivery).
-- **Nhánh 2: Mở rộng / Delta** (Blast Radius Scan $\rightarrow$ Delta Spec $\rightarrow$ Mini Plan $\rightarrow$ Implement).
+- **Nhánh 1: Tính năng mới** (Interview-First BA Elicitation `ba-analyst` $\leftrightarrow$ User $\rightarrow$ Cross-Functional Spec Review `flow-spec-review` surface `OPEN (BLOCKING)` (bỏ qua nếu nghiệp vụ đơn giản) $\rightarrow$ **Mechanical Clarification Gate** $\rightarrow$ Solution Design `ops-solution-design` $\rightarrow$ Phased Plan `plan-agent` (có Pre-Implementation Gate) $\rightarrow$ Gate Duyệt Plan $\rightarrow$ Implement $\rightarrow$ Delivery).
+- **Nhánh 2: Mở rộng / Delta** (Blast Radius Scan $\rightarrow$ **Ambiguity Check / Clarification** qua `ask_question` / chat nếu edge case, validation rule hoặc tác động nghiệp vụ còn mờ $\rightarrow$ Delta Spec $\rightarrow$ Mini Plan $\rightarrow$ Implement).
 - **Nhánh 3: Sửa lỗi / Bugfix** (Repro Failing Test $\rightarrow$ RCA $\rightarrow$ Surgical Patch $\rightarrow$ Regression Verify).
 - **Nhánh 4: Refactor & Clean Code** (Test Safety Net $\rightarrow$ Flat Code $\rightarrow$ Step Refactor $\rightarrow$ Zero Regression).
 - **Nhánh 5: Rà soát & Review** (Read-Only Audit $\rightarrow$ 5-Dimension Check $\rightarrow$ Severity Ranking $\rightarrow$ PoC Test nếu có lỗi High/Critical).

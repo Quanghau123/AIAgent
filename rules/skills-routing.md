@@ -40,11 +40,14 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ 1. NHẬN DIỆN & ĐẶC TẢ (Discovery & Requirements)                                       │
-│    ops-project-discovery ──► flow-requirements-elicitation ──► flow-spec-review        │
-│                                                                      │ (Chốt BLOCKING) │
-│                                                                      ▼                 │
-│                                                             ops-solution-design        │
+│ 1. NHẬN DIỆN & ĐẶC TẢ (Discovery & Requirements — Clarification & Ambiguity Synapse)  │
+│    ops-project-discovery ──► flow-requirements-elicitation / ba-analyst ◄──► User      │
+│                                      │ (Interview-First: ask_question / chat)          │
+│                                      ▼                                                 │
+│                        flow-spec-review (surface OPEN BLOCKING ──► User)               │
+│                                      │ [Mechanical Clarification Gate]                 │
+│                                      ▼                                                 │
+│                         ops-solution-design ──► plan-agent                             │
 └───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │
                                             ▼
@@ -76,10 +79,9 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-1. **Từ Khảo sát sang Kế hoạch (Discovery $\rightarrow$ Spec $\rightarrow$ Review $\rightarrow$ Plan)**:
-   - `ops-project-discovery` khảo sát kiến trúc (nạp thêm `.aiagent/custom/` nếu có) $\rightarrow$ bàn giao cho `flow-requirements-elicitation` (nếu BA doc dài > 250 dòng/12KB hoặc là transcript thô: bắt buộc chạy `shard_doc.py` / Pre-BA Ingest trước).
-   - `flow-requirements-elicitation` chốt nghiệp vụ $\rightarrow$ bàn giao cho `flow-spec-review` thẩm định 5 trục BA–Dev–QC và khóa mục `BLOCKING` theo từng bước $\rightarrow$ chuyển sang `ops-solution-design` đánh giá quy mô ($O$), trade-off và chia phase.
-   - `ops-solution-design` $\rightarrow$ bàn giao cho `flow-task-breakdown` và `flow-plan-output` định dạng kế hoạch.
+1. **Từ Khảo sát sang Kế hoạch (Clarification & Ambiguity Synapse $\rightarrow$ Plan)**:
+   - `ops-project-discovery` khảo sát kiến trúc (nạp `.aiagent/custom/` nếu có) $\rightarrow$ `flow-requirements-elicitation` / `ba-analyst` ở **Interview-First Mode** (shard nếu BA doc > 250 dòng/12KB; Turn 1 hỏi 3–5 câu ưu tiên qua `ask_question`/chat, cấm ghi file ngay trừ khi bypass). Với **Nhánh 2 (Delta)**: sau `Blast Radius Scan`, chạy **Ambiguity Check / Clarification** qua `ask_question`/chat nếu edge case, validation rule hoặc business impact còn mờ trước khi chốt `Delta Spec` / `Mini Plan`.
+   - `flow-requirements-elicitation` chốt 7 dimensions $\rightarrow$ `flow-spec-review` thẩm định 5 trục, **surface `OPEN (BLOCKING)` cho user** (cấm tự `RESOLVED` hoặc hạ `NON-BLOCKING`) $\rightarrow$ **Mechanical Clarification Gate** (kiểm per-phase `Clarification Rounds >= 1` hoặc `Bypassed by user`, không còn `Has OPEN (BLOCKING)`) $\rightarrow$ `ops-solution-design` $\rightarrow$ `plan-agent` (`flow-task-breakdown` + `flow-plan-output`).
 2. **Từ Kế hoạch sang Thi công (Plan $\rightarrow$ Code Layers)**:
    - Phase 1 (Schema & DB): `code-module-structure` $\rightarrow$ `code-ef-core` $\rightarrow$ `code-repository`.
    - Phase 2 (Hạ tầng & Đồng thời): `ops-facade-reuse` kết nối với `code-concurrency-patterns`, `infra-redis`, `infra-cache`, `infra-background-jobs`.
@@ -87,7 +89,7 @@ Mọi thao tác của hệ sinh thái AIAgent kết nối liền mạch như m�
    - Phase 4 (Cửa ngõ API): `code-api-design` phối hợp với `ops-message-convention` để đảm bảo API contract và mã lỗi chuẩn xác.
 3. **Từ Thi công sang Nghiệm thu (Autonomous Neural Mesh: Code $\rightarrow$ Test $\rightarrow$ Report)**:
    - Trước khi sửa code: `aiagent-test-crafting` (Gate 1) kích hoạt **Adaptive Latency Reflex**:
-     - *Full-Scan Mode (Nhánh 1, 2, 4)*: Quét blast radius qua LSP và rào 6 chiều nghiệp vụ $\rightarrow$ `code-unit-test` viết test focused theo ma trận.
+     - *Full-Scan Mode (Nhánh 1, 2, 4)*: Quét blast radius qua LSP và rào 6 chiều nghiệp vụ (Ambiguity Gate đồng bộ Clarification Synapse qua `ask_question`/chat) $\rightarrow$ `code-unit-test` viết test focused theo ma trận.
      - *Rapid-Synapse Mode (Fast-Track/Hotfix)*: Quét nhanh callers (≤ 30s) + viết 1 test tái hiện lỗi (Red), zero-doc footprint.
    - Sau khi code xong: `aiagent-test-crafting` (Gate 2) xác minh thực chứng (Unit/Domain qua `code-unit-test` và Live E2E qua `infra-e2e-verification` khi đụng Worker/Stream/DB thật) $\rightarrow$ kích hoạt **Mechanical Enforcement Gate** khóa cứng chuyển tiếp sang `flow-test-guide-output` nếu thiếu log thực chứng.
    - **Bidirectional Feedback Loop**: `aiagent-review` (gồm cả `Claims Check` & `Deletion Check`) khi phát hiện defect Critical/High lập tức kích hoạt `aiagent-test-crafting` sinh testcase phản chứng thực tế $\rightarrow$ `flow-delivery-report` xuất bản kết quả + ghi nhận `Retrospective / Pitfall` nếu kết thúc epic/bug khó.

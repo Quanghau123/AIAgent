@@ -16,8 +16,8 @@ description: >
 ## Điều kiện tiên quyết
 
 - Skill `flow-task-breakdown` đã hoàn tất phân tích phase
-- Có requirement file tại `docs/requirements/<artifact-group-slug>-requirement.md`
-- Requirement không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (đã chốt, hoặc user đã chấp nhận rủi ro rõ ràng)
+- Có requirement file tại `docs/requirements/<artifact-group-slug>-requirement.md` đã qua **Mechanical Clarification Gate** (`**Clarification Rounds:** >= 1` hoặc `Bypassed by user`)
+- Requirement không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (`**Spec Review:**` không phải `Has OPEN (BLOCKING)`; đã chốt, hoặc user đã chấp nhận rủi ro rõ ràng)
 
 ---
 
@@ -165,7 +165,7 @@ Base class hoặc pattern tương tự đang được dùng.]
 
 > BẮT BUỘC. `implement-agent` chỉ bắt đầu khi mọi mục dưới đây là `[x]`. Chỉ người dùng được tick; plan-agent để trống khi mới ghi file.
 
-- [ ] Requirement không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (hoặc user chấp nhận rủi ro bằng văn bản ở mục "Rủi ro và lưu ý")
+- [ ] Requirement đã qua Mechanical Clarification Gate (`**Clarification Rounds:** >= 1` hoặc `Bypassed by user`) và không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (hoặc user chấp nhận rủi ro bằng văn bản ở mục "Rủi ro và lưu ý")
 - [ ] Không còn câu hỏi tồn đọng chặn trong requirement
 - [ ] Database Design Baseline đã được user duyệt (nếu có thay đổi schema)
 - [ ] Gate 1 (`aiagent-test-crafting`): Blast Radius và ma trận test case đã được chốt cho các phase

@@ -3,7 +3,7 @@ name: flow-requirements-output
 description: >
   Chuẩn format để ghi requirement output file sau khi đã làm rõ xong.
   Skill này dùng sau khi `flow-requirements-elicitation` hoàn tất — không dùng độc lập.
-  Trigger khi `flow-requirements-elicitation` đến Step 5 (đủ rõ 6 dimensions) và sẵn sàng
+  Trigger khi `flow-requirements-elicitation` đến Step 5 (đủ rõ 7 dimensions) và sẵn sàng
   ghi output file.
 ---
 
@@ -15,8 +15,9 @@ description: >
 
 ## Điều kiện tiên quyết
 
-- Skill `flow-requirements-elicitation` đã hoàn tất đủ 6 dimensions
-- User đã xác nhận thông tin đã thu thập là đúng
+- Skill `flow-requirements-elicitation` đã hoàn tất đủ 7 dimensions
+- Đã qua **Mandatory Clarification Gate**: hoàn tất tối thiểu 1 vòng hỏi-đáp với user (`**Clarification Rounds:** >= 1`) HOẶC có yêu cầu bỏ qua tường minh từ user (`**Clarification Rounds:** Bypassed by user`). Cấm ghi file với `Clarification Rounds: 0` khi chưa có bypass.
+- User đã xác nhận thông tin đã thu thập là đúng (hoặc đã xác nhận bypass)
 
 ---
 
@@ -48,7 +49,7 @@ Derive the slug from the feature name confirmed during elicitation. Keep it shor
   - Update `## 1. Business Context > Phạm vi` if scope is being expanded:
     - Remove the old "ngoài scope" line for this feature.
     - Add new "ngoài scope" items if any remain.
-  - Append the new `## Phase [N]` section at the bottom of the file (before "Câu hỏi còn tồn đọng").
+  - Append the new `## Phase [N]` section at the bottom of the file (before "Câu hỏi còn tồn đọng") — BẮT BUỘC khai báo riêng **per-phase metadata** `**Clarification Rounds:** <n> | Bypassed by user` (tính riêng cho phase mới này, KHÔNG kế thừa số vòng của Phase 1) và `**Spec Review:** Not reviewed`.
   - Append new Business Rules to `## Business Rules` — see rules below.
   - Do NOT recreate or rewrite existing sections.
 
@@ -80,6 +81,13 @@ Do not proceed to planning or implementation. The file is the final output of th
 
 **Ngày tạo:** YYYY-MM-DD
 **Tác giả:** BA Agent
+**Clarification Rounds:** <n> | Bypassed by user
+**Spec Review:** Not reviewed | Has OPEN (BLOCKING) | Resolved
+
+> **Mechanical Clarification Gate Metadata (Per-Phase Source of Truth):**
+> - Header trên ghi trạng thái tổng hợp gần nhất, còn **mỗi `## Phase [N]` BẮT BUỘC khai báo riêng `**Clarification Rounds:**` và `**Spec Review:**` cho chính phase đó** (tương tự nhau, tránh Phase 2+ lách cổng bằng giá trị của Phase 1).
+> - `**Clarification Rounds:**` ghi số nguyên `>= 1` (số vòng hỏi-đáp thực tế với user cho phase mục tiêu) hoặc `Bypassed by user` (khi user tường minh yêu cầu bỏ qua bước làm rõ). Nếu target phase thiếu dòng này hoặc có giá trị `0` (không có `Bypassed by user`), `orchestrator-agent` và `plan-agent` BẮT BUỘC CHẶN lên plan và đưa câu hỏi làm rõ ra cho user trước.
+> - `**Spec Review:**` nhận một trong ba giá trị `Not reviewed` | `Has OPEN (BLOCKING)` | `Resolved`. BA luôn ghi `Not reviewed` khi tạo mới; chỉ `flow-spec-review` cập nhật sang `Has OPEN (BLOCKING)` hoặc `Resolved` sau khi user chốt.
 
 ---
 
@@ -118,9 +126,10 @@ Do not proceed to planning or implementation. The file is the final output of th
 ## Phase 1 — [Tên Phase]
 
 **Status:** Draft
+**Clarification Rounds:** <n> | Bypassed by user
 **Spec Review:** Not reviewed
 
-> `Spec Review` nhận một trong ba giá trị: `Not reviewed` · `Has OPEN (BLOCKING)` · `Resolved`. Chỉ `flow-spec-review` được đổi giá trị này; BA luôn ghi `Not reviewed` khi tạo mới. `plan-agent` đọc dòng này ở Intake Gate.
+> Mỗi `## Phase [N]` BẮT BUỘC có dòng `**Clarification Rounds:**` riêng cho chính phase đó (`>= 1` hoặc `Bypassed by user`; Continuation Task Phase 2+ KHÔNG được kế thừa giá trị Phase 1). `Spec Review` nhận một trong ba giá trị: `Not reviewed` · `Has OPEN (BLOCKING)` · `Resolved`; chỉ `flow-spec-review` được đổi giá trị này và BA luôn ghi `Not reviewed` khi tạo mới. `orchestrator-agent` và `plan-agent` kiểm cả hai dòng này của **target phase** ở Intake Gate.
 
 ### Description
 
@@ -196,7 +205,7 @@ Bước tiếp theo: Plan Agent đọc file này để lên plan.*
 ---
 
 ## Done when:
-- File requirement hoàn chỉnh được lưu tại `docs/requirements/<artifact-group-slug>-requirement.md` với đầy đủ 6 chiều khám phá và Acceptance Criteria rõ ràng.
+- File requirement hoàn chỉnh được lưu tại `docs/requirements/<artifact-group-slug>-requirement.md` với đầy đủ 7 chiều khám phá (7 dimensions), header `**Clarification Rounds:**` & `**Spec Review:**` hợp lệ, và Acceptance Criteria rõ ràng.
 
 ## Next step:
 - Nếu nghiệp vụ có công thức/thuật toán phân bổ, xử lý hàng loạt, nhiều chiều dữ liệu hoặc tài nguyên dùng chung: chuyển sang `flow-spec-review` (cập nhật dòng `**Spec Review:**`) trước khi sang `flow-task-breakdown`/`ops-solution-design`.

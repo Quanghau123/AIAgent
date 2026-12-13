@@ -65,11 +65,11 @@ Cài đặt 1 lần duy nhất trên máy, mở bất kỳ thư mục dự án n
 
 ---
 
-## 2. Nguyên Tắc Cấp Quyền & Tự Chủ Thực Thi (Full Autonomy)
+## 2. Nguyên Tắc Cấp Quyền, Tự Chủ Thực Thi & Interview-First Mode
 
 Trong hệ sinh thái AIAgent:
-- **Toàn quyền thực thi công cụ**: Cả Codex, Claude Code và Antigravity đều được tự chủ đọc, sửa, chạy CLI (`dotnet build`, `dotnet test`, `git`) mà không cần hỏi xin quyền.
-- **Chỉ dừng lại hỏi khi nào?**: Agent chỉ hỏi khi gặp điểm mờ nghiệp vụ, rủi ro vận hành hoặc tại cổng duyệt kế hoạch.
+- **Toàn quyền thực thi công cụ (SAU KHI duyệt Spec/Plan — Implement/Test/Fix)**: Cả Codex, Claude Code và Antigravity được tự chủ đọc, sửa, chạy CLI (`dotnet build`, `dotnet test`, `git`) mà không cần hỏi xin quyền công cụ.
+- **Interview-First Mode (Trong giai đoạn BA Elicitation & Spec Review)**: Agent BẮT BUỘC dừng hỏi trực tiếp người dùng (qua `ask_question` hoặc chat) thay vì tự suy đoán. `ba-analyst` không ghi file requirement ở Turn 1 (trừ khi bạn nói rõ *"không cần hỏi, cứ làm"*), `flow-spec-review` đưa ngay câu hỏi `OPEN (BLOCKING)` lên chat, và **Mechanical Clarification Gate** chặn lên plan nếu `Clarification Rounds: 0` (không bypass) hoặc còn `Has OPEN (BLOCKING)`.
 - **Cấu hình bypass popup xin quyền trên Claude Code**: Tạo file `.claude/settings.json` trong thư mục dự án với cấu hình cho phép tự động:
 
 ```json
