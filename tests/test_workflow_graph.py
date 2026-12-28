@@ -300,6 +300,42 @@ class WorkflowGraphTests(unittest.TestCase):
             self.assertIn("tự đánh dấu `RESOLVED`", text, relative)
             self.assertIn("ít nhất một lần", text, relative)
 
+    def test_goal_alignment_gate_prevents_goal_drift_in_spec_and_plan_flows(self) -> None:
+        for relative in (
+            "skills/flow-spec-review/SKILL.md",
+            "skills/flow-plan-output/SKILL.md",
+            "skills/flow-task-breakdown/SKILL.md",
+            "docs/plans/template-feature-plan.md",
+            "agents/plan-agent.md",
+            "adapters/claude/agents/plan-agent.md",
+            "FLOW.md",
+            "WORKFLOW.md",
+            "rules/skills-routing.md",
+        ):
+            text = read(relative)
+            self.assertIn("Goal Alignment", text, relative)
+            self.assertIn("Goal Drift", text, relative)
+            self.assertIn("Done means", text, relative)
+            self.assertIn("prompt gốc", text, relative)
+            self.assertIn("worktree", text, relative)
+
+    def test_verification_gate_requires_real_build_test_evidence_and_fallback_rules(self) -> None:
+        for relative in (
+            "skills/aiagent-test-crafting/SKILL.md",
+            "skills/flow-delivery-report/SKILL.md",
+            "docs/report/template-delivery-report.md",
+            "FLOW.md",
+            "WORKFLOW.md",
+            "rules/skills-routing.md",
+            "agents/implement-agent.md",
+            "adapters/claude/agents/implement-agent.md",
+        ):
+            text = read(relative)
+            self.assertIn("exit code", text.lower(), relative)
+            self.assertIn("pass/fail", text.lower(), relative)
+            self.assertIn("smoke check", text.lower(), relative)
+            self.assertRegex(text.lower(), r"báo.*(xong|done).*suông", f"Missing no-verbal-only-done guard in {relative}")
+
 
 if __name__ == "__main__":
     unittest.main()

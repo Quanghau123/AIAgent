@@ -33,6 +33,9 @@ Mục tiêu cốt lõi: **Giải quyết mâu thuẫn nghiệp vụ, điểm ngh
    - Chỉ bàn giao qua **Mechanical Clarification Gate** sang `ops-solution-design` / `plan-agent` khi mọi mục `BLOCKING` đã được user xác nhận chuyển thành `RESOLVED` và `**Spec Review:** Resolved`.
 5. **Adaptive Scope (Tránh phình tài liệu vô ích)**:
    - Không ép cả 5 trục nặng nề lên các bước CRUD đơn giản (như xem chi tiết, đổi tên danh mục không đụng tính toán/tài nguyên dùng chung). Xem Bảng Adaptive Scope bên dưới để bật đúng trục cần thiết tại mỗi bước.
+6. **Khóa Mục Tiêu & Chống Trôi Ngữ Cảnh (Goal Alignment Gate — Anti-Goal Drift)**:
+   - Ngay trước khi bắt đầu rà soát bất kỳ bước nào, BẮT BUỘC đối chiếu **`Goal`** (mục tiêu cốt lõi) và **`Done means`** (tiêu chí hoàn thành) của spec/requirement với **prompt gốc của user**.
+   - Nếu đang làm nối tiếp trong hội thoại/nhánh cũ và phát hiện ngữ cảnh chat trước thuộc một tính năng/chủ đề/slug khác hoặc spec có dấu hiệu trượt phạm vi (**Goal Drift**) → **DỪNG LẠI NGAY**, chỉ rõ điểm lệch giữa ngữ cảnh cũ với prompt gốc và **đề xuất tách phiên chat mới / worktree mới** (hoặc chờ user xác nhận lại scope) thay vì tiếp tục làm lan sang tính năng khác.
 
 ---
 
@@ -71,10 +74,14 @@ Mục tiêu cốt lõi: **Giải quyết mâu thuẫn nghiệp vụ, điểm ngh
 
 ---
 
-## 4. Quy Trình Thực Thi 5 Bước & 5 Trục Kiểm Định
+## 4. Quy Trình Thực Thi (Bước 0 → Bước 4) & 5 Trục Kiểm Định
 
 Nạp file chi tiết [references/5-axes-audit-rubric.md](references/5-axes-audit-rubric.md) và [references/step-output-template.md](references/step-output-template.md) trước khi xuất phân tích.
 
+0. **Bước 0 — Khóa Goal Alignment (Đối Chiếu Prompt Gốc & Chống Goal Drift — BẮT BUỘC chạy đầu tiên)**:
+   - Trích xuất và đối chiếu trực tiếp **`Goal`** (mục tiêu cần đạt) và **`Done means`** (tiêu chí hoàn thành cụ thể) của tài liệu spec/requirement với **prompt gốc của user**.
+   - Kiểm tra ngữ cảnh phiên hiện tại: nếu phiên chat cũ đang xoay quanh một tính năng, module hoặc `artifact-group-slug` khác, hoặc spec đang kéo thêm phạm vi không nằm trong prompt gốc (**Goal Drift**) → **DỪNG LẠI NGAY**, nêu rõ 2 điểm lệch (`Ngữ cảnh cũ` vs `Prompt gốc của user`) và **đề xuất tách phiên chat mới / worktree mới** thay vì trộn lẫn hoặc làm lan sang tính năng khác.
+   - Chỉ đi tiếp sang Bước 1 khi `Goal` & `Done means` khớp 100% với prompt gốc (hoặc đã được user xác nhận scope mới bằng lời).
 1. **Bước 1 — Phân rã theo từng bước quy trình (Per-Step Decomposition)**:
    - Liệt kê các bước theo đúng trình tự luồng nghiệp vụ. Áp **Adaptive Scope Gate** cho từng bước để xác định mức độ rà soát.
 2. **Bước 2 — Soi 5 Trục Kiểm Định (Đọc chi tiết trong `references/5-axes-audit-rubric.md`)**:
@@ -122,6 +129,7 @@ Nạp file chi tiết [references/5-axes-audit-rubric.md](references/5-axes-audi
 
 ## Done when
 
+- **Goal Alignment Gate đạt**: `Goal` và `Done means` của spec đã được đối chiếu khớp với prompt gốc của user; không có dấu hiệu Goal Drift từ ngữ cảnh chat/tính năng cũ (hoặc đã dừng và đề xuất tách phiên/worktree mới).
 - Từng bước quy trình đều đã qua kiểm tra theo **Adaptive Scope Gate** và có mục **`### Vấn đề cần làm rõ và thảo luận`** đặt ngay cuối chính bước đó.
 - Mọi phân tích thuật toán/hiệu năng đều có **con số ước lượng cụ thể bằng ngôn ngữ dễ hiểu cho BA/QC** (không chỉ ghi Big-O trừu tượng).
 - Toàn bộ mục `OPEN (BLOCKING)` được liệt kê rõ người chịu trách nhiệm chốt (`[BA]`/`[Dev]`/`[QC]`) VÀ đã được **surface trực tiếp cho user trong chat / qua `ask_question`** ngay lập tức (không chỉ ghi trong markdown) trước khi chuyển sang `ops-solution-design` hoặc `plan-agent`.

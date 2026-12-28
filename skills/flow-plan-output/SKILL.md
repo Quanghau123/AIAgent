@@ -15,6 +15,7 @@ description: >
 
 ## Điều kiện tiên quyết
 
+- Đã hoàn tất **Goal Alignment Gate**: đối chiếu `Goal` và `Done means` của kế hoạch với **prompt gốc của user**, xác nhận không bị **Goal Drift** do làm nối tiếp trong ngữ cảnh chat cũ của tính năng/chủ đề khác
 - Skill `flow-task-breakdown` đã hoàn tất phân tích phase
 - Có requirement file tại `docs/requirements/<artifact-group-slug>-requirement.md` đã qua **Mechanical Clarification Gate** (`**Clarification Rounds:** >= 1` hoặc `Bypassed by user`)
 - Requirement không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (`**Spec Review:**` không phải `Has OPEN (BLOCKING)`; đã chốt, hoặc user đã chấp nhận rủi ro rõ ràng)
@@ -32,6 +33,14 @@ Lưu ý: Luôn lưu file trực tiếp dưới thư mục phẳng để các Age
 ---
 
 ## Các bước
+
+### Bước 0 — Khóa Goal Alignment (Đối chiếu Prompt Gốc & Chống Goal Drift — BẮT BUỘC)
+
+Trước khi xác định slug hoặc ghi file plan, bắt buộc đối chiếu **`Goal`** (mục tiêu cốt lõi) và **`Done means`** (tiêu chí hoàn thành đo kiểm được) của kế hoạch với **prompt gốc của user**:
+
+- Kiểm tra xem phiên chat hiện tại có đang nối tiếp từ một tính năng, chủ đề hoặc `artifact-group-slug` khác hay không.
+- Nếu phát hiện **Goal Drift** (kế hoạch bị nhiễm ngữ cảnh chat cũ, ôm thêm việc ngoài prompt gốc, hoặc trộn 2 tính năng khác nhau) → **DỪNG LẠI NGAY**, chỉ rõ phần lệch giữa ngữ cảnh cũ với prompt gốc và **đề xuất tách phiên chat mới / worktree mới** (hoặc yêu cầu user xác nhận lại scope) thay vì tiếp tục ghi plan làm lan sang tính năng khác.
+- Chỉ đi tiếp sang Bước 1 khi `Goal` & `Done means` khớp hoàn toàn với prompt gốc của user.
 
 ### Bước 1 — Xác định slug của file
 
@@ -61,6 +70,8 @@ Không bắt đầu implement. File plan là output cuối cùng của skill nà
 
 **Ngày:** [YYYY-MM-DD]
 **Requirement:** docs/requirements/<artifact-group-slug>-requirement.md
+**Goal (đối chiếu prompt gốc):** [1–2 câu mục tiêu cốt lõi trích từ prompt gốc của user]
+**Done means:** [Tiêu chí hoàn thành cụ thể, kiểm chứng được khi kết thúc plan]
 **Trạng thái:** Draft — chờ annotation từ user
 **Estimated phases:** [N]
 
@@ -165,6 +176,7 @@ Base class hoặc pattern tương tự đang được dùng.]
 
 > BẮT BUỘC. `implement-agent` chỉ bắt đầu khi mọi mục dưới đây là `[x]`. Chỉ người dùng được tick; plan-agent để trống khi mới ghi file.
 
+- [ ] Goal Alignment Gate: `Goal` & `Done means` khớp với prompt gốc của user, không có Goal Drift từ ngữ cảnh chat/tính năng cũ (hoặc đã tách phiên/worktree mới)
 - [ ] Requirement đã qua Mechanical Clarification Gate (`**Clarification Rounds:** >= 1` hoặc `Bypassed by user`) và không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (hoặc user chấp nhận rủi ro bằng văn bản ở mục "Rủi ro và lưu ý")
 - [ ] Không còn câu hỏi tồn đọng chặn trong requirement
 - [ ] Database Design Baseline đã được user duyệt (nếu có thay đổi schema)
@@ -182,6 +194,7 @@ rồi gọi implement-agent với file plan này.*
 
 ## Lỗi thường gặp cần tránh
 
+- Làm nối tiếp trong chat cũ khi chủ đề/tính năng đã đổi mà không chạy Bước 0 (Goal Alignment), dẫn đến Goal Drift trộn lẫn 2 tính năng vào cùng một plan
 - Để placeholder text trong file cuối cùng
 - Viết plan trước khi `flow-task-breakdown` phân tích xong các phase
 - Tiếp tục implement sau khi đã ghi xong file
@@ -189,6 +202,7 @@ rồi gọi implement-agent với file plan này.*
 ---
 
 ## Done when:
+- Đã kiểm tra **Goal Alignment Gate**: `Goal` và `Done means` trong plan khớp prompt gốc của user, không bị Goal Drift từ ngữ cảnh chat cũ.
 - File plan được tạo đúng cú pháp, đầy đủ các phase, có sẵn phần Database Design Baseline và section `## Pre-Implementation Gate`.
 
 ## Next step:

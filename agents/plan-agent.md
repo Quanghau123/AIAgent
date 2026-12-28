@@ -33,7 +33,8 @@ Hangfire, AWS S3.
 ## Workflow
 
 1. Read the requirement file specified by the user
-2. Run the **Intake Gate (Mechanical Clarification Gate)** on the requirement file (in this order):
+2. Run the **Intake Gate (Goal Alignment & Mechanical Clarification Gate)** on the requirement file (in this order):
+   - **Goal Alignment Gate (Chống Goal Drift — BẮT BUỘC chạy đầu tiên):** đối chiếu **`Goal`** và **`Done means`** của requirement/target phase với **prompt gốc của user**. Nếu phát hiện ngữ cảnh chat cũ đang thuộc tính năng/chủ đề/slug khác hoặc phạm vi bị trôi khỏi prompt gốc (**Goal Drift**) → **CHẶN LÊN PLAN (DỪNG NGAY)**, chỉ rõ điểm lệch và **đề xuất tách phiên chat mới / worktree mới** (hoặc yêu cầu user xác nhận scope) thay vì trộn lẫn tính năng.
    - **Clarification Rounds Gate (`**Clarification Rounds:**` — Per-Phase Check):** đọc dòng `**Clarification Rounds:**` bên trong **đúng target phase (`## Phase [N]`) đang lên plan** (KHÔNG chỉ đọc dòng ở header tổng của Phase 1 — tránh Phase 2+ ở Continuation Task lách cổng nhờ giá trị Phase 1).
      - Nếu target phase thiếu dòng `**Clarification Rounds:**`, HOẶC giá trị là `0` (mà KHÔNG có `Bypassed by user`) → **CHẶN LÊN PLAN (DỪNG NGAY)**. Không được lập plan trên giả định chưa xác nhận; tổng hợp tối đa 3–5 câu hỏi làm rõ ưu tiên (kèm phương án đề xuất) và **surface trực tiếp cho user** (qua `ask_question` / chat) hoặc yêu cầu quay lại `ba-analyst` để hoàn tất vòng làm rõ cho đúng phase này trước.
    - **Spec Review Gate (`**Spec Review:**` — Per-Phase Check):** đọc dòng `**Spec Review:**` của **target phase (`## Phase [N]`) đang lên plan** (và header), đồng thời tìm mọi mục `OPEN (BLOCKING)` trong requirement.

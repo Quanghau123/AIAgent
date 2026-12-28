@@ -122,8 +122,8 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 3. **Adaptive Latency Reflex / Tiered Throttle Gate (Phản Xạ Thích Ứng Phân Tầng)**:
    - *Full-Scan Mode (Deep Probing):* Dành cho Feature/Refactor. Phân tích đầy đủ 6 trục, BVA, SFDIPOT, sinh ma trận kiểm thử chi tiết.
    - *Rapid-Synapse Mode (Micro-Gate):* Dành riêng cho Hotfix/Fast-Track (P0/P1). Tự động co ngắn quy trình: chỉ quét LSP callers (≤ 30s) + viết 1 bài test tái hiện lỗi (Red $\rightarrow$ Green), zero-doc footprint, loại bỏ hoàn toàn nguy cơ làm chậm tiến độ khẩn cấp.
-4. **Mechanical Black-Box Enforcement Gate (Khóa Ràng Buộc Hộp Đen Cơ Học)**:
-   Khớp nối giữa `Gate 2` và `flow-test-guide-output` là khóa cơ học một chiều. Hệ thống chặn xuất bản tài liệu bàn giao QC nếu thiếu bằng chứng thực chứng. Bằng chứng bắt buộc gồm Entity state mutation, DB snapshot và Outbox event thật.
+4. **Mechanical Black-Box Enforcement & Verification Gate (Khóa Ràng Buộc Hộp Đen & Bằng Chứng Kiểm Thử)**:
+   Khớp nối giữa `Gate 2` và `flow-test-guide-output` / `flow-delivery-report` là khóa cơ học một chiều. Mọi task sửa/viết code BẮT BUỘC chạy lệnh build/test thực tế và đính kèm tóm tắt log pass (tên lệnh, số case pass/fail, exit code) cùng Entity/DB/Outbox state assertion — **CẤM báo xong suông** (nếu repo không có test runner hoặc bị chặn môi trường, phải ghi rõ lý do chặn + lệnh build/smoke check thay thế đã chạy).
 5. **Bidirectional Neural Synapse Loop (Vòng Lặp Phản Hồi Hai Chiều)**:
    Thiết lập liên kết sống giữa `aiagent-review` $\leftrightarrow$ `aiagent-test-crafting`. Khi review phát hiện nghi vấn Critical/High về Race Condition, IDOR hay Data Leak, hệ thống không chỉ ghi nhận bằng chữ. Xung thần kinh lập tức kích hoạt `aiagent-test-crafting` sinh testcase phản chứng thực nghiệm (Proof-of-Concept Failing Test) để xác minh trên code thật. Với PR/branch audit chỉ-đọc, testcase phải chạy trong scratchpad/worktree cô lập và bị dọn ngay sau khi có evidence; không được làm bẩn branch review.
 
@@ -273,6 +273,8 @@ Hệ thống AIAgent vận hành như một **Hệ Thần Kinh Tự Trị Phân 
 ## 6. Nguyên Tắc Cốt Lõi Không Được Bỏ Qua
 
 - **Không code khi chưa rõ nhánh**: Xác định rõ yêu cầu thuộc nhánh nào để áp dụng đúng mức độ thủ tục.
+- **Khóa Goal Alignment (Chống Goal Drift)**: Đầu `flow-spec-review`, `flow-task-breakdown` và `flow-plan-output`, luôn đối chiếu `Goal` & `Done means` với prompt gốc của user. Nếu đang làm nối tiếp trong chat cũ thuộc tính năng/chủ đề khác hoặc có nguy cơ lệch mục tiêu (Goal Drift), DỪNG LẠI và đề xuất tách phiên chat / worktree mới thay vì làm lan sang tính năng khác.
+- **Siết Verification Gate (Cấm báo xong suông)**: Mọi task sửa/viết code bắt buộc chạy lệnh build/test thực tế và đính kèm tên lệnh, số case pass/fail, exit code và tóm tắt log pass vào Gate 2 & Delivery Report (nếu thiếu test runner hoặc bị chặn môi trường thì ghi rõ lý do + lệnh build/smoke check đã chạy).
 - **Discovery trước khi tạo mới**: Luôn tìm base class, helper, repository, mapper có sẵn trước khi viết mới.
 - **Bảo vệ ranh giới Migration**: Không tự ý tạo hoặc chạy migration database nếu người dùng chưa yêu cầu rõ.
 - **Unit Test có trọng tâm**: Áp dụng triết lý *Lean High-Leverage Testing* (3-5 test chất lượng, tư duy ngược).
