@@ -17,3 +17,5 @@ Plugin `aiagent` cung cấp bộ quy trình 6 nhánh, 43 skills kỹ thuật và
 5. **Safety Boundaries**: Không tự tạo migration file hoặc chạy migration command, và không commit/push nếu user chưa yêu cầu rõ.
 6. **Dual-Gate Verification**: Mọi thay đổi code đều tuân thủ kiểm thử 2 cổng (`aiagent-test-crafting`) và chạy test/build xác minh trước khi báo hoàn tất.
 7. **Local Custom Overrides**: Nếu repository đích có thư mục `.aiagent/custom/`, đọc các file override tại đó (team rules/bindings/templates) và ưu tiên áp dụng cho repo đích mà không sửa trực tiếp plugin core.
+8. **Read-Before-Edit (Cấm sửa mù)**: Cấm gọi `edit_file` hoặc `write_file` (chỉnh sửa/ghi đè) trên file có sẵn khi chưa đọc (`read_file`) vùng code liên quan trong phiên hiện tại; bắt buộc xác minh context, chữ ký hàm và convention thực tế trước khi sửa.
+9. **Loop Breaker (Phanh ngắt vòng lặp)**: Nếu cùng một lỗi build/runtime hoặc cùng một test fail lặp lại `>= 3` lần liên tiếp, bắt buộc **DỪNG** thử-sai mù quáng; đọc lại toàn bộ log/nguyên nhân gốc và đổi hướng tiếp cận rõ ràng hoặc dừng lại hỏi user.

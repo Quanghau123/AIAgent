@@ -32,6 +32,8 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
   - **Sau khi Spec/Plan đã được duyệt (Implement/Test/Fix):** Mọi thao tác công cụ (`read`, `edit`, `build`, `test`, `CLI`) được cấp quyền tự động thực hiện (`Allow All`), không hỏi xin quyền lặp lại.
   - **Trong giai đoạn BA Elicitation & Spec Review (và mọi điểm mờ nghiệp vụ):** Agent BẮT BUỘC vận hành ở **Interview-First Mode** — dừng lại hỏi và làm rõ trực tiếp với người dùng (qua `ask_question` hoặc chat) thay vì tự suy đoán rồi ghi file requirement/plan ngay. Không được bỏ qua **Mechanical Clarification Gate** trừ khi người dùng tường minh yêu cầu bypass (ví dụ: *"không cần hỏi, cứ làm"*).
 - **Ràng buộc chuyển giao nơ-ron (Neural Handoff Enforcement)**: Khi người dùng yêu cầu phân tích rủi ro hay soát lỗi hệ thống, Agent không được đọc file rồi trả lời chay. Bắt buộc phải chuyển giao và tuân thủ quy trình kiểm duyệt 5 chiều (`skills/aiagent-review` hoặc `ops-code-review-checklist`).
+- **Read-Before-Edit (Cấm sửa mù)**: Cấm gọi `edit_file` hoặc `write_file` (chỉnh sửa/ghi đè) trên file có sẵn khi chưa đọc (`read_file`) vùng code liên quan trong phiên hiện tại để tránh sửa mù hoặc phá vỡ ngữ cảnh hiện hữu.
+- **Loop Breaker (Phanh ngắt vòng lặp)**: Nếu cùng một lỗi build/runtime hoặc cùng một test fail lặp lại `>= 3` lần liên tiếp, bắt buộc **DỪNG** thử-sai mù quáng; đọc lại toàn bộ log và nguyên nhân gốc để đổi hướng tiếp cận rõ ràng hoặc dừng lại hỏi user.
 - Không code task không-trivial khi chưa nạp rule/convention, hiểu requirement, phân tích impact và tìm pattern/code có sẵn.
 - Không quét toàn bộ `docs` hoặc `skills` mặc định; tìm theo TASK-ID, module, feature slug, endpoint, artifact hoặc artifact-group-slug.
 - Không tự tạo migration file và không tự chạy migration command nếu user chưa yêu cầu rõ.
