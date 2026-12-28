@@ -7,6 +7,8 @@ File này mô tả quy trình thực thi và bàn giao chuẩn cho từng nhánh
 ## 1. Nguyên Tắc Cốt Lõi
 
 - **Đúng Nhánh — Đúng Quy Trình**: Không áp đặt quy trình thác nước cồng kềnh cho các lỗi nhỏ hay các bài toán khảo sát.
+- **Khóa Goal Alignment (Chống Goal Drift)**: Đầu `flow-spec-review`, `flow-task-breakdown` và `flow-plan-output`, đối chiếu `Goal` & `Done means` với prompt gốc của user; nếu ngữ cảnh chat cũ thuộc tính năng/chủ đề khác thì dừng và đề xuất tách phiên/worktree mới.
+- **Siết Verification Gate (Chống báo xong suông)**: Mọi task sửa/viết code phải chạy lệnh build/test thực tế và đính kèm tên lệnh, số case pass/fail, exit code và tóm tắt log pass vào Gate 2 (`aiagent-test-crafting`) & `flow-delivery-report` (nếu thiếu test runner hoặc bị chặn môi trường thì ghi rõ lý do + lệnh build/smoke check đã chạy).
 - **Không Code Khi Chưa Hiểu Vùng Chạm**: Luôn khảo sát pattern có sẵn, phân tích rủi ro và xác định bất biến nghiệp vụ trước khi sửa đổi.
 - **Phẫu Thuật Tối Thiểu Khi Sửa Lỗi**: Chỉ chạm đúng dòng code gây lỗi, không tự ý refactor lan man sang các module xung quanh.
 - **An Toàn Tuyệt Đối Khi Review**: Nhánh Review Code hoạt động ở chế độ Read-Only, không tự ý sửa đổi mã nguồn.

@@ -63,9 +63,11 @@ Ví dụ: `docs/report/order-create-delivery-report-YYYY-MM-DD.md`.
 
 ## 6. Build/Test Đã Chạy
 
-| Command | Kết quả | Evidence/lỗi chính | Ghi chú |
-|---|---|---|---|
-| `<command hoặc Not run>` | `<Pass/Fail/Not run>` | `<output chính hoặc N/A>` | `<mock/stub/env/lý do chưa chạy>` |
+> **Verification Gate (Bắt buộc cho mọi task sửa/viết code):** Phải chạy lệnh build/test thực tế và ghi đủ tên lệnh, `Exit code`, số case `Pass / Fail / Skip` và tóm tắt log pass thật. **CẤM báo `Done` suông** khi thiếu bằng chứng. Nếu repo không có test runner hoặc bị chặn môi trường, bắt buộc ghi rõ **lý do chặn cụ thể** + **lệnh build/smoke check đã chạy** kèm exit code và output thật.
+
+| Command | Exit code | Pass / Fail / Skip | Kết quả | Tóm tắt log pass / Lý do nếu bị chặn |
+|---|---|---|---|---|
+| `<lệnh build/test hoặc smoke check đã chạy>` | `<0 / non-zero / N/A>` | `<P pass / F fail / S skip hoặc N/A>` | `<Pass/Fail/Not run>` | `<trích log pass thực tế hoặc lý do chặn + lệnh thay thế đã chạy>` |
 
 ## 7. Manual Verification
 
@@ -141,6 +143,7 @@ Ghi nhận các hàm/helper/facade có sẵn đã đọc để tái sử dụng 
 - [ ] Tên file đúng `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md`.
 - [ ] Dùng cùng `artifact-group-slug` với BA/brainstorm/requirement/plan/test/new_flow liên quan.
 - [ ] Status không ghi `Done` nếu còn hạng mục bắt buộc chưa làm hoặc verify chưa rõ.
+- [ ] Verification Gate: đã đính kèm tên lệnh build/test, exit code, số case pass/fail và tóm tắt log pass thực tế (hoặc ghi rõ lý do không có test runner/chặn môi trường + lệnh build/smoke check đã chạy).
 - [ ] Artifact consistency/clarification sync đã pass hoặc có blocker rõ.
 - [ ] Git status đã ghi kết quả hoặc lỗi `dubious ownership`/`safe.directory` kèm hướng xử lý.
 - [ ] Có next steps cụ thể.

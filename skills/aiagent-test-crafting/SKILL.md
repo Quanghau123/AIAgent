@@ -136,17 +136,21 @@ Phân loại đúng cấp thực chứng theo vùng chạm — **tuyệt đối 
   - Request 2: Trả về kết quả của Request 1 hoặc báo `Conflict`, TUYỆT ĐỐI không thực hiện trừ tiền hoặc nhân bản record lần 2.
 - Trên Redis Stream/Queue E2E: dọn DB + `XTRIM MAXLEN 0` trước khi bật worker (tránh *Stale Pending Drain Bug*), và chờ kết quả theo tập `IdempotencyKey`/`CorrelationId` thay vì `XLEN` hay `sleep` cứng.
 
-### Bước 2.3: Bộ Hồ Sơ Nghiệm Thu Bàn Giao QC (QC Handoff Checklist)
-Xuất bản nội dung nghiệm thu vào `docs/Test/<slug>-test-guide.md` (hoặc nhúng trực tiếp vào hội thoại chat nếu ở chế độ Fast-Track / Rapid-Synapse Mode) với đầy đủ:
-1. Ma trận đối chiếu: Yêu cầu AC $\rightarrow$ Mã Test Case $\rightarrow$ Trạng thái PASS.
-2. Log bằng chứng thực thi (Evidence Output) từ test runner thật (`dotnet test`, `pytest`, `npm test`).
-3. Danh sách các vùng ảnh hưởng (Blast Radius) đã kiểm tra an toàn.
+### Bước 2.3: Bộ Hồ Sơ Nghiệm Thu & Bằng Chứng Thực Thi Bắt Buộc (Verification Gate Evidence)
+Với **mọi task có sửa/viết code** (Nhánh 1–4 và Fast-Track), trước khi kết luận hoàn thành, BẮT BUỘC chạy lệnh build/test thực tế và đính kèm **Tóm tắt Log Pass** vào Gate 2 (`docs/Test/<slug>-test-guide.md`, `flow-delivery-report`, hoặc trực tiếp trong chat nếu ở Fast-Track / Rapid-Synapse Mode):
+1. **Ma trận đối chiếu:** Yêu cầu AC $\rightarrow$ Mã Test Case $\rightarrow$ Trạng thái PASS.
+2. **Tóm tắt Log Pass thực tế (Mandatory Verification Evidence):** Bắt buộc ghi đủ 4 trường lấy từ output thật của terminal:
+   - **Tên lệnh đã chạy (Command):** Lệnh thực thi chính xác (`dotnet build`, `dotnet test --filter ...`, `python -m unittest ...`, `npm test`, v.v.).
+   - **Exit code:** Giá trị thực tế (ví dụ `0`).
+   - **Số case Pass / Fail / Skip:** Con số chính xác từ test runner (ví dụ `Passed: 18, Failed: 0, Skipped: 0`).
+   - **Trích đoạn log pass thực tế:** Dòng kết quả tổng hợp thực sự in ra từ runner.
+3. **Danh sách các vùng ảnh hưởng (Blast Radius)** đã kiểm tra an toàn.
 
-### Bước 2.4: Khóa Ràng Buộc Hộp Đen Cơ Học (Mechanical Black-Box Enforcement Gate)
-- Dây thần kinh chuyển tiếp sang kỹ năng `flow-test-guide-output` bị **khóa cưỡng bức (hard-locked)**:
-  - Nếu thiếu log thực chứng từ test runner thật hoặc thiếu snapshot kiểm tra Entity/DB state biến đổi, hệ thống BỊ CHẶN xuất bản test guide.
-  - Ngăn chặn tuyệt đối tình trạng lập trình viên/agent sinh tài liệu bàn giao QC dựa trên giả định hoặc suy luận cảm tính.
-  - **Ngoại lệ Fast-Track (Zero-Doc Footprint)**: Khi ở chế độ Fast-Track, bằng chứng thực chứng của Gate 2 (lệnh chạy, kết quả pass/fail, log thực thi) được xuất trực tiếp trong tin nhắn chat (chat-embedded evidence). Khóa cứng này KHÔNG ép buộc tạo file vật lý `docs/Test/` trong các tình huống hotfix/micro-patch khẩn cấp.
+### Bước 2.4: Khóa Ràng Buộc Hộp Đen & Siết Verification Gate (Mechanical Enforcement Gate)
+- Dây thần kinh chuyển tiếp sang `flow-test-guide-output` và `flow-delivery-report` (hoặc tuyên bố hoàn thành trong chat) bị **khóa cưỡng bức (hard-locked)**:
+  - **CẤM báo xong suông (No Verbal-Only Done):** Tuyệt đối không kết luận hoàn thành, không đánh dấu `Done` và không xuất bản test guide khi chưa chạy lệnh build/test thực tế hoặc thiếu tóm tắt log pass (tên lệnh, số case pass/fail, exit code) và snapshot kiểm tra Entity/DB state biến đổi.
+  - **Ngoại lệ có kiểm soát (Repo không có test runner hoặc bị chặn môi trường):** Nếu repo chưa có test runner hoặc môi trường chặn chạy test (thiếu SDK, DB, quyền mạng/sandbox), **KHÔNG được báo xong suông** — bắt buộc ghi rõ **lý do chặn cụ thể**, chạy và đính kèm kết quả **lệnh build / lint / syntax / smoke check thay thế đã chạy** (kèm tên lệnh, exit code và output thực tế), đồng thời nêu rõ giới hạn kiểm chứng trong Gate 2 và Delivery Report.
+  - **Ngoại lệ Fast-Track (Zero-Doc Footprint):** Khi ở chế độ Fast-Track, vẫn BẮT BUỘC chạy lệnh build/test thực tế và đính kèm đủ 4 trường bằng chứng Gate 2 (tên lệnh, số case pass/fail, exit code, log thực thi) trực tiếp trong tin nhắn chat (chat-embedded evidence); chỉ miễn tạo file vật lý `docs/Test/`.
 
 ### Bước 2.5: Vòng Lặp Phản Hồi Hai Chiều (Bidirectional Neural Synapse Loop)
 - **Kết nối hai chiều với `aiagent-review`**:
@@ -157,101 +161,16 @@ Xuất bản nội dung nghiệm thu vào `docs/Test/<slug>-test-guide.md` (ho�
 
 ## 4. Code Mẫu Thực Chiến Đối Lập (Bad vs Good Pattern)
 
-### Kịch bản: Xử lý thanh toán đơn hàng có áp dụng Voucher
+- **❌ BAD ("AI Test Slop"):** Mock toàn bộ repo và assert `_repo.Received(1).SaveChangesAsync(...)` — bỏ lọt State Machine, Boundary và Idempotency.
+- **✅ GOOD (Black-Box):** Assert state thật của Entity/DB, Outbox Event, Negative Guardrail, Boundary (`99_999`/`100_001`) và Idempotency (không trừ tiền 2 lần).
 
-#### ❌ BAD PATTERN: "AI Test Slop" — Test cảm tính, phụ thuộc Mock
 ```csharp
-[Fact]
-public async Task PayOrder_ShouldCallRepository_WhenCalled()
-{
-    // SAI LẦM 1: Mock toàn bộ từ đầu đến cuối
-    var repoMock = Substitute.For<IOrderRepository>();
-    var handler = new PayOrderHandler(repoMock);
-    var command = new PayOrderCommand(Guid.NewGuid());
-
-    repoMock.GetByIdAsync(command.OrderId).Returns(new Order { Id = command.OrderId });
-
-    await handler.Handle(command, CancellationToken.None);
-
-    // SAI LẦM 2: Đi assert xem mock có được gọi không, hoàn toàn bỏ lọt:
-    // - Đơn đã hủy có thanh toán được không? (State Machine)
-    // - Voucher hết hạn có bị trừ không? (Boundary)
-    // - Khách bấm thanh toán 2 lần cùng lúc thì sao? (Idempotency)
-    await repoMock.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
-}
+var ex = Should.Throw<BusinessRuleValidationException>(() => cancelledOrder.ApplyPayment("PAY_ILLEGAL", 100_000));
+ex.ErrorCode.ShouldBe("ORDER_ALREADY_CANCELLED");
+cancelledOrder.Status.ShouldBe(OrderStatus.Cancelled);
 ```
 
-#### ✅ GOOD PATTERN: Bulletproof Black-Box Test — Bắt Trọn 4 Góc Nhìn
-```csharp
-public class OrderPaymentTests
-{
-    // GÓC 1: Core Invariant & State Transformation
-    [Fact]
-    public async Task PayOrder_WithValidPendingOrder_ShouldTransitionToPaidAndRaiseOutboxEvent()
-    {
-        // Arrange
-        var order = Order.CreateDraft(customerId: Guid.NewGuid(), totalAmount: 100_000);
-        order.SubmitForPayment(); // State: PendingPayment
-
-        // Act
-        var result = order.ApplyPayment(paymentReference: "PAY_123456", paidAmount: 100_000);
-
-        // Assert Hộp Đen:
-        result.IsSuccess.ShouldBeTrue();
-        order.Status.ShouldBe(OrderStatus.Paid);
-        order.DomainEvents.ShouldContain(e => e is OrderPaidDomainEvent);
-    }
-
-    // GÓC 2: Tư duy ngược (Negative Guardrail) & State Protection
-    [Fact]
-    public async Task PayOrder_WhenOrderAlreadyCancelled_ShouldThrowBusinessExceptionAndKeepStateUnmutated()
-    {
-        // Arrange: Đơn hàng đã bị hủy
-        var order = Order.CreateDraft(customerId: Guid.NewGuid(), totalAmount: 100_000);
-        order.Cancel(reason: "Customer changed mind");
-
-        // Act & Assert: Chặn đứng hành vi bất hợp pháp
-        var ex = Should.Throw<BusinessRuleValidationException>(() =>
-            order.ApplyPayment(paymentReference: "PAY_ILLEGAL", paidAmount: 100_000));
-
-        ex.ErrorCode.ShouldBe("ORDER_ALREADY_CANCELLED");
-        // Bắt buộc State không bị sửa đổi dở dang
-        order.Status.ShouldBe(OrderStatus.Cancelled);
-        order.PaidAt.ShouldBeNull();
-    }
-
-    // GÓC 3: Đột biến biên (Boundary Value) & Tiền tệ
-    [Theory]
-    [InlineData(99_999)]  // Thiếu 1 đồng
-    [InlineData(100_001)] // Thừa 1 đồng
-    public void PayOrder_WhenPaidAmountDoesNotMatchExactTotal_ShouldReject(decimal invalidAmount)
-    {
-        var order = Order.CreateDraft(customerId: Guid.NewGuid(), totalAmount: 100_000);
-        order.SubmitForPayment();
-
-        Should.Throw<InvalidPaymentAmountException>(() =>
-            order.ApplyPayment("PAY_MISMATCH", invalidAmount));
-    }
-
-    // GÓC 4: Lũy đẳng (Idempotency & Concurrent Retries)
-    [Fact]
-    public async Task PayOrder_WhenCalledTwiceWithSamePaymentRef_ShouldBeIdempotentWithoutDoubleCharge()
-    {
-        var order = Order.CreateDraft(customerId: Guid.NewGuid(), totalAmount: 100_000);
-        order.SubmitForPayment();
-
-        // Lần 1: Thành công
-        order.ApplyPayment("PAY_DUP_REF", 100_000);
-
-        // Lần 2: Client retry do lag mạng -> Phải xử lý an toàn
-        var secondAttempt = order.ApplyPayment("PAY_DUP_REF", 100_000);
-        
-        secondAttempt.IsSuccess.ShouldBeTrue();
-        order.Status.ShouldBe(OrderStatus.Paid);
-        order.PaymentTransactions.Count.ShouldBe(1); // Không nhân đôi giao dịch
-    }
-}
-```
+> Full code mẫu Bad vs Good 4 góc nhìn (`OrderPaymentTests`): [references/appendix.md](references/appendix.md).
 
 ---
 
@@ -263,12 +182,12 @@ Trước khi chuyển task sang done hoặc đẩy sang QC, Agent tự kiểm tr
 - [ ] Đã thảo luận và chốt các câu hỏi nghiệp vụ mơ hồ TRƯỚC KHI CODE chưa?
 - [ ] Test có rơi vào bẫy Mock Slop không? Đã assert State Entity và DB thật chưa?
 - [ ] Đã có test case cho Lũy đẳng (Idempotency) và Atomic Rollback khi gặp exception chưa?
-- [ ] Toàn bộ test suite đã chạy thật và PASS 100% kèm evidence log chưa?
+- [ ] Toàn bộ lệnh build/test đã chạy thật và đính kèm **tóm tắt log pass** (tên lệnh, số case pass/fail/skip, exit code) vào Gate 2 & Delivery Report (hoặc nếu không có test runner / bị chặn môi trường: đã ghi rõ lý do chặn + lệnh build/smoke check thay thế đã chạy) chưa?
 - [ ] (Nếu có Live E2E) Đã cô lập DB/Redis prefix qua env vars, đối chiếu 3-Way Truth Check (Stream/API + DB + Log), kiểm tra Feature Flag `true/false`, dọn sạch background tasks và `git status -s` chưa?
 
 ## Done when:
-- Cả Gate 1 (Blast Radius + 6 chiều nghiệp vụ + chốt điểm mờ) và Gate 2 (test suite chạy thật pass 100% + assert DB/State) đều hoàn tất.
-- Tài liệu QC Handoff sẵn sàng (hoặc evidence chat nếu ở Rapid-Synapse Mode).
+- Cả Gate 1 (Blast Radius + 6 chiều nghiệp vụ + chốt điểm mờ) và Gate 2 (lệnh build/test chạy thật pass 100%, đính kèm tên lệnh + số case pass/fail + exit code + log pass thực tế, assert DB/State; hoặc nêu rõ lý do chặn + lệnh build/smoke check đã chạy nếu không có test runner/bị chặn môi trường) đều hoàn tất.
+- Tài liệu QC Handoff sẵn sàng (hoặc evidence chat đủ 4 trường nếu ở Rapid-Synapse Mode).
 
 ## Next step:
 - Bàn giao artifact `docs/Test/<artifact-group-slug>-test-guide.md` qua `flow-test-guide-output`, hoặc chuyển sang `flow-delivery-report` / `aiagent-review`.

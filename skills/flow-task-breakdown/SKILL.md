@@ -53,6 +53,15 @@ có thể build/verify riêng, theo đúng cấu trúc layer thực tế của p
 
 ---
 
+## Bước 0 — Khóa Goal Alignment (Chống Goal Drift — BẮT BUỘC)
+
+Trước khi quyết định module boundary hay chia phase:
+1. Đối chiếu trực tiếp **`Goal`** và **`Done means`** trong requirement với **prompt gốc của user**.
+2. Kiểm tra ngữ cảnh phiên chat hiện tại: nếu chat cũ đang xử lý một tính năng/chủ đề/slug khác hoặc các task sắp chia có dấu hiệu lệch khỏi mục tiêu gốc (**Goal Drift**) → **DỪNG LẠI NGAY**, chỉ rõ điểm lệch và **đề xuất tách phiên chat mới / worktree mới** thay vì trộn task ngoài phạm vi vào plan.
+3. Mọi phase được chia ở các bước sau phải phục vụ trực tiếp `Goal` và `Done means` đã chốt.
+
+---
+
 ## Module Boundary Decision
 
 Trước khi chia phase, xác định requirement thuộc **một aggregate/module** hay **nhiều aggregate/module độc lập**.
@@ -460,6 +469,7 @@ Mỗi phase nhỏ phải có `Goal`, `Files`, `Verify by` riêng. Không chuyể
 ---
 
 ## Done when:
+- Đã qua **Bước 0 — Goal Alignment**: mọi phase bám sát `Goal` & `Done means` theo prompt gốc của user, không bị Goal Drift từ ngữ cảnh chat cũ.
 - Kế hoạch phân rã task thỏa mãn cả 3 tiêu chí: Độc lập (Independent), Nhỏ gọn (Small <= 5 files), và Có thể kiểm chứng (Verifiable).
 - Thứ tự các phase tuân thủ đúng chiều phụ thuộc kiến trúc (Database/Persistence -> Domain/Service -> Contracts -> Web/API -> Side effects).
 

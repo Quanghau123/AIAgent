@@ -15,6 +15,8 @@ docs/plans/<artifact-group-slug>-plan.md
 **Artifact group slug:** <artifact-group-slug>.  
 **Tác giả:** <Plan Agent>.  
 **Requirement:** <Đường dẫn requirement hoặc link ticket>.  
+**Goal (đối chiếu prompt gốc):** <1–2 câu mục tiêu gốc của user>.  
+**Done means:** <Tiêu chí hoàn thành đo kiểm được>.  
 **Trạng thái:** Draft | Reviewed | Approved | Updated theo requirement finalized.  
 **Estimated phases:** <Số phase dự kiến>.  
 **Target branch:** <optional>.
@@ -25,6 +27,7 @@ docs/plans/<artifact-group-slug>-plan.md
 
 Trước khi bất kỳ code nào được viết từ plan này, các điều kiện sau phải đáp ứng:
 
+0. **Goal Alignment Gate (Chống Goal Drift):** `Goal` và `Done means` đã được đối chiếu khớp với **prompt gốc của user**; không bị trôi mục tiêu từ ngữ cảnh chat/tính năng cũ (nếu phát hiện lệch chủ đề thì đã dừng hoặc tách phiên chat / worktree mới).
 1. **Requirement đã rõ & Mechanical Clarification Gate:** có file `docs/requirements/<artifact-group-slug>-requirement.md` với `**Clarification Rounds:** >= 1` (hoặc `Bypassed by user`), trạng thái `Approved` hoặc user confirm không cần requirement file.
 2. **Spec Review Gate:** requirement không còn mục `OPEN (BLOCKING)` của `flow-spec-review` (dòng `**Spec Review:** Resolved` hoặc user đã chấp nhận rủi ro bằng văn bản).
 3. **Brainstorm đã đóng:** (nếu có) không còn open question cản trở implement.
@@ -36,6 +39,7 @@ Trước khi bất kỳ code nào được viết từ plan này, các điều k
 
 ## Checklist Gate
 
+- [ ] Goal Alignment Gate: `Goal` & `Done means` khớp với prompt gốc của user, không có Goal Drift từ ngữ cảnh chat cũ (hoặc đã tách phiên/worktree mới)
 - [ ] Requirement file đã qua Mechanical Clarification Gate (`Clarification Rounds >= 1` hoặc `Bypassed by user`) và có status Approved/Không cần
 - [ ] Không còn mục `OPEN (BLOCKING)` của `flow-spec-review`
 - [ ] BA context đã nạp và slug rõ ràng

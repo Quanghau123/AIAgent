@@ -124,7 +124,7 @@ Trước khi đọc plan hoặc viết code:
 ### Step 3 — Self review and verify after each phase
 
 - Review requirement, convention, architecture, database, performance, security, tests, docs và migration note bằng code-review-checklist nếu phase không-trivial
-- Chạy Gate 2 của `aiagent-test-crafting` cho phase có đổi hành vi: assert state thực tế (Entity/DB/Outbox), không chỉ mock
+- Chạy Gate 2 của `aiagent-test-crafting` cho phase có đổi hành vi: chạy lệnh build/test thực tế, assert state thực tế (Entity/DB/Outbox, không chỉ mock) và thu thập **tóm tắt log pass** (tên lệnh, số case pass/fail, exit code). CẤM báo xong suông khi thiếu bằng chứng (nếu repo không có test runner hoặc bị chặn môi trường, ghi rõ lý do chặn + lệnh build/smoke check đã chạy)
 
 
 
@@ -153,7 +153,7 @@ Also append to the end of plan.md:
 
 ### Phase 1: Domain Layer
 **Thời gian:** [YYYY-MM-DD HH:MM]
-**Kết quả build:** 0 errors, 0 warnings
+**Lệnh verify & kết quả:** `<command>` — exit code `0`, `0 errors, 0 warnings`, `<X pass / 0 fail>` (hoặc nêu rõ lý do chặn + lệnh build/smoke check đã chạy)
 **Thay đổi so với plan:** [Nếu có — ghi rõ lý do]
 ```
 

@@ -69,7 +69,12 @@ Bắt buộc làm rõ:
 - Phạm vi task/phase, AC/expected outcome, in-scope/out-of-scope.
 - Công việc đã hoàn thành, map theo task/AC và file/module đã đổi.
 - Công việc chưa hoàn thành, lý do, điều kiện để hoàn tất.
-- Build/test command, result, evidence hoặc lý do chưa chạy.
+- **Verification Gate — Build/Test Đã Chạy (Bắt buộc cho mọi task sửa/viết code):**
+  - Tên lệnh build/test thực tế đã chạy (`Command`).
+  - `Exit code` thực tế.
+  - Số case `Pass / Fail / Skip` từ test runner.
+  - Tóm tắt log pass thực tế (trích output terminal thật, đồng bộ từ Gate 2 của `aiagent-test-crafting`).
+  - Nếu repo không có test runner hoặc bị chặn môi trường: ghi rõ **lý do chặn cụ thể** + **lệnh build / lint / smoke check thay thế đã chạy** (kèm exit code và output thật).
 - Manual verification.
 - Unit test/coverage note.
 - Config/mock/stub/seed.
@@ -81,8 +86,10 @@ Bắt buộc làm rõ:
 - Retrospective & Agent Pitfalls (khi kết thúc epic/feature lớn hoặc bug khó): ghi rõ bài học rút ra từ chuỗi commit/lỗi lặp lại (nếu có) để cập nhật vào `AGENTS.md` / `learnings.md` của repo đích, tránh lặp lại ở sprint sau.
 - Next steps cụ thể.
 
-## Quy Tắc Chất Lượng
+## Quy Tắc Chất Lượng (Siết Verification Gate — Anti-Verification Gap)
 
+- **CẤM báo xong suông (No Verbal-Only Done):** Với mọi task có sửa/viết code, TUYỆT ĐỐI không ghi `Status: Done` và không kết luận hoàn thành khi chưa chạy lệnh build/test thực tế hoặc thiếu tóm tắt log pass (tên lệnh, số case pass/fail/skip, exit code) tại mục `6. Build/Test Đã Chạy`.
+- **Ngoại lệ có kiểm soát (Không có test runner / Bị chặn môi trường):** Nếu repository không có test runner hoặc bị chặn môi trường, bắt buộc ghi rõ **lý do cụ thể** + **lệnh build/smoke check thay thế đã chạy** (kèm exit code và output thật); không được để trống hay tự gắn `Done` như thể đã pass test.
 - Không ghi `Done` nếu còn hạng mục bắt buộc chưa làm, build/test chưa chạy, hoặc blocker chưa được nêu rõ.
 - Không bịa test, rủi ro, nguồn, hoặc ảnh hưởng hệ thống. Nếu chưa kiểm chứng, ghi `Chưa xác minh`.
 - Tách rõ `chưa làm do scope` và `chưa làm do blocker`.
@@ -98,6 +105,7 @@ Bắt buộc làm rõ:
 - [ ] Không ghi đè template.
 - [ ] Giữ đủ heading chính của template.
 - [ ] Status không ghi `Done` nếu còn hạng mục bắt buộc chưa làm hoặc verify chưa rõ.
+- [ ] **Verification Gate đạt:** với mọi task sửa/viết code, mục `6. Build/Test Đã Chạy` có đủ tên lệnh, exit code, số case pass/fail/skip và tóm tắt log pass thực tế (hoặc ghi rõ lý do không có test runner / bị chặn môi trường + lệnh build/smoke check đã chạy).
 - [ ] Có nguồn đã đọc và nguồn chưa xác minh.
 - [ ] Có mapping việc đã làm theo task/AC.
 - [ ] Có việc chưa làm và điều kiện để hoàn tất.
@@ -112,7 +120,7 @@ Bắt buộc làm rõ:
 ---
 
 ## Done when:
-- Báo cáo bàn giao được lưu tại `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md` tổng kết trung thực trạng thái mã nguồn, kết quả build/test và các rủi ro vận hành.
+- Báo cáo bàn giao được lưu tại `docs/report/<artifact-group-slug>-delivery-report-YYYY-MM-DD.md` tổng kết trung thực trạng thái mã nguồn, đính kèm đầy đủ bằng chứng Verification Gate (tên lệnh, số case pass/fail, exit code, tóm tắt log pass — hoặc lý do chặn + lệnh build/smoke check đã chạy) và các rủi ro vận hành.
 
 ## Next step:
 - Hoàn tất nhiệm vụ, thông báo cho người dùng và chờ lệnh commit/push hoặc chuyển sang task tiếp theo.
