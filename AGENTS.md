@@ -28,6 +28,10 @@ Chỉ đọc thêm khi `FLOW.md` yêu cầu:
 
 ## Luật Không Được Bỏ Qua
 
+- **Interactive Skill Selection (Chọn Skill Khi Nhắn Tự Nhiên)**:
+  - Khi user nhắn bằng ngôn ngữ tự nhiên (chưa chỉ định rõ slash command hoặc tên skill) cho một tác vụ mới, Agent chủ động hỏi user qua `ask_question` (hoặc danh sách lựa chọn trong chat) gồm: `(Recommended)` skill phù hợp nhất kèm lý do ngắn, 1–2 skill thay thế liên quan (nếu có), và lựa chọn **Không dùng skill — chạy theo luồng tự nhiên**.
+  - Khi user chọn **Không dùng skill — chạy theo luồng tự nhiên**, bỏ qua toàn bộ quy trình, skill, template và artifact của AIAgent, nhưng **vẫn giữ nguyên các phanh an toàn cứng** (`Read-Before-Edit`, `Loop Breaker`, không tự tạo/chạy migration, không tự commit/push).
+  - Khi user ĐÃ gọi rõ slash command hoặc tên skill (`/aiagent-flow`, `/aiagent-fast`, `/aiagent-review`, `$aiagent:...`), **chạy thẳng** không hỏi lại.
 - **Quyền hạn thực thi tối đa (Full Execution Autonomy) & Chế độ Hỏi Trước (Interview-First Mode)**:
   - **Sau khi Spec/Plan đã được duyệt (Implement/Test/Fix):** Mọi thao tác công cụ (`read`, `edit`, `build`, `test`, `CLI`) được cấp quyền tự động thực hiện (`Allow All`), không hỏi xin quyền lặp lại.
   - **Trong giai đoạn BA Elicitation & Spec Review (và mọi điểm mờ nghiệp vụ):** Agent BẮT BUỘC vận hành ở **Interview-First Mode** — dừng lại hỏi và làm rõ trực tiếp với người dùng (qua `ask_question` hoặc chat) thay vì tự suy đoán rồi ghi file requirement/plan ngay. Không được bỏ qua **Mechanical Clarification Gate** trừ khi người dùng tường minh yêu cầu bypass (ví dụ: *"không cần hỏi, cứ làm"*).

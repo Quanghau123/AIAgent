@@ -370,6 +370,20 @@ class WorkflowGraphTests(unittest.TestCase):
             self.assertIn("Loop Breaker", text, relative)
             self.assertIn(">= 3", text, relative)
 
+    def test_interactive_skill_selection_offers_recommended_and_natural_flow_with_safety_brakes(self) -> None:
+        for relative in ("rules/AGENTS.md", "AGENTS.md"):
+            text = read(relative)
+            self.assertIn("Interactive Skill Selection", text, relative)
+            self.assertIn("ask_question", text, relative)
+            self.assertIn("(Recommended)", text, relative)
+            self.assertIn("Không dùng skill", text, relative)
+            self.assertIn("luồng tự nhiên", text, relative)
+            self.assertIn("chạy thẳng", text, relative)
+            self.assertIn("Read-Before-Edit", text, relative)
+            self.assertIn("Loop Breaker", text, relative)
+            self.assertIn("migration", text, relative)
+            self.assertIn("commit/push", text, relative)
+
 
 if __name__ == "__main__":
     unittest.main()
