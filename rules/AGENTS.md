@@ -8,6 +8,15 @@ Plugin `aiagent` cung cấp bộ quy trình 6 nhánh, 43 skills kỹ thuật và
 - Với tác vụ điều phối/khảo sát/thi công theo chuẩn AIAgent, nạp `../AGENTS.md`, `../FLOW.md`, `../CODEX.md` từ plugin root trước khi đọc/sửa code của repository đích.
 - Khi repository đích chưa copy sẵn `docs/*/template-*.md`, đọc trực tiếp template fallback từ plugin root (`../docs/<folder>/template-*.md`) thay vì tự nghĩ format rút gọn.
 
+## Interactive Skill Selection (Natural-Language Entry)
+
+- **Khi user nhắn bằng ngôn ngữ tự nhiên (chưa chỉ định rõ slash command hoặc tên skill):** Trước khi tự kéo quy trình/skill nặng cho một tác vụ mới, Agent chủ động hỏi user chọn chế độ thực thi qua `ask_question` (hoặc danh sách lựa chọn trong chat nếu môi trường không có `ask_question`), gồm:
+  1. **(Recommended) Skill phù hợp nhất** với yêu cầu kèm lý do ngắn 1 dòng (ví dụ `aiagent-fast`, `aiagent-flow`, `aiagent-review`, `flow-spec-review`, `flow-onboard`...).
+  2. **1–2 skill thay thế liên quan** (nếu có lựa chọn khác hợp lý, ví dụ `aiagent-flow` đầy đủ vs `aiagent-fast`).
+  3. **Không dùng skill — chạy theo luồng tự nhiên**: bỏ qua toàn bộ quy trình, skill, template và artifact của AIAgent để xử lý tự nhiên nhanh gọn, nhưng **vẫn giữ nguyên các phanh an toàn cứng** (`Read-Before-Edit`, `Loop Breaker`, không tự tạo/chạy migration, không tự commit/push).
+- **Khi user ĐÃ chỉ định rõ skill hoặc slash command** (như `/aiagent-flow`, `/aiagent-fast`, `/aiagent-review`, `$aiagent:...` hoặc gọi trực tiếp tên skill): **chạy thẳng** không hỏi lại.
+- Nếu user chọn một skill AIAgent, tuân thủ đầy đủ chuỗi chuyển giao và **Neural Handoff Matrix** của skill đó (không cắt xén).
+
 ## Non-Negotiable Rules
 
 1. **6-Branch Routing**: Phân loại mọi yêu cầu vào 1 trong 6 nhánh trong `../FLOW.md` (New Feature, Delta, Bugfix, Refactor, Review Read-Only, Exploration/Advisory) hoặc `../skills/aiagent-fast/SKILL.md` cho hotfix khẩn cấp.
@@ -17,3 +26,5 @@ Plugin `aiagent` cung cấp bộ quy trình 6 nhánh, 43 skills kỹ thuật và
 5. **Safety Boundaries**: Không tự tạo migration file hoặc chạy migration command, và không commit/push nếu user chưa yêu cầu rõ.
 6. **Dual-Gate Verification**: Mọi thay đổi code đều tuân thủ kiểm thử 2 cổng (`aiagent-test-crafting`) và chạy test/build xác minh trước khi báo hoàn tất.
 7. **Local Custom Overrides**: Nếu repository đích có thư mục `.aiagent/custom/`, đọc các file override tại đó (team rules/bindings/templates) và ưu tiên áp dụng cho repo đích mà không sửa trực tiếp plugin core.
+8. **Read-Before-Edit (Cấm sửa mù)**: Cấm gọi `edit_file` hoặc `write_file` (chỉnh sửa/ghi đè) trên file có sẵn khi chưa đọc (`read_file`) vùng code liên quan trong phiên hiện tại; bắt buộc xác minh context, chữ ký hàm và convention thực tế trước khi sửa.
+9. **Loop Breaker (Phanh ngắt vòng lặp)**: Nếu cùng một lỗi build/runtime hoặc cùng một test fail lặp lại `>= 3` lần liên tiếp, bắt buộc **DỪNG** thử-sai mù quáng; đọc lại toàn bộ log/nguyên nhân gốc và đổi hướng tiếp cận rõ ràng hoặc dừng lại hỏi user.

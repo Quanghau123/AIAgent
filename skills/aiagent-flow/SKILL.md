@@ -15,16 +15,25 @@ Skill điều phối và định tuyến toàn trình theo cây quyết định 
 
 ## Quy trình xử lý
 
-### Bước 1 — Nạp bộ tứ luật nền từ Plugin Core (Canonical Plugin Core Loading)
-BẮT BUỘC đọc trực tiếp từ thư mục gốc của plugin (`${CLAUDE_PLUGIN_ROOT}` trên Claude Code, hoặc `../../` tính từ file `SKILL.md` này trên Codex / Antigravity):
-1. `<plugin-root>/AGENTS.md` (Luật nền bất biến, Interview-First Mode, Full Execution Autonomy sau khi duyệt Spec/Plan & Neural Handoff Enforcement).
-2. `<plugin-root>/FLOW.md` (Cây phân nhánh 6 quyết định & các chuỗi chuyển giao tuần tự).
-3. `<plugin-root>/CODEX.md` (Chuẩn mực coding & kiến trúc chung).
-4. `<plugin-root>/rules/skills-routing.md` (Ma trận nơ-ron dẫn truyền).
+### Bước 1 — Nạp có điều kiện bộ luật nền từ Plugin Core (Conditional Canonical Plugin Core Loading)
+Xác định thư mục gốc của plugin (`${CLAUDE_PLUGIN_ROOT}` trên Claude Code, hoặc `../../` tính từ file `SKILL.md` này trên Codex / Antigravity), sau đó nạp theo điều kiện nhận diện đúng bộ rule của AIAgent:
+
+- **Trường hợp 1 — Môi trường hiện tại ĐÃ preload sẵn đúng bộ rule của AIAgent** *(nhận diện rõ trong ngữ cảnh đang có tiêu đề `# AIAgent Plugin Core Rules` / đường dẫn `plugins/aiagent/rules/AGENTS.md` và `rules/skills-routing.md` của AIAgent)*:
+  - **KHÔNG** đọc lại `AGENTS.md` và `rules/skills-routing.md` nữa để tránh lặp ngữ cảnh dư thừa.
+  - Chỉ đọc `<plugin-root>/FLOW.md` (cây phân nhánh 6 quyết định & các chuỗi chuyển giao tuần tự) và đọc `<plugin-root>/CODEX.md` khi tác vụ cần chuẩn mực coding & kiến trúc chi tiết.
+- **Trường hợp 2 — Đang chạy trên CLI khác chưa preload, HOẶC phát hiện `AGENTS.md` / `skills-routing.md` trong ngữ cảnh là của repo dự án / bộ plugin khác (không phải AIAgent)**:
+  - BẮT BUỘC đọc đầy đủ cả 4 file trực tiếp từ `<plugin-root>`:
+    1. `<plugin-root>/AGENTS.md` (Luật nền bất biến, Interview-First Mode, Full Execution Autonomy sau khi duyệt Spec/Plan, Read-Before-Edit, Loop Breaker & Neural Handoff Enforcement).
+    2. `<plugin-root>/FLOW.md` (Cây phân nhánh 6 quyết định & các chuỗi chuyển giao tuần tự).
+    3. `<plugin-root>/CODEX.md` (Chuẩn mực coding & kiến trúc chung).
+    4. `<plugin-root>/rules/skills-routing.md` (Ma trận nơ-ron dẫn truyền).
 
 *CẤM nạp các file này tại repository đích của người dùng để tránh tình trạng file rỗng, thiếu sót hoặc sai lệch quy tắc.*
 
-### Bước 2 — Phân loại yêu cầu vào 1 trong 6 nhánh & Chế độ Tự Chủ Có Phạm Vi
+### Bước 2 — Fast-Lane Check, Phân loại yêu cầu vào 1 trong 6 nhánh & Chế độ Tự Chủ Có Phạm Vi
+- **Fast-Lane Check (Rẽ nhanh sang `aiagent-fast` cho task nhỏ):**
+  - Nếu yêu cầu là **hotfix hoặc micro-feature nhỏ**, đã **rõ file / phạm vi cục bộ** (1–3 file), và **KHÔNG** thay đổi DB schema, API contract hay kiến trúc $\rightarrow$ rẽ thẳng sang luồng `<plugin-root>/skills/aiagent-fast/SKILL.md` (Fast Protocol + Rapid-Synapse Mode, Zero-Doc Footprint) thay vì kéo toàn bộ quy trình 6 nhánh.
+  - Nếu yêu cầu có quy mô **vừa / lớn**, còn **mơ hồ nghiệp vụ**, hoặc có đụng DB schema / API contract / kiến trúc / nhiều bounded context $\rightarrow$ **giữ nguyên** cây quyết định 6 nhánh bên dưới cùng toàn bộ **Neural Handoff Matrix** đầy đủ.
 - **Phạm vi Full Execution Autonomy vs Interview-First Mode:**
   - **Interview-First Mode (BA Elicitation, Spec Review & Delta Ambiguity Check):** Trước khi có Spec/Plan được duyệt, agent BẮT BUỘC dừng hỏi làm rõ trực tiếp với user (qua `ask_question` hoặc chat) thay vì tự suy đoán. `ba-analyst` không được ghi requirement ngay ở Turn 1 (trừ khi user tường minh bypass), `flow-spec-review` phải surface ngay các mục `OPEN (BLOCKING)` cho user (cấm tự đánh `RESOLVED`), mọi luồng lập plan phải qua **Mechanical Clarification Gate** theo **từng target phase** (`**Clarification Rounds:** >= 1` hoặc `Bypassed by user`, và không còn `Has OPEN (BLOCKING)`), và Nhánh 2 (Delta) phải chạy **Ambiguity Check / Clarification** ngay sau `Blast Radius Scan` nếu edge case, validation rule hoặc tác động nghiệp vụ còn mờ.
   - **Full Execution Autonomy (Implement/Test/Fix):** Chỉ kích hoạt tự chủ công cụ tối đa (`Allow All`) SAU KHI Spec/Plan đã được duyệt (hoặc cho các nhánh sửa lỗi/refactor đã rõ scope).
@@ -44,6 +53,7 @@ Tự động nạp các skill kỹ thuật liên quan từ `<plugin-root>/skills
 
 ## Ví dụ định tuyến
 
+- *"Hotfix lỗi tính chiết khấu âm ở `DiscountCalculator.cs` khi voucher lớn hơn tổng đơn"* $\rightarrow$ **Fast-Lane Check** $\rightarrow$ rẽ thẳng `skills/aiagent-fast/SKILL.md` (1 file, không đổi DB schema/API contract/kiến trúc).
 - *"Thêm tính năng quản lý ví điểm mới"* $\rightarrow$ **Nhánh 1** (`flow-requirements-elicitation` $\rightarrow$ `flow-spec-review` $\rightarrow$ `ops-solution-design` $\rightarrow$ `plan-agent` $\rightarrow$ `implement-agent`).
 - *"Review bảo mật PR này xem có IDOR không"* $\rightarrow$ **Nhánh 5** (`aiagent-review` Read-Only + PoC cô lập nếu có Critical/High).
 

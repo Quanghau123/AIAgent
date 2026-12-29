@@ -336,6 +336,54 @@ class WorkflowGraphTests(unittest.TestCase):
             self.assertIn("smoke check", text.lower(), relative)
             self.assertRegex(text.lower(), r"báo.*(xong|done).*suông", f"Missing no-verbal-only-done guard in {relative}")
 
+    def test_aiagent_flow_uses_conditional_plugin_core_loading(self) -> None:
+        for relative in ("skills/aiagent-flow/SKILL.md", "commands/aiagent-flow.md"):
+            text = read(relative)
+            self.assertIn("# AIAgent Plugin Core Rules", text, relative)
+            self.assertIn("plugins/aiagent/rules/AGENTS.md", text, relative)
+            self.assertIn("rules/skills-routing.md", text, relative)
+            self.assertIn("FLOW.md", text, relative)
+            self.assertIn("CODEX.md", text, relative)
+            self.assertRegex(text, r"(?i)\*{0,2}không\*{0,2}\s+đọc\s+lại", f"Missing conditional skip in {relative}")
+            self.assertIn("cả 4 file", text, relative)
+
+    def test_aiagent_flow_has_fast_lane_check_and_preserves_six_branches(self) -> None:
+        for relative in ("skills/aiagent-flow/SKILL.md", "commands/aiagent-flow.md"):
+            text = read(relative)
+            self.assertIn("Fast-Lane Check", text, relative)
+            self.assertIn("skills/aiagent-fast/SKILL.md", text, relative)
+            self.assertIn("DB schema", text, relative)
+            self.assertIn("API contract", text, relative)
+            self.assertIn("Neural Handoff Matrix", text, relative)
+
+        skill_text = read("skills/aiagent-flow/SKILL.md")
+        for branch_num in range(1, 7):
+            self.assertIn(f"Nhánh {branch_num}:", skill_text, f"Missing Nhánh {branch_num} in skills/aiagent-flow/SKILL.md")
+
+    def test_safety_brakes_read_before_edit_and_loop_breaker_enforced(self) -> None:
+        for relative in ("rules/AGENTS.md", "AGENTS.md", "skills/code-clean-pragmatic/SKILL.md"):
+            text = read(relative)
+            self.assertIn("Read-Before-Edit", text, relative)
+            self.assertIn("read_file", text, relative)
+            self.assertIn("edit_file", text, relative)
+            self.assertIn("write_file", text, relative)
+            self.assertIn("Loop Breaker", text, relative)
+            self.assertIn(">= 3", text, relative)
+
+    def test_interactive_skill_selection_offers_recommended_and_natural_flow_with_safety_brakes(self) -> None:
+        for relative in ("rules/AGENTS.md", "AGENTS.md"):
+            text = read(relative)
+            self.assertIn("Interactive Skill Selection", text, relative)
+            self.assertIn("ask_question", text, relative)
+            self.assertIn("(Recommended)", text, relative)
+            self.assertIn("Không dùng skill", text, relative)
+            self.assertIn("luồng tự nhiên", text, relative)
+            self.assertIn("chạy thẳng", text, relative)
+            self.assertIn("Read-Before-Edit", text, relative)
+            self.assertIn("Loop Breaker", text, relative)
+            self.assertIn("migration", text, relative)
+            self.assertIn("commit/push", text, relative)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -124,6 +124,10 @@ Khi trợ lý AI tham gia lập trình, AI thường mắc các tật xấu sau 
    - *Tác hại*: AI tự format tiền tệ, ngày giờ, sinh màu CSS, tính toán cờ giao diện (`isButtonDisabled`, `tooltipText`). Việc này làm phình to JSON payload, tốn CPU chuỗi trên server và buộc BE phải JOIN thêm bảng metadata.
    - *Ràng buộc*: BE chỉ trả dữ liệu thô (raw numbers, ISO timestamps, enums) và `ErrorCode` chuẩn. Việc format, màu sắc, i18n và view state thuộc về Frontend.
 
+> **Phanh an toàn khi thi công (Read-Before-Edit & Loop Breaker):**
+> - **Read-Before-Edit**: Cấm `edit_file`/`write_file` trên file có sẵn khi chưa `read_file` vùng code liên quan trong phiên hiện tại (tránh sửa mù, viết trùng hoặc lệch convention).
+> - **Loop Breaker**: Nếu cùng một lỗi build hoặc test fail lặp lại `>= 3` lần liên tiếp, bắt buộc DỪNG thử mù, đọc lại log/nguyên nhân gốc và đổi hướng tiếp cận hoặc hỏi user.
+
 ---
 
 ## 5. Triệt Tiêu Các Thói Quen Cẩu Thả Của Con Người (Human Anti-Patterns)
